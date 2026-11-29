@@ -545,29 +545,29 @@ label.check input { width: 22px; height: 22px; min-height: 0; accent-color: var(
 
 /* ---- Legendary: 15 seconds in five acts ---- */
 .ru-legendary .ru-bg { background: radial-gradient(circle at 50% 42%, #3a2a00 0%, #120c00 35%, #000 80%); }
-.ru-legendary.act-1 .ru-bg { animation: ru-fadein .5s both, ru-heart 1s ease-in-out 3; }
+.ru-legendary.act-1 .ru-bg { animation: ru-fadein .5s both, ru-heart 1s ease-in-out 4; }
 .ru-legendary .ru-pattern { opacity: 0; }
-.ru-legendary.act-4 .ru-pattern, .ru-legendary.act-5 .ru-pattern { opacity: .3; transition: opacity 1s; }
+.ru-legendary.act-5 .ru-pattern, .ru-legendary.act-6 .ru-pattern { opacity: .3; transition: opacity 1s; }
 .ru-drawn { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
 .ru-drawn g { fill: none; stroke: #ffd24a; stroke-width: 1.6; stroke-dasharray: 420; stroke-dashoffset: 420; filter: drop-shadow(0 0 4px #ffd24a); }
-.act-2 .ru-drawn, .act-3 .ru-drawn, .act-4 .ru-drawn, .act-5 .ru-drawn { opacity: .55; }
-.act-2 .ru-drawn g, .act-3 .ru-drawn g, .act-4 .ru-drawn g, .act-5 .ru-drawn g { animation: ru-draw 2.4s ease-in-out forwards; }
+.act-2 .ru-drawn, .act-3 .ru-drawn, .act-4 .ru-drawn, .act-5 .ru-drawn, .act-6 .ru-drawn { opacity: .55; }
+.act-2 .ru-drawn g, .act-3 .ru-drawn g, .act-4 .ru-drawn g, .act-5 .ru-drawn g, .act-6 .ru-drawn g { animation: ru-draw 2.8s ease-in-out forwards; }
 .ru-arch { position: absolute; left: 50%; bottom: -5%; width: min(520px, 86vw); height: 78vh; translate: -50% 110%; border: 4px solid #ffd24a; border-bottom: 0;
   border-radius: 999px 999px 0 0; box-shadow: 0 0 30px #ffd24a88, inset 0 0 40px #ffd24a44; transition: translate 2.4s cubic-bezier(.2,.9,.3,1); }
-.act-2 .ru-arch, .act-3 .ru-arch, .act-4 .ru-arch, .act-5 .ru-arch { translate: -50% 0; }
+.act-2 .ru-arch, .act-3 .ru-arch, .act-4 .ru-arch, .act-5 .ru-arch, .act-6 .ru-arch { translate: -50% 0; }
 .ru-legendary .ru-rays, .ru-legendary .ru-prism, .ru-legendary .ru-beam { animation: none; opacity: 0; transition: opacity 1.2s; }
-.ru-legendary.act-3 .ru-beam, .ru-legendary.act-4 .ru-beam, .ru-legendary.act-5 .ru-beam { opacity: 1; }
-.ru-legendary.act-4 .ru-rays, .ru-legendary.act-5 .ru-rays { opacity: 1; animation: ru-spin 20s linear infinite; }
-.ru-legendary.act-4 .ru-prism, .ru-legendary.act-5 .ru-prism { opacity: .7; animation: ru-spin 14s linear infinite reverse; }
+.ru-legendary.act-3 .ru-beam, .ru-legendary.act-4 .ru-beam, .ru-legendary.act-5 .ru-beam, .ru-legendary.act-6 .ru-beam { opacity: 1; }
+.ru-legendary.act-5 .ru-rays, .ru-legendary.act-6 .ru-rays { opacity: 1; animation: ru-spin 20s linear infinite; }
+.ru-legendary.act-5 .ru-prism, .ru-legendary.act-6 .ru-prism { opacity: .7; animation: ru-spin 14s linear infinite reverse; }
 .ru-crown { font-size: min(150px, 34vw); line-height: 1; filter: drop-shadow(0 0 30px #ffd24a) drop-shadow(0 0 60px #ff9f1a); transform: translateY(-80vh) scale(.6); opacity: 0; }
-.act-3 .ru-crown { animation: ru-crown 3.2s cubic-bezier(.2,.8,.2,1) forwards; }
-.act-4 .ru-crown, .act-5 .ru-crown { transform: none; opacity: 1; animation: ru-float 3s ease-in-out infinite; }
+.act-4 .ru-crown { animation: ru-crown 3.2s cubic-bezier(.2,.8,.2,1) forwards; }
+.act-5 .ru-crown, .act-6 .ru-crown { transform: none; opacity: 1; animation: ru-float 3s ease-in-out infinite; }
 .ru-flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 3; pointer-events: none; }
-.ru-legendary.act-4 .ru-flash { animation: ru-flash 1s ease-out forwards; }
+.ru-legendary.act-5 .ru-flash { animation: ru-flash 1s ease-out forwards; }
 .ru-legendary .ru-rings i { animation-name: none; }
-.ru-legendary.act-4 .ru-rings i, .ru-legendary.act-5 .ru-rings i { animation: ru-ring 1.6s ease-out forwards; }
-.ru-legendary .ru-kicker { animation-delay: 10.4s; color: #fff3c0; text-shadow: 0 0 18px #ffd24a, 0 2px 6px #6a4000; }
-.ru-legendary .ru-who { animation-delay: 14.4s; font-size: 22px; color: #fff8dc; text-shadow: 0 2px 8px #5a3800; }
+.ru-legendary.act-5 .ru-rings i, .ru-legendary.act-6 .ru-rings i { animation: ru-ring 1.6s ease-out forwards; }
+.ru-legendary .ru-kicker { animation-delay: 14.4s; color: #fff3c0; text-shadow: 0 0 18px #ffd24a, 0 2px 6px #6a4000; }
+.ru-legendary .ru-who { animation-delay: 18.4s; font-size: 22px; color: #fff8dc; text-shadow: 0 2px 8px #5a3800; }
 .ru-legendary .ru-name span { background: linear-gradient(180deg, #fffbe6 10%, #ffd84a 50%, #b07800 90%); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 3px 0 #6a4000) drop-shadow(0 0 18px #ffd24aaa); }
 .ru-legendary .ru-name { font-size: clamp(42px, 11vw, 104px); }
@@ -3778,8 +3778,8 @@ nav.tabs .who .help-btn { font-weight: 700; }
 /* ---- Legendary rank-up, upgraded: pillars of light, golden wings, a halo, and a sky that turns gold ---- */
 .ru-pillars i { position: absolute; top: -10%; left: calc(10% + var(--i) * 20%); width: 7vw; max-width: 90px; height: 0; translate: -50% 0;
   background: linear-gradient(180deg, #fffbe6ee, #ffe58a66 60%, transparent); filter: blur(10px); opacity: 0; transition: height 1.6s calc(var(--i) * .22s) cubic-bezier(.2, .8, .3, 1), opacity 1s; }
-.ru-legendary.act-2 .ru-pillars i, .ru-legendary.act-3 .ru-pillars i { height: 120%; opacity: .55; }
-.ru-legendary.act-4 .ru-pillars i, .ru-legendary.act-5 .ru-pillars i { height: 120%; opacity: .3; animation: ru-pillar 3s calc(var(--i) * .4s) ease-in-out infinite; }
+.ru-legendary.act-3 .ru-pillars i, .ru-legendary.act-4 .ru-pillars i { height: 120%; opacity: .55; }
+.ru-legendary.act-5 .ru-pillars i, .ru-legendary.act-6 .ru-pillars i { height: 120%; opacity: .3; animation: ru-pillar 3s calc(var(--i) * .4s) ease-in-out infinite; }
 @keyframes ru-pillar { 50% { opacity: .55; } }
 .ru-crown-wrap { position: relative; display: grid; place-items: center; }
 .ru-wings { position: absolute; left: 50%; top: 52%; width: min(760px, 170vw); translate: -50% -50%; overflow: visible; z-index: -1; opacity: 0;

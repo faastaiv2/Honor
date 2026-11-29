@@ -15,7 +15,7 @@ import type { SoundKey } from "../api";
 /** Rank order: the higher the rank, the bigger the show. */
 const ORDER = ["bronze", "silver", "gold", "platinum", "emerald", "sapphire", "ruby", "diamond", "obsidian", "legendary"];
 /** Every rank is a 10-second film in four acts; Legendary is a 15-second epic in five. */
-const FILM = 10000, EPIC = 19000;
+const FILM = 10000, EPIC = 23000;
 const ACTS = [0, 2500, 5000, 7500]; // 1 scene · 2 the emblem forms · 3 the reveal · 4 the celebration
 
 type Engine = Particles;
@@ -180,7 +180,7 @@ export default function RankUp({ tier, name, profile, reward, onClose }: RankUpP
   const timers = useRef<number[]>([]);
   useEffect(() => {
     if (stage !== "show") return;
-    if (reduced) { setReady(true); setAct(legendary ? 5 : 4); return; }
+    if (reduced) { setReady(true); setAct(legendary ? 6 : 4); return; }
     const e = engine.current!;
     const ts = timers.current;
     const at: At = (ms, fn) => { ts.push(window.setTimeout(fn, ms)); };
@@ -191,21 +191,24 @@ export default function RankUp({ tier, name, profile, reward, onClose }: RankUpP
       SCRIPTS[tier.key]?.(e, colors, at, doShake);
       at(FILM, () => setReady(true));
     } else {
-      // Legendary: a 19-second show in five acts. The heartbeat in the dark · golden stars draw themselves and
-      // pillars of light fall · the crown descends · a flash ·
-      // the celebration (fireworks).
+      // Legendary: a 23-second show in six acts. The heartbeat in the dark with stars (0–4 s) · golden patterns
+      // draw themselves (4–7 s) · pillars of light fall and gold rain starts (7–10 s) · the crown crest comes down,
+      // the screen shakes and the crest cracks (10–14 s) · a flash, LEGENDARY (14–17 s) · the celebration (17–23 s).
       setAct(1);
       e.burst("star", 260, ["#ffffff", "#ffe9a8"]);
       at(1800, () => e.burst("star", 120, ["#ffe9a8", "#ffd24a"]));
-      at(3500, () => setAct(2));
-      at(5200, () => e.emit("gold", 60, 1800, colors));
-      at(7000, () => { setAct(3); e.emit("gold", 160, 3400, colors); });
-      at(8600, () => doShake(1));
-      at(9900, () => e.burst("shard", 90, colors));
-      at(10500, () => { setAct(4); doShake(2); e.burst("sparkle", 300, colors); });
-      for (let i = 0; i < 12; i++) at(10900 + i * 170, () => e.burst("sparkle", 22, colors));
-      at(13500, () => { setAct(5); e.emit("confetti", 140, 3500, colors); });
-      for (let i = 0; i < 14; i++) at(13500 + i * 360, () => e.firework(colors));
+      at(3000, () => e.burst("star", 90, ["#ffffff", "#ffd24a"]));
+      at(4000, () => setAct(2));
+      at(5500, () => e.burst("sparkle", 40, colors));
+      at(7000, () => { setAct(3); e.emit("gold", 60, 1500, colors); });
+      at(8500, () => e.emit("gold", 160, 3000, colors));
+      at(10000, () => setAct(4));
+      at(12000, () => doShake(1));
+      at(13300, () => { e.burst("shard", 90, colors); doShake(1); });
+      at(14000, () => { setAct(5); doShake(2); e.burst("sparkle", 300, colors); });
+      for (let i = 0; i < 12; i++) at(14400 + i * 170, () => e.burst("sparkle", 22, colors));
+      at(17000, () => { setAct(6); e.emit("confetti", 140, 3500, colors); });
+      for (let i = 0; i < 16; i++) at(17000 + i * 360, () => e.firework(colors));
       at(EPIC, () => setReady(true));
     }
     return () => { ts.forEach(clearTimeout); ts.length = 0; };
@@ -261,7 +264,7 @@ export default function RankUp({ tier, name, profile, reward, onClose }: RankUpP
           {!legendary && <Emblem tier={tier} />}
           <p className="ru-kicker">{legendary ? "The highest honor" : "Rank up!"}</p>
           <h1 className="ru-name" aria-label={legendary ? "Legendary" : tier.name}>
-            {letters.map((ch, i) => <span key={i} style={{ animationDelay: `${(legendary ? 10.8 : 5.15) + i * (legendary ? 0.16 : 0.08)}s` }}>{ch}</span>)}
+            {letters.map((ch, i) => <span key={i} style={{ animationDelay: `${(legendary ? 14.8 : 5.15) + i * (legendary ? 0.16 : 0.08)}s` }}>{ch}</span>)}
           </h1>
           <p className="ru-who">{name} · {tier.range}</p>
           <button className={`ru-honor${ready ? " show" : ""}`} disabled={!ready} onClick={() => setStage("benefits")}>For Honor ⚔️</button>
