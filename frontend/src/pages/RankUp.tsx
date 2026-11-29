@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Gem from "../lib/Gem";
 import GemReward from "../lib/GemReward";
+import { preloadRankChests } from "../lib/OrnateChest";
 import type { Profile, Tier } from "../api";
 import Avatar from "../lib/Avatar";
 import RankIcon from "../lib/RankIcon";
@@ -154,6 +155,7 @@ export default function RankUp({ tier, name, profile, reward, onClose }: RankUpP
   const idx = Math.max(0, ORDER.indexOf(tier.key));
   const lvl = idx + 1;
   const legendary = tier.key === "legendary";
+  useEffect(() => { preloadRankChests(); }, []);
   const colors = PALETTE[tier.key] ?? [tier.color, "#fff"];
   const [stage, setStage] = useState<"show" | "benefits" | "gems">("show");
   const [act, setAct] = useState(0);
@@ -309,7 +311,7 @@ export default function RankUp({ tier, name, profile, reward, onClose }: RankUpP
       )}
 
       {stage === "gems" && (
-        <GemReward amount={reward} chest gold={legendary} jewel={tier.color} title={`Reaching ${tier.name}`}
+        <GemReward amount={reward} chest gold={legendary} rank={tier.key === "member" || tier.key === "low" ? "bronze" : tier.key} jewel={tier.color} title={`Reaching ${tier.name}`}
           from={profile ? Math.max(0, profile.gems.balance - reward) : undefined} onDone={onClose} />
       )}
     </div>

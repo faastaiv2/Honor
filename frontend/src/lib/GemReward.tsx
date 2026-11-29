@@ -74,6 +74,7 @@ export interface GemRewardProps {
   chest?: boolean;
   gold?: boolean; // a golden background all the way through (the Legendary rank-up)
   jewel?: string; // colour of the gem on the chest's lock (the rank's colour)
+  rank?: string; // a rank-up: that rank's own chest
   sound?: SoundKey; // a sound for this moment (an achievement, a tournament win), played as it appears
   onDone: () => void;
 }
@@ -102,7 +103,7 @@ function heapSpots(_n: number) {
   return { spots: pts, size };
 }
 
-export default function GemReward({ amount, title, from, chest = false, gold = false, sound, onDone }: GemRewardProps) {
+export default function GemReward({ amount, title, from, chest = false, gold = false, rank, sound, onDone }: GemRewardProps) {
   const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // ready (chest: tap to open) → open (wiggle, lid up, gems inside) → rain (the chest goes, a dark floor appears and the gems
   // fall in one by one, piling into a heap) → crack (the floor cracks under the weight, the heap sinks a little and two gems
@@ -202,7 +203,7 @@ export default function GemReward({ amount, title, from, chest = false, gold = f
         <div className="gx-stage">
           {chest && !heap && (
             <button type="button" className="gx-chest-btn" onClick={open} disabled={phase !== "ready"} aria-label="Open the chest">
-              {gold ? <OrnateChest state={phase === "ready" ? "closed" : "open"} /> : <Chest state={phase === "ready" ? "closed" : "open"} />}
+              {rank || gold ? <OrnateChest rank={rank ?? "legendary"} state={phase === "ready" ? "closed" : "open"} /> : <Chest state={phase === "ready" ? "closed" : "open"} />}
             </button>
           )}
           {heap && <div className={`gx-floor${cracked ? " cracked" : ""}`} aria-hidden="true">
