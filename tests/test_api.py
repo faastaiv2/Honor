@@ -1647,3 +1647,22 @@ def test_every_rank_move_is_posted(db, family):
     posts = [(a.kind, a.title) for a in db.query(Announcement).order_by(Announcement.created_at)]
     assert posts == [("rankup", f"{m.name} went up to Gold!"), ("rankdown", f"{m.name} dropped to Silver"),
                      ("rankdown", f"{m.name} fell onto the Pillar of Shame"), ("rankup", f"{m.name} climbed back off the Pillar of Shame!")]
+
+
+def test_no_post_for_a_picture_already_shown(client, family, db):
+    from app.models import Announcement
+    m = family["A"]
+    h = auth(client, m)
+    def pics():
+        db.expire_all()
+        return [a.data.get("avatar") for a in db.query(Announcement).filter(Announcement.kind == "picture").all()]
+    def wear(k):
+        assert client.put("/api/board/profile", headers=h, json={"avatar": k}).status_code == 200
+    wear("tiger"); assert pics() == ["tiger"]
+    wear("wolf"); assert pics() == ["wolf"]  # trying on within minutes: one post, updated
+    wear("tiger"); assert pics() == ["tiger"]  # still the same post
+    wear("fox"); wear("tiger"); assert pics() == ["tiger"]
+    db.query(Announcement).delete(); db.commit()
+    wear("fox"); assert pics() == ["fox"]
+    wear("cat"); wear("fox")
+    assert pics() == ["fox"]

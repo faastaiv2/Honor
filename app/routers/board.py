@@ -753,12 +753,23 @@ def save_profile(body: ProfileIn, v: Viewer = Depends(current_viewer), db: Sessi
         if not item_available(kind, value, tier, owned, earned, godfather=bool(m.godfather)):
             raise HTTPException(403, "Unlock it first: climb to its rank or buy it in the shop")
         setattr(m, kind, value)
-    if body.avatar and m.avatar != old_avatar:  # tell the family (Community)
-        from app.routers.news import system_post
+    if body.avatar and m.avatar != old_avatar:  # tell the family (Community), unless it's a picture they already showed
+        from app.models import Announcement
+        from app.routers.news import _aware, system_post
         from app.tiers import _PICTURE_NAMES
-        pic = _PICTURE_NAMES.get(m.avatar, "")
-        system_post(db, "picture", m, f"{m.name} has a new picture{f': {pic}' if pic else ''}",
-                    {"avatar": m.avatar, "picture": pic}, emoji="🖼️", merge_minutes=15)
+        last = db.scalar(select(Announcement).where(Announcement.kind == "picture", Announcement.member_id == m.id)
+                         .order_by(Announcement.created_at.desc()).limit(1))
+        recent = last is not None and _aware(last.created_at) > datetime.now(timezone.utc) - timedelta(minutes=15)
+        was = (last.data or {}).get("from") if recent else None
+        if recent and was is not None and m.avatar == was:
+            db.delete(last)  # tried pictures on and went back to the one they had: no post after all
+        elif last is not None and (last.data or {}).get("avatar") == m.avatar:
+            pass  # the same picture as their last post: nothing new to tell
+        else:
+            pic = _PICTURE_NAMES.get(m.avatar, "")
+            system_post(db, "picture", m, f"{m.name} has a new picture{f': {pic}' if pic else ''}",
+                        {"avatar": m.avatar, "picture": pic, "from": was if recent and was is not None else old_avatar},
+                        emoji="🖼️", merge_minutes=15)
     db.commit()
     return _profile(db, m)
 
