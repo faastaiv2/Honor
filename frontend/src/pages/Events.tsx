@@ -187,6 +187,9 @@ function EventEditor({ data, ev, onSaved, onCancel, onError }: {
         <div><small>{oneDay(f) ? `${fmt(f.day, { weekday: "long", day: "numeric", month: "short" })} · ${f.opens === "00:00" && f.closes === "23:59" ? "All day" : `${ampm(f.opens)} – ${ampm(f.closes)}`}`
           : `${dayName(f.open_day, data.today)} ${ampm(f.opens)} → ${dayName(f.day, data.today)} ${ampm(f.closes)}`}</small><b>{f.title || "Art Tournament"}</b></div>
       </div>
+      <label className="field ev-make"><span className="field-label">🎨 What do they have to make?</span>
+        <textarea rows={2} maxLength={200} autoFocus placeholder="e.g. Draw your favourite animal in its home" value={f.prompt} onChange={(e) => set("prompt", e.target.value)} />
+        <span className="field-hint">The kids see this straight away, so they can prepare all week.</span></label>
       <div className="ad-two">
         <label className="field"><span className="field-label">Name</span><input required maxLength={80} value={f.title} onChange={(e) => set("title", e.target.value)} /></label>
       </div>
@@ -194,8 +197,6 @@ function EventEditor({ data, ev, onSaved, onCancel, onError }: {
         <div className="ev-step"><span>1</span><div><b>📣 The theme shows now</b><small>As soon as you post it, the kids see the name and theme so they can prepare all week.</small></div></div>
         <div className="ev-step"><span>2</span><div><b>📬 Sending art opens on {fmt(f.open_day, { weekday: "long", day: "numeric", month: "short" })}</b><small>Only then can they send their picture. Usually Saturday.</small></div></div>
       </div>
-      <label className="field"><span className="field-label">Theme for the kids (what to make)</span>
-        <input maxLength={200} placeholder="e.g. Draw your favourite animal" value={f.prompt} onChange={(e) => set("prompt", e.target.value)} /></label>
       <div className="field">
         <span className="field-label">📬 Day they can send their art</span>
         <DayPick value={f.open_day} today={data.today} label="Submission day" min={ev ? undefined : data.today}

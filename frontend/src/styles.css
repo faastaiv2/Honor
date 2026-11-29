@@ -4010,3 +4010,4 @@ nav.tabs .who .help-btn { font-weight: 700; }
 .ev-step b { display: block; } .ev-step small { color: var(--mute); }
 .ev-times { display: flex; gap: 10px; flex-wrap: wrap; }
 .ev-more { justify-self: start; margin-top: 4px; }
+.ev-make textarea { font-family: inherit; min-height: 64px; height: 72px; font-size: 1.05rem; font-weight: 700; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--gold); background: var(--goldsoft); resize: vertical; }
