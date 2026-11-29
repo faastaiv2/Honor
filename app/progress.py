@@ -58,14 +58,26 @@ class Progress:
     day_rank: dict = field(default_factory=dict)  # date -> the rank (index) the day's tasks were set for
     quest_days_on: set = field(default_factory=set)  # days spent on the Legendary quest (the bonus counts only then)
     rank_now: int = 1  # the rank tasks are set for from now on (the highest rank reached)
+    # The streak in detail
+    streak_days: dict = field(default_factory=dict)  # date -> "done" | "rest" | "freeze" | "missed" | "today"
+    streak_start: date | None = None  # first day of the current streak
+    freezes_left: int = 0  # streak freezes bought and not used yet
+    freezes_used: int = 0
+    milestones: list = field(default_factory=list)  # (days, streak start, day reached) for 7, 30, 50, 100…
+
+
+STREAK_MILESTONES = {7: 50, 30: 200, 50: 350, 100: 750}  # days in a row -> gems in the milestone chest
 
 
 def simulate(base: int, logs: dict[date, tuple[list, str]], adjustments: dict[date, int], quest_starts: list[date],
              score_from: date, today: date, cut_misses: int, week_from: date | None = None,
              tasks: list | None = None, periods: list | None = None, grace_day: date | None = None,
-             legendary_gems: int = GEMS_FOR_LEGENDARY, quest_day_gems: int = 0) -> Progress:
-    """logs: day -> (tasks, excuse). adjustments: day -> total change that day."""
+             legendary_gems: int = GEMS_FOR_LEGENDARY, quest_day_gems: int = 0, freezes: list | None = None) -> Progress:
+    """logs: day -> (tasks, excuse). adjustments: day -> total change that day.
+    freezes: the days streak freezes were bought (a freeze saves the streak on a missed weekday, once)."""
     p = Progress(level=base)
+    freeze_days = sorted(freezes or [])
+    fz_i = 0
     starts = set(quest_starts)
     p.level += sum(v for d, v in adjustments.items() if d < score_from)
     p.level = max(LOW_FLOOR, min(p.level, CAP_WITHOUT_LEGENDARY))
@@ -147,13 +159,35 @@ def simulate(base: int, logs: dict[date, tuple[list, str]], adjustments: dict[da
                     reached.add(rank)
                     p.gems_levels += RANK_GEMS[rank]
             best = p.level
+        while fz_i < len(freeze_days) and freeze_days[fz_i] <= d:  # freezes bought by this day can save it
+            p.freezes_left += 1
+            fz_i += 1
+        grew = False
         if finished:
             if s.gain:
                 p.streak += 1
-            elif not (s.weekend or s.excused):
-                p.streak = 0
+                grew = True
+                p.streak_days[d] = "done"
+            elif s.weekend or s.excused:
+                p.streak_days[d] = "rest"
+            elif p.streak > 0 and p.freezes_left > 0:
+                p.freezes_left -= 1  # a streak freeze saves it
+                p.freezes_used += 1
+                p.streak_days[d] = "freeze"
+            else:
+                p.streak, p.streak_start = 0, None
+                p.streak_days[d] = "missed"
         elif s.gain:
             p.streak += 1  # today already complete
+            grew = True
+            p.streak_days[d] = "done"
+        else:
+            p.streak_days[d] = "today"
+        if grew:
+            if p.streak == 1:
+                p.streak_start = d
+            if p.streak in STREAK_MILESTONES:
+                p.milestones.append((p.streak, p.streak_start, d))
         p.best_streak = max(p.best_streak, p.streak)
         p.history[d] = p.level - before
         if week_from and d >= week_from:

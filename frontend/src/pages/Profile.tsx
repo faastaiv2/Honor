@@ -143,6 +143,16 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
         </div>
       )}
 
+      {p.streak_info && (
+        <div className="av-freeze">
+          <span className="av-freeze-ico" aria-hidden="true">❄️</span>
+          <div><b>Streak freeze</b><small>Saves your streak once, on a weekday you couldn't finish everything. You have {p.streak_info.freezes}/{p.streak_info.freeze_max}.</small></div>
+          <button className="primary" disabled={p.streak_info.freezes >= p.streak_info.freeze_max || p.gems.balance < p.streak_info.freeze_price}
+            onClick={async () => { try { setP(await api.buyFreeze()); setToast("❄️ Streak freeze ready"); notifyChanged(); } catch (e) { setError(e instanceof Error ? e.message : "Could not buy it"); } }}>
+            {p.streak_info.freezes >= p.streak_info.freeze_max ? "Full" : <>{p.streak_info.freeze_price} <Gem /></>}</button>
+        </div>
+      )}
+
       {/* the shop */}
       <div className="av-tabs" role="tablist" aria-label="Shop">
         {TABS.map((x) => (

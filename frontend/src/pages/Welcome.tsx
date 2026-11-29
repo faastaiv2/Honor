@@ -13,7 +13,7 @@ import RankUp from "./RankUp";
 import GoblinRaid from "../lib/GoblinRaid";
 import GodfatherReveal from "../lib/GodfatherReveal";
 import AchievementPop, { type NewAchievement } from "../lib/AchievementPop";
-import WeeklyMap, { MapButton } from "../lib/WeeklyMap";
+import { StreakButton, StreakMilestone, StreakPanel } from "../lib/Streak";
 import ShaytanScene, { ShaytanCheer, ShaytanCut } from "../lib/Shaytan";
 import CharityScene from "../lib/Charity";
 import PigeonScene from "../lib/Pigeon";
@@ -72,9 +72,9 @@ function WeekStrip({ days }: { days: Profile["week_days"] }) {
 
 function cheer(done: number, of: number, weekend: boolean): string {
   if (of && done >= of) return "All done! MashaAllah, Honor earned today 🌟";
-  if (weekend && done === 0) return "It's the weekend: tasks are optional, but a full day still earns Honor and today's treasure on your map.";
+  if (weekend && done === 0) return "It's the weekend: tasks are optional, but a full day still earns Honor and grows your streak 🔥";
   if (done === 0) return "Bismillah! Tick your first task to start the day.";
-  if (done / of < 0.5) return "Good start! Finish them all to open today's treasure on your map 🗺️";
+  if (done / of < 0.5) return "Good start! Finish them all to keep your streak burning 🔥";
   if (of - done <= 3) return `Almost there! Just ${of - done} more to go.`;
   return "Great progress, keep it up!";
 }
@@ -87,7 +87,7 @@ export default function Welcome({ info }: { info: TodayInfo | null }) {
   const changes = useChangeCounter();
   const memberId = info?.viewer.id;
   const prev = useRef<Profile | null>(null);
-  const [claimMsg, setClaimMsg] = useState("");
+  const claimMsg = "";
   const [reward, setReward] = useState<{ amount: number; from: number; title: string; chest: boolean; jewel?: string; win?: string } | null>(null);
   const winShown = useRef<string | null>(null);
   const raidShown = useRef(false);
@@ -95,7 +95,9 @@ export default function Welcome({ info }: { info: TodayInfo | null }) {
   const [cheering, setCheering] = useState(false); // Shaytan cheers the fall before the goblins come
   const [godfather, setGodfather] = useState(false);
   const [newAch, setNewAch] = useState<NewAchievement[]>([]);
-  const [mapOpen, setMapOpen] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false); // the streak panel
+  const [msShow, setMsShow] = useState<{ id: string; days: number; gems: number } | null>(null);
+  const msSeen = useRef(new Set<string>());
   const [splat, setSplat] = useState<string[]>([]);
   const splatShown = useRef(false);
   const wantMap = useRef(false);
@@ -105,22 +107,16 @@ export default function Welcome({ info }: { info: TodayInfo | null }) {
     return () => window.removeEventListener("honor:open-map", ask);
   }, []);
   useEffect(() => {
-    if (wantMap.current && p?.daily.available) { wantMap.current = false; setMapOpen(true); }
-  }, [p]);
+    if (wantMap.current && p) { wantMap.current = false; setMapOpen(true); }
+    // A new streak milestone: its show, then its chest (once per visit; the chest stays in the streak panel until opened).
+    const c = p?.streak_info?.chests.find((x) => !msSeen.current.has(x.id));
+    if (c && !msShow && !reward) { msSeen.current.add(c.id); setMsShow(c); }
+  }, [p]); // eslint-disable-line react-hooks/exhaustive-deps
   const gfShown = useRef(false);
   const [place, setPlace] = useState<{ rank: number; of: number; ahead: string | null; gap: number } | null>(null);
-  async function claim() {
-    try {
-      const before = p?.gems.balance ?? 0;
-      const gems = p?.daily.gems ?? 0, dayN = (p?.daily.step ?? 0) + 1;
-      const np = await api.claimDaily();
-      setClaimMsg("");
-      setMapOpen(false);
-      setReward({ amount: gems, from: before, title: dayN === 7 ? "Mystery chest · Day 7" : `Treasure map · Day ${dayN}`, chest: dayN === 7, jewel: np.tier.color });
-      prev.current = np;
-      setP(np);
-    } catch (e) { setClaimMsg(e instanceof Error ? e.message : "Could not open the chest"); }
-  }
+  const [msChest, setMsChest] = useState<{ id: string; days: number; gems: number } | null>(null);
+  function openChest(c: { id: string; days: number; gems: number }) { setMapOpen(false); setMsShow(null); setMsChest(c); }
+  async function buyFreeze() { const np = await api.buyFreeze(); prev.current = np; setP(np); notifyChanged(); }
 
   useEffect(() => {
     if (!memberId) return;
@@ -195,8 +191,11 @@ export default function Welcome({ info }: { info: TodayInfo | null }) {
 
   return (
     <section className="welcome-card" style={{ ["--tc" as string]: t.color }} aria-label="Your status">
-      <MapButton daily={p.daily} onClick={() => setMapOpen(true)} />
-      {mapOpen && <WeeklyMap daily={p.daily} onOpen={claim} onClose={() => setMapOpen(false)} />}
+      {p.streak_info && <StreakButton info={p.streak_info} onClick={() => setMapOpen(true)} />}
+      {mapOpen && p.streak_info && <StreakPanel info={p.streak_info} balance={p.gems.balance} onBuyFreeze={buyFreeze} onOpenChest={openChest} onClose={() => setMapOpen(false)} />}
+      {msShow && <StreakMilestone days={msShow.days} name={p.member.name} onDone={() => openChest(msShow)} />}
+      {msChest && <GemReward amount={msChest.gems} from={p.gems.balance} chest title={`${msChest.days}-day streak chest`}
+        onDone={async () => { const c = msChest; setMsChest(null); try { const np = await api.openStreakChest(c.id); prev.current = np; setP(np); notifyChanged(); } catch { /* opened elsewhere */ } }} />}
       <div className="wc-top">
         <div className="wc-avatar">
           <Avatar avatar={p.member.avatar} color={t.color} frame={p.member.frame} size={96} />
@@ -226,7 +225,7 @@ export default function Welcome({ info }: { info: TodayInfo | null }) {
       </div>
 
       <div className="wc-stats">
-        <div className="stat"><span className="stat-ico"><Brazier lit={p.streak > 0} /></span><b>{p.streak}</b><small>day streak</small></div>
+        <button className="stat stat-btn" onClick={() => setMapOpen(true)}><span className="stat-ico"><Brazier lit={p.streak > 0} /></span><b>{p.streak}</b><small>day streak</small></button>
         <Link to="/profile" className="stat"><span className="stat-ico"><Gem /></span><b>{p.gems.balance}</b><small>gems</small></Link>
         <div className="stat"><span className="stat-ico">⚡</span><b>+{p.gems.today}</b><small>gems today</small></div>
         <div className="stat"><span className="stat-ico">📈</span><b>{p.week_delta > 0 ? "+" : ""}{p.week_delta}</b><small>Honor this week</small></div>

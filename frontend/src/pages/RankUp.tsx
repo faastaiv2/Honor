@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Gem from "../lib/Gem";
 import GemReward from "../lib/GemReward";
-import Brazier from "../lib/Brazier";
 import type { Profile, Tier } from "../api";
 import Avatar from "../lib/Avatar";
 import RankIcon from "../lib/RankIcon";
@@ -296,12 +295,6 @@ export default function RankUp({ tier, name, profile, reward, onClose }: RankUpP
               <span className="ru-rw-ico">🔁</span>
               <div><span className="ru-rw-tag">Make-ups</span><b>{tier.benefits === "None" ? "None yet" : tier.benefits}</b></div>
             </div>
-            {(tier.daily ?? 0) > 0 && (
-              <div className="ru-rw-card wide" style={{ animationDelay: "1.2s" }}>
-                <span className="ru-rw-ico"><Brazier size={30} /></span>
-                <div><span className="ru-rw-tag">Daily streak chest</span><b>+{tier.daily} gems every day your streak is alive</b></div>
-              </div>
-            )}
             <div className="ru-rw-card wide gems" style={{ animationDelay: "1.5s" }}>
               <span className="ru-rw-ico"><Gem size={34} /></span>
               <div><span className="ru-rw-tag">Gems</span><b>+{reward} gems for reaching {tier.name}</b></div>

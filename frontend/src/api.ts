@@ -33,7 +33,7 @@ export interface DayView {
 }
 export interface BoardRow extends Status {
   rank: number; member: { id: string; name: string; avatar: string; frame: string }; can_gobi?: boolean; gobi_hit?: boolean;
-  today: Score; week_delta: number; is_me: boolean; excused_today?: { task: string; reason: string }[];
+  today: Score; week_delta: number; is_me: boolean; streak?: number; excused_today?: { task: string; reason: string }[];
 }
 export interface ShopItem { key: string; name: string; available: boolean; price: number; tier: Tier | null; rarity?: "common" | "rare" | "epic" | "legendary"; unlock?: { key: string; name: string; text: string; tier?: string; icon?: string }; special?: "godfather" }
 export interface Profile extends Status {
@@ -46,8 +46,17 @@ export interface Profile extends Status {
   frames: ShopItem[]; themes: ShopItem[]; avatars: ShopItem[];
   celebrate: { tier: string; reward: number } | null; // a rank-up show not watched yet
   daily: { gems: number; claimed_today: boolean; available: boolean; step: number; resets: string; map: { day: number; gems: number; done: boolean; on: string | null }[] }; // the weekly treasure map
+  streak_info: StreakInfo;
   achievements_ready: number; event_win: { id: string; place: number; gems: number; day: string; title: string } | null; oath: boolean; oath_note: string; toured: boolean;
   week_days: { date: string; state: "done" | "open" | "missed" | "rest" | "excused" | "future" | "pre"; today: boolean }[];
+}
+export interface StreakInfo {
+  current: number; best: number; start: string | null; alive_today: boolean;
+  days: { date: string; state: "done" | "rest" | "freeze" | "missed" | "today" | "none" }[];
+  next: { days: number; gems: number; left: number } | null;
+  milestones: { days: number; gems: number; reached: boolean }[];
+  freezes: number; freezes_used: number; freeze_price: number; freeze_max: number;
+  chests: { id: string; days: number; gems: number }[];
 }
 export interface Board { week: Week; rows: BoardRow[]; weekly: { member_id: string; week_delta: number }[] }
 export interface History {
@@ -76,8 +85,8 @@ export interface EventsInfo {
 export interface PeriodIn { name: string; start: string; end: string; off: string[]; numbers: Record<string, number>; members: string[] }
 export interface Period extends PeriodIn { id: string }
 export interface News {
-  id: string; kind: "post" | "picture" | "win" | "shaytan" | "achievement" | "kitten"; title: string; body: string; emoji: string; pinned: boolean; author: string; created_at: string; new: boolean;
-  data: { avatar?: string; picture?: string; entry_id?: string; art?: string; event?: string; gems?: number; items?: { key: string; name: string; icon: string; tier: string; tier_name: string; gems: number }[] };
+  id: string; kind: "post" | "picture" | "win" | "shaytan" | "achievement" | "kitten" | "streak" | "rankup"; title: string; body: string; emoji: string; pinned: boolean; author: string; created_at: string; new: boolean;
+  data: { days?: number; rank?: string; avatar?: string; picture?: string; entry_id?: string; art?: string; event?: string; gems?: number; items?: { key: string; name: string; icon: string; tier: string; tier_name: string; gems: number }[] };
   member: { id: string; name: string; avatar: string; frame: string } | null;
   likes: number; liked: boolean; likers: string[];
   liker_looks?: { name: string; avatar: string; frame: string; parent: boolean }[];
@@ -124,7 +133,7 @@ export class ApiError extends Error {
 
 export type RankSoundKey = `rankup-music-${"bronze" | "silver" | "gold" | "platinum" | "emerald" | "sapphire" | "ruby" | "diamond" | "obsidian" | "legendary"}`;
 export type SoundKey = RankSoundKey | "quest-music" | "quest-thunder" | "quest-crack" | "rankup-music" | "chest" | "gems" | "gems-crack" | "collect" | "achievement" | "event-win" | "goblins" | "godfather"
-  | "shaytan-arrive" | "shaytan-offer1" | "shaytan-offer2" | "shaytan-offer3" | "shaytan-grumble" | "shaytan-laugh" | "shaytan-goodjob" | "shaytan-flee" | "shaytan-cut" | "gobi-splat" | "charity-ask" | "charity-thanks" | "charity-reveal" | "pigeon-coo" | "pigeon-scroll" | "bully-taunt" | "bully-sorry" | "bully-cry" | "owl-hoot" | "quiz-right" | "quiz-wrong" | "kitten-meow" | "kitten-drink" | "kitten-pharaoh" | "tell-thunder" | "tell-zap" | "buy-common" | "buy-rare" | "buy-epic" | "buy-legendary";
+  | "shaytan-arrive" | "shaytan-offer1" | "shaytan-offer2" | "shaytan-offer3" | "shaytan-grumble" | "shaytan-laugh" | "shaytan-goodjob" | "shaytan-flee" | "shaytan-cut" | "gobi-splat" | "charity-ask" | "charity-thanks" | "charity-reveal" | "pigeon-coo" | "pigeon-scroll" | "bully-taunt" | "bully-sorry" | "bully-cry" | "owl-hoot" | "quiz-right" | "quiz-wrong" | "kitten-meow" | "kitten-drink" | "kitten-pharaoh" | "tell-thunder" | "tell-zap" | "buy-common" | "buy-rare" | "buy-epic" | "buy-legendary" | "streak-7" | "streak-30" | "streak-50" | "streak-100";
 export interface MusicInfo { has: boolean; start: number; end: number; offset_ms: number; volume: number; size: number; updated: string | null }
 
 export const token = {
@@ -289,6 +298,8 @@ export const api = {
   votePoll: (id: string, choices: number[]) => request<Polls>(`/polls/${id}/vote`, send("POST", { choices })),
   closePoll: (id: string, closed: boolean) => request<Polls>(`/polls/${id}`, send("PATCH", { closed })),
   deletePoll: (id: string) => request<Polls>(`/polls/${id}`, { method: "DELETE" }),
+  buyFreeze: () => request<Profile>("/board/streak/freeze", send("POST", {})),
+  openStreakChest: (id: string) => request<Profile>(`/board/streak/chest/${id}`, send("POST", {})),
   startQuest: (member_id: string) => request<Status>("/board/quest", send("POST", { member_id })),
   history: (days = 14) => request<History>(`/board/history?days=${days}`),
 

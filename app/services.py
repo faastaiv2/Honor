@@ -140,6 +140,10 @@ def progress_for(db: Session, cfg: AppSettings, members: list[Member], today: da
         adj_rows.setdefault(a.member_id, []).append((created.astimezone(tz).date(), created, a.delta))
     tasks = load_tasks(db)
     periods = load_periods(db)
+    from app.models import Purchase
+    freezes: dict[str, list] = {}
+    for pr in db.scalars(select(Purchase).where(Purchase.item.like("freeze:%"))):
+        freezes.setdefault(pr.member_id, []).append(pr.created_at)
     out = {}
     for m in members:
         # "Now" is each member's own today (their time zone); a day asked about on purpose is kept as asked.
@@ -157,7 +161,8 @@ def progress_for(db: Session, cfg: AppSettings, members: list[Member], today: da
         out[m.id] = simulate(m.base_honor, mine, adj, starts, start, mt, cfg.cut_misses, week_start(mt), tasks, scoring.for_member(periods, m.id),
                              grace_day=start if start > cfg.score_from else None,
                              legendary_gems=cfg.legendary_gems if cfg.legendary_gems is not None else 1000,
-                             quest_day_gems=cfg.quest_day_gems or 0)
+                             quest_day_gems=cfg.quest_day_gems or 0,
+                             freezes=[(t if t.tzinfo else t.replace(tzinfo=ZoneInfo("UTC"))).astimezone(zone_for(cfg, m)).date() for t in freezes.get(m.id, [])])
     return out
 
 
@@ -179,8 +184,10 @@ def owned_items(db: Session, member_id: str) -> set[str]:
 def gems_claimed(db: Session, member_id: str) -> int:
     from sqlalchemy import func
 
-    from app.models import DailyClaim, EventEntry, GemTake, GobiLaunch
+    from app.models import DailyClaim, EventEntry, GemTake, GobiLaunch, StreakMilestone
     chests = db.scalar(select(func.coalesce(func.sum(DailyClaim.gems), 0)).where(DailyClaim.member_id == member_id)) or 0
+    chests += db.scalar(select(func.coalesce(func.sum(StreakMilestone.gems), 0)).where(StreakMilestone.member_id == member_id,
+                                                                                       StreakMilestone.claimed.is_(True))) or 0
     gobi = db.scalar(select(func.coalesce(func.sum(GobiLaunch.gems), 0)).where(GobiLaunch.launcher_id == member_id)) or 0
     prizes = db.scalar(select(func.coalesce(func.sum(EventEntry.gems), 0)).where(EventEntry.member_id == member_id)) or 0
     taken = db.scalar(select(func.coalesce(func.sum(GemTake.gems), 0)).where(GemTake.taker_id == member_id)) or 0

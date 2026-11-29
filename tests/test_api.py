@@ -475,25 +475,6 @@ def test_bonus_only_on_the_legendary_quest(client, family, db):
         assert client.get("/api/board/today", headers=h).json()["bonus"]["on"] is False
 
 
-def test_daily_streak_chest_once_a_day_and_bigger_by_rank(client, family, db):
-    mulk_last_night(db, family["A"])  # Alpha: Gold
-    h = auth(client, family["A"])
-    a, b = at_today()
-    with a, b:
-        prof = client.get("/api/board/profile", headers=h).json()
-        assert prof["daily"]["gems"] == 5 and not prof["daily"]["available"]  # no streak yet
-        assert client.post("/api/board/claim", headers=h).status_code == 400
-        put_day(client, h, family["A"], TODAY, ALL)  # finishing today lights the streak
-        before = client.get("/api/board/profile", headers=h).json()
-        assert before["daily"]["available"]
-        after = client.post("/api/board/claim", headers=h).json()
-        assert after["gems"]["balance"] == before["gems"]["balance"] + 5 and after["daily"]["claimed_today"]
-        assert client.post("/api/board/claim", headers=h).status_code == 400
-        assert len(after["week_days"]) == 7 and any(d["today"] and d["state"] == "done" for d in after["week_days"])
-    sierra = client.get("/api/board/profile", headers=auth(client, family["S"]))
-    assert sierra.status_code == 200
-
-
 def test_special_period_pauses_and_shrinks_tasks(client, family, db):
     mulk_last_night(db, family["A"])
     ha, h = auth(client, admin=True), auth(client, family["A"])
@@ -698,9 +679,8 @@ def test_art_tournament(client, family):
         client.post("/api/events/judge", headers=ha, json={"day": sat.isoformat(), "first": ids["Sierra"], "second": ids["Alpha"], "third": ids["Bravo"]})
         prof = client.get("/api/board/profile", headers=hs["S"]).json()
         assert prof["gems"]["balance"] == before + 100 and prof["event_win"]["place"] == 1
-        ach = {x["key"]: x for x in client.get("/api/board/achievements", headers=hs["S"]).json()["items"]}
-        assert ach["art1"]["unlocked"] and not ach["art2"]["unlocked"]
-        assert {x["key"]: x for x in client.get("/api/board/achievements", headers=hs["B"]).json()["items"]}["art3"]["unlocked"]
+        ach = {x["key"] for x in client.get("/api/board/achievements", headers=hs["S"]).json()["items"]}
+        assert not {"art1", "art2", "art3"} & ach  # no art achievements any more
         client.post(f"/api/events/seen/{prof['event_win']['id']}", headers=hs["S"])
         assert client.get("/api/board/profile", headers=hs["S"]).json()["event_win"] is None
         assert client.post("/api/events/entry", headers=hs["S"], json={"title": "again", "image": PNG}).status_code == 400  # judged
@@ -1048,32 +1028,29 @@ def test_community_posts_pictures_wins_and_likes(client, family, db):
     assert len(wins) == 1 and wins[0]["member"]["name"] == "Bravo" and wins[0]["data"]["entry_id"] == e2.id
 
 
-def test_weekly_map_grows_by_five_and_starts_again_on_sunday(client, family, db):
-    from app.models import DailyClaim
+def test_streak_milestone_chest_post_and_freeze(client, family, db):
+    from app.models import Announcement, DayLog
     m = family["A"]
     h = auth(client, m)
-    sun = date(2026, 11, 22)
-    for i in range(3):  # Sun, Mon, Tue of last... this week: three chests opened already
-        db.add(DailyClaim(member_id=m.id, day=sun + timedelta(days=i - 7), gems=5))  # last week's don't count
-    db.add(DailyClaim(member_id=m.id, day=sun, gems=5))
-    db.add(DailyClaim(member_id=m.id, day=sun + timedelta(days=1), gems=10))
+    assert client.post("/api/board/claim", headers=h).status_code == 410  # the weekly map is gone
+    first = date(2026, 11, 22)
+    for i in range(7):
+        db.add(DayLog(member_id=m.id, day=first + timedelta(days=i), tasks=list(ALL), excuse="", late={}))
+    db.add(DayLog(member_id=m.id, day=first - timedelta(days=1), tasks=["mulk"], excuse="", late={}))
     db.commit()
-    mulk_last_night(db, m)
-    a, b = at_today()  # Tuesday
+    a, b = at_today(date(2026, 11, 29))
     with a, b:
-        put_day(client, h, m, TODAY, ALL)
         prof = client.get("/api/board/profile", headers=h).json()
-        w = prof["daily"]
-        assert w["step"] == 2 and w["gems"] == 15 and w["available"]
-        assert [x["gems"] for x in w["map"]] == [5, 10, 15, 20, 25, 30, 35]
-        assert [x["done"] for x in w["map"]][:3] == [True, True, False]
-        after = client.post("/api/board/claim", headers=h).json()
-        assert after["gems"]["balance"] == prof["gems"]["balance"] + 15 and after["daily"]["step"] == 3
-    a, b = at_today(date(2026, 11, 29))  # next Sunday: a new map
-    with a, b:
-        w = client.get("/api/board/profile", headers=h).json()["daily"]
-        assert w["step"] == 0 and w["gems"] == 5
-
+        st = prof["streak_info"]
+        assert st["current"] >= 7 and st["chests"] and st["chests"][0]["days"] == 7
+        assert any(x.kind == "streak" for x in db.query(Announcement).all())
+        before = prof["gems"]["balance"]
+        after = client.post(f"/api/board/streak/chest/{st['chests'][0]['id']}", headers=h).json()
+        assert after["gems"]["balance"] == before + 50 and not after["streak_info"]["chests"]
+        bought = client.post("/api/board/streak/freeze", headers=h).json()
+        assert bought["streak_info"]["freezes"] == 1 and bought["gems"]["balance"] == before + 50 - 60
+        rows = client.get("/api/board/leaderboard", headers=h).json()["rows"]
+        assert next(r for r in rows if r["member"]["id"] == m.id)["streak"] >= 7
 
 def test_no_separate_gems_for_finishing_the_day_from_the_27th(client, family, db):
     from app.progress import gems_earned

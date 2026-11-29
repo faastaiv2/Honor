@@ -201,3 +201,11 @@ def test_each_member_has_their_own_today():
     assert (today_for(cfg, ahead) - today_for(cfg, behind)).days == 1  # 25 hours apart: always different days
     assert today_for(cfg, SimpleNamespace(timezone="")) == today_for(cfg)
     assert len(clock_for(cfg, ahead)) == 5
+
+
+def test_a_streak_freeze_saves_one_missed_weekday():
+    days = [FULL] * 3 + [[]] + [FULL] * 2  # Mon–Wed done, Thursday missed, then Fri, Sat
+    no = run(5, days)
+    yes = run(5, days, freezes=[MON])
+    assert no.streak < yes.streak and yes.freezes_used == 1 and yes.freezes_left == 0
+    assert any(v == "freeze" for v in yes.streak_days.values())

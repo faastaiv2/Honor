@@ -4,6 +4,8 @@ import { notifyChanged, useToast } from "../lib/events";
 import Avatar from "../lib/Avatar";
 import Gem from "../lib/Gem";
 import Medal from "../lib/Medal";
+import RankIcon from "../lib/RankIcon";
+import { Flame } from "../lib/Streak";
 import { NewPoll, PollCard } from "./Polls";
 import type { Polls } from "../api";
 
@@ -12,9 +14,9 @@ import type { Polls } from "../api";
  * (a new picture, a 1st place, a deal with Shaytan). Filter by kind, ❤️ posts (double-tap works too).
  */
 type Look = { name: string; avatar: string; frame: string; parent?: boolean };
-type Filter = "all" | "poll" | "post" | "picture" | "win" | "achievement" | "shaytan";
+type Filter = "all" | "poll" | "post" | "picture" | "win" | "achievement" | "streak" | "rankup" | "shaytan";
 const FILTERS: { key: Filter; label: string }[] = [
-  { key: "all", label: "All" }, { key: "poll", label: "📊 Polls" }, { key: "post", label: "📣 News" }, { key: "picture", label: "🖼️ Pictures" },
+  { key: "all", label: "All" }, { key: "poll", label: "📊 Polls" }, { key: "post", label: "📣 News" }, { key: "picture", label: "🖼️ Pictures" }, { key: "streak", label: "🔥 Streaks" }, { key: "rankup", label: "🎖️ Ranks" },
   { key: "win", label: "🥇 Winners" }, { key: "achievement", label: "🏅 Achievements" }, { key: "shaytan", label: "😈 Shaytan" },
 ];
 const EMOJIS = ["📣", "🎉", "🏆", "📅", "🕌", "⚠️", "🎁", "❤️", "🌙", "⭐"];
@@ -133,7 +135,7 @@ export default function NewsPage({ admin }: { admin: boolean }) {
   const shownPolls = (polls?.items ?? []).filter((p) => filter === "poll" || (filter === "all" && !p.closed));
 
   const author = (n: News & { member: News["member"] }) => {
-    if ((n.kind === "picture" || n.kind === "win" || n.kind === "shaytan" || n.kind === "achievement" || n.kind === "kitten") && n.member) return { look: { name: n.member.name, avatar: n.member.avatar, frame: n.member.frame } as Look, name: n.member.name, tag: null };
+    if ((n.kind === "picture" || n.kind === "win" || n.kind === "shaytan" || n.kind === "achievement" || n.kind === "kitten" || n.kind === "streak" || n.kind === "rankup") && n.member) return { look: { name: n.member.name, avatar: n.member.avatar, frame: n.member.frame } as Look, name: n.member.name, tag: null };
     return { look: { name: n.author || "Admin", avatar: "", frame: "", parent: true } as Look, name: n.author || "Admin", tag: "Admin" };
   };
 
@@ -245,6 +247,19 @@ export default function NewsPage({ admin }: { admin: boolean }) {
               <div className="cm-body shaytan">
                 <p className="cm-text big">😈 {n.title}</p>
                 {n.body && <p className="cm-text">{n.body}</p>}
+              </div>
+            )}
+            {kind === "streak" && n.member && (
+              <div className="cm-body streakpost">
+                <span className="cm-streak-flame" aria-hidden="true"><Flame size={64} tone={(n.data.days ?? 0) >= 100 ? "gold" : (n.data.days ?? 0) >= 50 ? "violet" : (n.data.days ?? 0) >= 30 ? "blue" : "fire"} /><b>{n.data.days}</b></span>
+                <p className="cm-text big">🔥 <b>{n.member.name}</b> is on a <b className="hl">{n.data.days}-day streak</b>!</p>
+                <p className="cm-text">Every task done, {n.data.days} days in a row. MashaAllah!</p>
+              </div>
+            )}
+            {kind === "rankup" && n.member && (
+              <div className="cm-body rankpost">
+                <span className="cm-rank-crest" aria-hidden="true"><RankIcon rank={n.data.rank ?? "bronze"} size={70} /></span>
+                <p className="cm-text big">🎉 <b>{n.member.name}</b> reached <b className="hl">{n.title.replace(`${n.member.name} reached `, "").replace(/!$/, "")}</b>!</p>
               </div>
             )}
             {kind === "post" && (

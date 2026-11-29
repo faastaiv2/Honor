@@ -109,7 +109,7 @@ export default function Today({ info, member }: { info: TodayInfo | null; member
       if (on && s && s.done === s.of && s.gain) {
         setToast("All tasks done! Your Honor arrives at midnight 🌙");
         confetti();
-        if (isMeNow) window.dispatchEvent(new Event("honor:open-map"));  // the daily reward: today's stop on the map
+        if (isMeNow) window.dispatchEvent(new Event("honor:open-map"));  // the day is done: show the streak
       }
       else if (on && saved?.mode === "makeup") setToast("Made up ✔");
     });
@@ -250,8 +250,7 @@ export default function Today({ info, member }: { info: TodayInfo | null; member
           <span className="goal-title">{s.gain ? "Day complete! MashaAllah 🌟" : `Finish all ${s.of} to win:`}</span>
           <span className="goal-chip">🌙 +1 Honor at midnight</span>
           <span className="goal-chip">🔓 Bonus · +1 Honor</span>
-          <span className="goal-chip"><Brazier lit={s.gain > 0} /> Streak</span>
-          <span className="goal-chip gem">🗺️ Today's treasure</span>
+          <span className="goal-chip"><Brazier lit={s.gain > 0} /> +1 day streak</span>
         </div>
       )}
       {view.mode === "preview" && (

@@ -56,6 +56,7 @@ class Member(Base):
     active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # last really using the app
     active_page: Mapped[str] = mapped_column(String(40), default="")  # the page they were on then
     timezone: Mapped[str] = mapped_column(String(64), default="")  # their own time zone ("" = the family's)
+    posted_rank: Mapped[str] = mapped_column(String(16), default="")  # the highest rank announced in Community
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
@@ -439,3 +440,17 @@ class FriendTeam(Base):
     place: Mapped[int | None] = mapped_column(Integer, nullable=True)
     gems: Mapped[int] = mapped_column(Integer, default=0)
     seen_by: Mapped[list] = mapped_column(JSON, default=list)  # members who have watched the results
+
+
+class StreakMilestone(Base):
+    """A streak milestone reached (7, 30, 50, 100 days in a row): posted in Community, and a chest to open."""
+    __tablename__ = "streak_milestones"
+    __table_args__ = (UniqueConstraint("member_id", "days", "run_start", name="uq_streak_milestone"),)
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    member_id: Mapped[str] = mapped_column(ForeignKey("members.id", ondelete="CASCADE"), index=True)
+    days: Mapped[int] = mapped_column(Integer)
+    run_start: Mapped[date] = mapped_column(Date)
+    reached_on: Mapped[date] = mapped_column(Date)
+    gems: Mapped[int] = mapped_column(Integer, default=0)
+    claimed: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

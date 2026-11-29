@@ -15,7 +15,7 @@ from app.achievements import BY_KEY as ACHIEVEMENT_BY_KEY, Facts, evaluate as ev
 from app.progress import Progress, gems_earned
 from app.routers.events import placings, unseen_win
 from app.services import (achievement_gems, active_members, clock_for, chests_opened, load_periods, can_start_quest, gems_claimed, gems_granted, gems_spent, get_settings_row, load_tasks, logs_between,
-                          member_start, owned_items, progress_for, tier_of_progress, today_for, week_info)
+                          gem_balance, member_start, owned_items, progress_for, tier_of_progress, today_for, week_info)
 from app.tiers import (LEGENDARY_LEVEL, THEME_UNLOCKS, WEEKLY_MAP, PICTURE_UNLOCKS, shown_look, CAP_WITHOUT_LEGENDARY, FRAME_KEYS, GEMS_FOR_FULL_DAY, GEMS_PER_LEVEL, GEMS_PER_TASK, RANK_GEMS, THEME_KEYS,
                        FREE_AVATARS, TIERS, catalogue, item_available, next_tier, price_of, roman, shop_key, tier_dict,
                        tier_for)
@@ -333,7 +333,7 @@ def leaderboard(v: Viewer = Depends(current_viewer), db: Session = Depends(get_d
         look = shown_look(m.avatar, m.frame, tier_of_progress(p).key)
         shamed = tier_of_progress(p).key == "low"
         row = {"can_gobi": v.kind == "member" and shamed and m.id != v.id and gobi_at is None,
-               "gobi_hit": gobi_at == m.id,
+               "gobi_hit": gobi_at == m.id, "streak": p.streak,
                "member": {"id": m.id, "name": m.name, "avatar": look[0], "frame": look[1]},
                **_status(p), "today": _score_out(s), "week_delta": p.week_delta,
                "is_me": v.kind == "member" and v.id == m.id}
@@ -541,6 +541,7 @@ def _profile(db: Session, m: Member) -> dict:
     tier = tier_of_progress(p)
     _goblin_raid(db, m, tier, p)  # before the rank is noted, so the fall is seen
     celebrate = _celebration(db, m, tier, p)
+    _sync_streak_and_rank(db, m, p)
     owned = owned_items(db, m.id)
     spent = gems_spent(db, m.id)
     claimed = gems_claimed(db, m.id)
@@ -572,6 +573,7 @@ def _profile(db: Session, m: Member) -> dict:
             "frames": catalogue("frame", tier, owned, godfather=bool(m.godfather)), "themes": catalogue("theme", tier, owned, earned),
             "avatars": catalogue("avatar", tier, owned, earned), "celebrate": celebrate,
             "daily": daily,
+            "streak_info": _streak_info(db, m, p, today),
             "week_days": _week_days(db, cfg, m, today, p),
             "event_win": unseen_win(db, m.id),
             "godfather": {"is": bool(m.godfather), "seen": bool(m.godfather_seen)},
@@ -795,7 +797,7 @@ def _kind_replies(db: Session, member_id: str) -> int:
 
 def _achievements(db: Session, m: Member, p: Progress) -> list[dict]:
     _, got = achievement_gems(db, m.id)
-    purchases = len(owned_items(db, m.id))
+    purchases = len([i for i in owned_items(db, m.id) if not i.startswith("freeze:")])
     facts = Facts(p=p, gems_earned=gems_earned(p) + gems_claimed(db, m.id), purchases=purchases, chests=chests_opened(db, m.id),
                   quests=len(m.quest_starts or []), oath=1 if m.oath_at else 0, godfather=1 if m.godfather else 0,
                   shaytan=_shaytan_beaten(db, m.id), sadaqah=_sadaqah_given(db, m.id), kindness=_kind_replies(db, m.id), mercy=_kitten_watered(db, m.id), **dict(zip(("first", "second", "third"), placings(db, m.id).values())))
@@ -941,7 +943,8 @@ def finish_tour(v: Viewer = Depends(current_viewer), db: Session = Depends(get_d
 
 @router.post("/claim")
 def claim_daily(v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
-    """Open the daily streak chest: once a day while the streak is alive; higher ranks get more gems."""
+    """The weekly treasure map is gone: streak chests come at the milestones now (7, 30, 50, 100 days)."""
+    raise HTTPException(410, "The weekly map has been replaced by streak milestones")
     if v.kind != "member":
         raise HTTPException(400, "The daily chest is for members")
     m = db.get(Member, v.id)
@@ -1046,3 +1049,81 @@ def rank_tasks(_: Viewer = Depends(current_viewer), db: Session = Depends(get_db
     return {r: [{"key": t.key, "label": t.label_on(today), "group": t.group, "new": bool(t.min_rank) and t.min_rank == r}
                 for t in scoring.day_plan(specs, None, today, i)]
             for i, r in enumerate(scoring.RANK_ORDER) if i >= 1}
+
+
+
+# ---------------------------------------------------------------- the streak: days in a row, milestones, freezes
+FREEZE_PRICE = 60  # gems for one streak freeze
+FREEZE_MAX = 2  # how many can be held at once
+
+
+def _sync_streak_and_rank(db: Session, m: Member, p: Progress) -> None:
+    """Record new streak milestones (each posts in Community and leaves a chest to open) and post a new rank."""
+    from app.models import StreakMilestone
+    from app.progress import STREAK_MILESTONES
+    from app.routers.news import system_post
+    have = {(r.days, r.run_start) for r in db.scalars(select(StreakMilestone).where(StreakMilestone.member_id == m.id))}
+    changed = False
+    for days, start, reached in p.milestones:
+        if start is None or (days, start) in have:
+            continue
+        db.add(StreakMilestone(member_id=m.id, days=days, run_start=start, reached_on=reached, gems=STREAK_MILESTONES.get(days, 0)))
+        system_post(db, "streak", m, f"{m.name} is on a {days}-day streak! 🔥", {"days": days}, emoji="🔥")
+        changed = True
+    reached = [r for r in scoring.RANK_ORDER[1:] if r in p.ranks_reached]
+    top = reached[-1] if reached else ""
+    if top and top != (m.posted_rank or ""):
+        if m.posted_rank and scoring.rank_index(top) > scoring.rank_index(m.posted_rank):
+            from app.tiers import BY_KEY as TIER_BY_KEY
+            t = TIER_BY_KEY.get(top)
+            system_post(db, "rankup", m, f"{m.name} reached {t.name if t else top.title()}!", {"rank": top}, emoji=t.emoji if t else "🎖️")
+        m.posted_rank = top  # (the first time, it's only remembered, so old ranks aren't all posted at once)
+        changed = True
+    if changed:
+        db.commit()
+
+
+def _streak_info(db: Session, m: Member, p: Progress, today: date) -> dict:
+    from app.models import StreakMilestone
+    from app.progress import STREAK_MILESTONES
+    nxt = next((d for d in sorted(STREAK_MILESTONES) if d > p.streak), None)
+    days = [{"date": d.isoformat(), "state": p.streak_days.get(d, "none")} for d in (today - timedelta(days=i) for i in range(41, -1, -1))]
+    chests = [{"id": r.id, "days": r.days, "gems": r.gems} for r in db.scalars(
+        select(StreakMilestone).where(StreakMilestone.member_id == m.id, StreakMilestone.claimed.is_(False)).order_by(StreakMilestone.days))]
+    return {"current": p.streak, "best": p.best_streak, "start": p.streak_start.isoformat() if p.streak_start else None,
+            "alive_today": p.streak_days.get(today) == "done", "days": days,
+            "next": {"days": nxt, "gems": STREAK_MILESTONES[nxt], "left": nxt - p.streak} if nxt else None,
+            "milestones": [{"days": d, "gems": g, "reached": p.best_streak >= d} for d, g in sorted(STREAK_MILESTONES.items())],
+            "freezes": p.freezes_left, "freezes_used": p.freezes_used, "freeze_price": FREEZE_PRICE, "freeze_max": FREEZE_MAX,
+            "chests": chests}
+
+
+@router.post("/streak/freeze")
+def buy_freeze(v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
+    """Buy a streak freeze: it saves the streak once, on a weekday when not every task got done."""
+    if v.kind != "member":
+        raise HTTPException(400, "Streak freezes are for members")
+    m = db.get(Member, v.id)
+    cfg = get_settings_row(db)
+    p = progress_for(db, cfg, [m], today_for(cfg))[m.id]
+    if p.freezes_left >= FREEZE_MAX:
+        raise HTTPException(400, f"You can hold {FREEZE_MAX} streak freezes at most")
+    if gem_balance(db, cfg, m) < FREEZE_PRICE:
+        raise HTTPException(400, f"A streak freeze costs {FREEZE_PRICE} gems")
+    import secrets
+    db.add(Purchase(member_id=m.id, item=f"freeze:{secrets.token_hex(8)}", price=FREEZE_PRICE))
+    db.commit()
+    return _profile(db, m)
+
+
+@router.post("/streak/chest/{chest_id}")
+def open_streak_chest(chest_id: str, v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
+    from app.models import StreakMilestone
+    r = db.get(StreakMilestone, chest_id)
+    if not r or v.kind != "member" or r.member_id != v.id:
+        raise HTTPException(404, "No such chest")
+    if r.claimed:
+        raise HTTPException(400, "Already opened")
+    r.claimed = True
+    db.commit()
+    return _profile(db, db.get(Member, v.id))

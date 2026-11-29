@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { StreakMilestone } from "../lib/Streak";
 import { api, ApiError, type MusicInfo, type SoundKey, type Tier, type TodayInfo } from "../api";
 import GemReward from "../lib/GemReward";
 import GoblinRaid from "../lib/GoblinRaid";
@@ -42,7 +43,7 @@ const MOMENT: Partial<Record<SoundKey, string>> = {
   achievement: "the reward appears", "event-win": "the prize chest appears",
 };
 
-type Preview = { kind: "goblins" } | { kind: "quest" } | { kind: "rank"; tier: Tier } | { kind: "chest" } | { kind: "gems" } | { kind: "achievement" } | { kind: "win" } | { kind: "godfather" } | { kind: "shaytan" } | { kind: "splat" } | { kind: "cheer" } | { kind: "charity" } | { kind: "pigeon" } | { kind: "bully" } | { kind: "quiz" } | { kind: "kitten" } | { kind: "buy"; rarity: Rarity };
+type Preview = { kind: "goblins" } | { kind: "quest" } | { kind: "rank"; tier: Tier } | { kind: "chest" } | { kind: "gems" } | { kind: "achievement" } | { kind: "win" } | { kind: "godfather" } | { kind: "shaytan" } | { kind: "splat" } | { kind: "cheer" } | { kind: "charity" } | { kind: "pigeon" } | { kind: "bully" } | { kind: "quiz" } | { kind: "kitten" } | { kind: "buy"; rarity: Rarity } | { kind: "streak"; days: number };
 
 /** One sound slot: upload, test, start point, volume, remove. */
 function SoundSlot({ k, label, when, info, onChange, onError, onDone }: {
@@ -152,7 +153,10 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
         <button className="an-play" onClick={play}>▶ Watch</button>
       </div>
       {extra}
-      <div className="an-slots">{slots}</div>
+      <details className="an-fold">
+        <summary><span>🔊 Sounds</span><small>Upload, test or change</small><i aria-hidden="true">▾</i></summary>
+        <div className="an-slots">{slots}</div>
+      </details>
     </section>
   );
 
@@ -261,6 +265,16 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
           {slot("gems-crack", "Floor cracks", "Plays when the floor cracks under the heap")}
           {slot("collect", "Collect", "Plays when gems fly into the wallet")}</>)}
 
+      {card("🔥", "Streak milestones", "Every task done, days in a row: at 7, 30, 50 and 100 days the flame grows, the number counts up, fire rings burst, then a chest opens. It's also posted in Community.",
+        () => setPreview({ kind: "streak", days: 7 }),
+        <><div className="an-ranks" role="group" aria-label="Preview a milestone">
+            {[7, 30, 50, 100].map((d) => <button key={d} type="button" onClick={() => setPreview({ kind: "streak", days: d })}>{d} days</button>)}
+          </div>
+          {slot("streak-7", "7 days", "Plays as the 7-day show starts")}
+          {slot("streak-30", "30 days", "Plays as the 30-day show starts")}
+          {slot("streak-50", "50 days", "Plays as the 50-day show starts")}
+          {slot("streak-100", "100 days", "Plays as the 100-day show starts")}</>)}
+
       {card("🏅", "Achievement collected", "Collecting an achievement's gems in the Achievements tab.", () => setPreview({ kind: "achievement" }),
         slot("achievement", "New achievement", "Plays only when a new achievement pops up, not when its gems are collected"))}
 
@@ -286,6 +300,7 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
       {preview?.kind === "quest" && <QuestFilm name="Preview" preview onClose={() => setPreview(null)} />}
       {preview?.kind === "rank" && <RankUp tier={preview.tier} name="Preview" profile={null}
         reward={(info?.gems.per_rank[preview.tier.key] ?? 0) + (preview.tier.key === "legendary" ? 0 : info?.gems.per_level ?? 10)} onClose={() => setPreview(null)} />}
+      {preview?.kind === "streak" && <StreakMilestone days={preview.days} name="Preview" onDone={() => setPreview(null)} />}
       {preview?.kind === "chest" && <GemReward amount={45} chest jewel="#e3214a" title="Daily streak chest · preview" onDone={() => setPreview(null)} />}
       {preview?.kind === "gems" && <GemReward amount={20} title="Day complete! · preview" onDone={() => setPreview(null)} />}
       {preview?.kind === "achievement" && <GemReward amount={100} title="Achievement · preview" onDone={() => setPreview(null)} />}

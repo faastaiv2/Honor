@@ -57,7 +57,7 @@ KEYS = {
     "buy-legendary",   # Legendary: the beam of light and the crown
     "gobi-splat",      # a cauliflower splats on the screen of the person it hit
 } | {f"rankup-music-{r}" for r in ("bronze", "silver", "gold", "platinum", "emerald", "sapphire", "ruby", "diamond",
-                                   "obsidian", "legendary")}  # music for one rank's show (else the general rank-up music)
+                                   "obsidian", "legendary")} | {f"streak-{d}" for d in (7, 30, 50, 100)}  # a rank's music; a streak milestone's sound
 MAX_BYTES = 4_300_000  # the host accepts uploads up to about 4.5 MB
 AUDIO = {"audio/mpeg", "audio/mp3", "audio/ogg", "audio/wav", "audio/x-wav", "audio/aac", "audio/mp4", "audio/x-m4a", "audio/webm"}
 
