@@ -1,3 +1,4 @@
+import OrnateChest from "./OrnateChest";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Gem from "./Gem";
@@ -201,7 +202,7 @@ export default function GemReward({ amount, title, from, chest = false, gold = f
         <div className="gx-stage">
           {chest && !heap && (
             <button type="button" className="gx-chest-btn" onClick={open} disabled={phase !== "ready"} aria-label="Open the chest">
-              <Chest state={phase === "ready" ? "closed" : "open"} />
+              {gold ? <OrnateChest state={phase === "ready" ? "closed" : "open"} /> : <Chest state={phase === "ready" ? "closed" : "open"} />}
             </button>
           )}
           {heap && <div className={`gx-floor${cracked ? " cracked" : ""}`} aria-hidden="true">
