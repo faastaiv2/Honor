@@ -3479,7 +3479,7 @@ nav.tabs .who .help-btn { font-weight: 700; }
 .lq-hero h2 { margin: 8px 0 2px; font-size: 1.9rem; letter-spacing: .02em; color: #ffd76a; text-shadow: 0 2px 0 #5a3b00; }
 .lq-hero p { margin: 0; opacity: .9; }
 .lq-prizes { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.lq-prizes span { background: rgba(255, 215, 106, .16); border: 1px solid rgba(255, 215, 106, .45); border-radius: 99px; padding: 6px 14px; display: inline-flex; align-items: center; gap: 6px; }
+.lq-prizes > span { background: rgba(255, 215, 106, .16); border: 1px solid rgba(255, 215, 106, .45); border-radius: 99px; padding: 6px 14px; display: inline-flex; align-items: center; gap: 6px; }
 .lq-prizes b { color: #ffd76a; font-size: 1.1rem; }
 .lq-me { border-radius: 18px; padding: 16px; display: grid; gap: 10px; border: 2px solid var(--line, #d9e0dc); background: var(--paper); }
 .lq-me > div:first-child, .lq-me-top { display: flex; align-items: center; gap: 12px; }
@@ -4039,9 +4039,9 @@ nav.tabs .who .help-btn { font-weight: 700; }
 .sk-chests { display: grid; gap: 8px; }
 .sk-chest-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 54px; border: 0; border-radius: 14px; font-weight: 900; font-size: 1.02rem; color: #3a2400;
   background: linear-gradient(180deg, #fff3b8, #f0c040 55%, #c99a1e); box-shadow: 0 4px 0 #8a6400; animation: sk-wiggle 1.8s ease-in-out infinite; cursor: pointer; padding: 0 16px; }
-.sk-chest-btn span { display: inline-flex; align-items: center; gap: 4px; }
+.sk-chest-btn > span { display: inline-flex; align-items: center; gap: 4px; }
 .sk-next-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .9rem; margin-bottom: 6px; }
-.sk-next-top span:last-child { display: inline-flex; align-items: center; gap: 4px; color: var(--mute); font-weight: 700; }
+.sk-next-top > span:last-child { display: inline-flex; align-items: center; gap: 4px; color: var(--mute); font-weight: 700; }
 .sk-bar { height: 12px; border-radius: 99px; background: var(--soft2); overflow: hidden; }
 .sk-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffb35a, #ff4d1a); transition: width .8s; }
 .sk-cal { display: grid; gap: 4px; }
