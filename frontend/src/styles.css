@@ -4247,7 +4247,8 @@ nav.tabs .who .help-btn { font-weight: 700; }
   background: var(--c-bg); border: 1.5px solid var(--c-line); box-shadow: 0 6px 16px -10px var(--c-deep); }
 .pu-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 70px; background: radial-gradient(120% 100% at 50% 0%, var(--c-glow), transparent 70%); pointer-events: none; }
 .pu-freeze { --c-bg: linear-gradient(180deg, #eef8ff, #ffffff 70%); --c-line: #b8e2ff; --c-glow: #bfe6ff; --c-deep: #2a8ad8; --c-a: #6cc6ff; --c-b: #2a8ad8; }
-.pu-saver { --c-bg: linear-gradient(180deg, #fff2ec, #ffffff 70%); --c-line: #ffcfbd; --c-glow: #ffd8c8; --c-deep: #e8433a; --c-a: #ff8a6a; --c-b: #e8433a; }
+.pu-saver { --c-bg: linear-gradient(180deg, #fff8e0, #ffffff 70%); --c-line: #f5d98a; --c-glow: #ffe9a0; --c-deep: #b87800; --c-a: #ffd24a; --c-b: #d89a14; }
+.pu-saver .pu-buy { color: #3a2300; }
 .pu-ico { position: relative; width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; font-size: 32px;
   background: linear-gradient(145deg, var(--c-a), var(--c-b)); box-shadow: 0 6px 14px -4px var(--c-deep), inset 0 2px 0 #ffffff66; }
 .pu-name { position: relative; font-size: 1rem; color: #1e2b3a; }
@@ -4432,7 +4433,7 @@ nav.tabs .who .help-btn { font-weight: 700; }
 .it-price input { width: 76px; text-align: right; font-weight: 800; }
 .it-row > button { width: 64px; flex: none; padding: 7px 6px; } .it-gap { width: 0; }
 @media (max-width: 420px) { .it-thumb { width: 44px; height: 44px; } .it-price input { width: 62px; } .it-row > button { width: 56px; } }
-.it-saver { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(145deg, #ff8a6a, #e8433a); }
+.it-saver { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(145deg, #ffd24a, #d89a14); }
 
 /* ===== Name Studio (nst-): the Name style shop ===== */
 .nst { margin: 12px 0; display: grid; gap: 14px; }
