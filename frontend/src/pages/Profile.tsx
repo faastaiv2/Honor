@@ -21,7 +21,7 @@ import { markSeen, newItems, type ShopKind } from "../lib/shopNew";
  * (themes colour the whole app for a moment). The bar at the bottom says what to do: wear it, buy it, earn it,
  * or which rank unlocks it. Red dots mark what's new: just added, just unlocked, or just affordable.
  */
-type Kind = ShopKind;
+type Kind = Exclude<ShopKind, "name">;
 const TABS: { kind: Kind; label: string; icon: string }[] = [
   { kind: "avatar", label: "Pictures", icon: "🖼️" }, { kind: "frame", label: "Frames", icon: "💍" }, { kind: "theme", label: "Themes", icon: "🎨" },
 ];
@@ -56,9 +56,9 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
   useEffect(() => { if (p) setFresh(newItems(p)); }, [p]);
   useEffect(() => {
     if (!p) return;
-    const t = window.setTimeout(() => markSeen(p, tab), 2500);
+    const t = window.setTimeout(() => markSeen(p, nameTab ? "name" : tab), 2500);
     return () => clearTimeout(t);
-  }, [p, tab]);
+  }, [p, tab, nameTab]);
 
   // Trying on a theme colours the whole app until you stop or leave.
   const tryTheme = sel?.kind === "theme" ? sel.item.key : null;
@@ -98,7 +98,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
     avatar: sel?.kind === "avatar" ? sel.item.key : p.member.avatar,
     frame: sel?.kind === "frame" ? sel.item.key : p.member.frame,
   };
-  const newIn = (kind: Kind) => [...fresh].filter((k) => k.startsWith(`${kind}:`)).length;
+  const newIn = (kind: ShopKind) => [...fresh].filter((k) => k.startsWith(`${kind}:`)).length;
   const items = sorted[tab];
   const nextMin = info?.tiers.find((x) => x.name === p.next?.name)?.min ?? null;
   const pct = p.legendary || !p.next || nextMin === null || t.min === null ? 100 : Math.max(6, Math.min(100, ((p.level - t.min) / (nextMin - t.min)) * 100));
@@ -204,6 +204,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
             <span className="av-tab-ico" aria-hidden="true">✨</span>
             <b>Name style</b>
             <small>{p.name_styles.filter((x) => x.owned).length}/{p.name_styles.length}</small>
+            {newIn("name") > 0 && <i className="red-dot" aria-label={`${newIn("name")} new`} />}
           </button>
         )}
       </div>
@@ -216,7 +217,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
           <button aria-label="Close" onClick={() => setGuide(false)}>✕</button>
         </div>
       )}
-      {nameTab && p.name_styles && <NameStudio p={p} setP={setP} setToast={setToast} setError={setError} />}
+      {nameTab && p.name_styles && <NameStudio p={p} setP={setP} setToast={setToast} setError={setError} fresh={fresh} />}
       {!nameTab && <section className={`av-shelf ${tab}${guide && tab === "avatar" ? " guiding" : ""}`}>
         {tab === "avatar" && (
           <button className={`av-item plain${!mine.avatar ? " on" : ""}`} disabled={shamed} onClick={() => use("avatar", "", "Plain picture")}>

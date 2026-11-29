@@ -140,8 +140,14 @@ class TaskSpec:
         return max(0, self.number + daily + self.rank_step * max(0, self.at_rank - 1))
 
     def label_on(self, d: date) -> str:
+        if d.weekday() == 4 and self.key in FRIDAY_LABELS:  # Friday: read Surah Al-Kahf instead of the pages
+            return FRIDAY_LABELS[self.key]
         n = self.number_on(d)
         return self.label.replace("{n}", str(n)) if n is not None else self.label.replace("{n}", "").strip()
+
+
+# On Fridays (Jumu'ah) these tasks read differently.
+FRIDAY_LABELS = {"pages": "Surah Al-Kahf"}
 
 
 # The tasks as they were in the family's sheet (copied into the database on first start).

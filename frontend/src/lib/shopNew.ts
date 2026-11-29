@@ -5,12 +5,14 @@ import type { Profile, ShopItem } from "../api";
  * use (a rank, an achievement, a gift), or you've just got enough gems to buy it. Seen once, the dot goes.
  * Remembered per member on this device. The very first visit counts everything as seen (no flood of dots).
  */
-export type ShopKind = "avatar" | "frame" | "theme";
+export type ShopKind = "avatar" | "frame" | "theme" | "name";
 type Seen = { known: string[]; open: string[] };
 const KEY = (memberId: string) => `honor.shopSeen.${memberId}`;
 export const SHOP_NEW_EVENT = "honor:shop-new";
 
-const lists = (p: Profile): [ShopKind, ShopItem[]][] => [["avatar", p.avatars], ["frame", p.frames], ["theme", p.themes]];
+// Name styles count too (a rank can unlock one); shaped like shop items for the checks below.
+const nameItems = (p: Profile): ShopItem[] => (p.name_styles ?? []).map((x) => ({ key: x.key, name: x.name, available: x.owned, price: x.rank ? 0 : x.price, tier: null }));
+const lists = (p: Profile): [ShopKind, ShopItem[]][] => [["avatar", p.avatars], ["frame", p.frames], ["theme", p.themes], ["name", nameItems(p)]];
 const openNow = (it: ShopItem, balance: number) => it.available || (it.price > 0 && !it.unlock && balance >= it.price);
 
 function load(memberId: string): Seen | null {

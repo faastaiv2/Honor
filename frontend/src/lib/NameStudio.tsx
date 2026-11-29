@@ -24,8 +24,8 @@ const tierOf = (x?: Style) => (!x ? { key: "basic", label: "Basic" } : x.rank ? 
 
 /** The Name style shop: a spotlight stage that previews your name in any style (on the leaderboard and the home
  * page too), and a gallery of styles with their rarity, price and whether you own them. */
-export default function NameStudio({ p, setP, setToast, setError }: {
-  p: Profile; setP: (p: Profile) => void; setToast: (s: string) => void; setError: (s: string) => void;
+export default function NameStudio({ p, setP, setToast, setError, fresh }: {
+  p: Profile; setP: (p: Profile) => void; setToast: (s: string) => void; setError: (s: string) => void; fresh?: Set<string>;
 }) {
   const styles = p.name_styles ?? [];
   const [pick, setPick] = useState<string>(p.name_style ?? "");
@@ -85,6 +85,7 @@ export default function NameStudio({ p, setP, setToast, setError }: {
           <button key={x.key} role="option" aria-selected={pick === x.key} className={`nst-card nst-t-${t.key}${pick === x.key ? " sel" : ""}${x.owned ? " owned" : ""}`} onClick={() => setPick(x.key)}>
             <span className={`nst-ribbon nst-t-${t.key}`}>{t.label}</span>
             {x.sale && !x.owned && <span className="sale-tag">−{x.sale.pct}%</span>}
+            {fresh?.has(`name:${x.key}`) && <i className="red-dot nst-new" aria-label="New" />}
             <span className={`nst-card-name ns ns-${x.key}`}>{first}</span>
             <span className="nst-card-title">{x.name}</span>
             <span className="nst-card-foot">{p.name_style === x.key ? "✓ Using" : x.owned ? "Owned" : x.rank ? "🔒 Legendary" : <>{x.sale && <s>{x.sale.was}</s>}{x.price.toLocaleString()} <Gem /></>}</span>

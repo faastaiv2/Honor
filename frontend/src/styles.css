@@ -4600,3 +4600,5 @@ nav.tabs a .red-dot { vertical-align: 1px; margin-inline-start: 5px; }
 .fzb-end > button { min-width: 140px; }
 .fzb-st-done .fzb-end { opacity: 1; translate: 0 0; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { .fzb *, .fzb { animation-duration: .01s !important; } }
+.nst-card .nst-new { position: absolute; top: 8px; right: 8px; z-index: 2; }
+.av-tab .red-dot { position: absolute; top: 4px; right: 4px; }
