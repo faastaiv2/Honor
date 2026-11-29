@@ -96,7 +96,8 @@ export default function Benefits({ info }: { info: TodayInfo | null }) {
   const curIdx = current ? tiers.findIndex((t) => t.key === current.key) : -1;
   const [params] = useSearchParams();
   const [pick, setPick] = useState<string | null>(() => params.get("rank"));
-  const shown = tiers.find((t) => t.key === pick) ?? (curIdx >= 0 ? tiers[curIdx] : tiers[0]);
+  const isQuest = pick === "quest";  // the Legendary Quest chip (after Obsidian) opens the quest page
+  const shown = tiers.find((t) => t.key === (isQuest ? "legendary" : pick)) ?? (curIdx >= 0 ? tiers[curIdx] : tiers[0]);
   const shownIdx = shown ? tiers.indexOf(shown) : -1;
   const stateOf = (i: number): "done" | "here" | "ahead" | "" => (curIdx < 0 ? "" : i < curIdx ? "done" : i === curIdx ? "here" : "ahead");
   const level = p?.level ?? 0;
@@ -156,27 +157,34 @@ export default function Benefits({ info }: { info: TodayInfo | null }) {
           </div>
         </div>
         {(() => { const lt = tiers.find((t) => t.key === "legendary"); if (!lt) return null; const i = tiers.indexOf(lt); return (
-          <button role="tab" aria-selected={shown.key === "legendary"} className={`bx-legend${shown.key === "legendary" ? " on" : ""} ${stateOf(i)}`} onClick={() => setPick("legendary")}>
+          <button role="tab" aria-selected={!isQuest && shown.key === "legendary"} className={`bx-legend${!isQuest && shown.key === "legendary" ? " on" : ""} ${stateOf(i)}`} onClick={() => setPick("legendary")}>
             <span className="bx-legend-rays" aria-hidden="true" />
             <RankIcon rank="legendary" size={54} />
-            <span className="bx-legend-txt"><b>Legendary</b><small>{stateOf(i) === "here" ? "You are Legendary 👑" : "The highest honor · the Legendary quest"}</small></span>
+            <span className="bx-legend-txt"><b>Legendary</b><small>{stateOf(i) === "here" ? "You are Legendary 👑" : "The highest rank of all"}</small></span>
             <span className="bx-legend-go" aria-hidden="true">›</span>
           </button>); })()}
         <div className="bx-strip" ref={strip} role="tablist" aria-label="Ranks">
-          {tiers.map((t) => { const i = tiers.indexOf(t); return (
-            <button key={t.key} role="tab" aria-selected={t.key === shown.key} className={`bx-chip ${stateOf(i)}${t.key === shown.key ? " on" : ""}`}
+          {tiers.filter((t) => t.key !== "legendary").map((t) => { const i = tiers.indexOf(t); const on = !isQuest && t.key === shown.key; return (
+            <button key={t.key} role="tab" aria-selected={on} className={`bx-chip ${stateOf(i)}${on ? " on" : ""}`}
               style={{ ["--tc" as string]: t.color }} onClick={() => setPick(t.key)}>
               <RankIcon rank={t.key} size={40} />
               <small>{t.name}</small>
               {stateOf(i) === "here" && <em>You</em>}
             </button>
           ); })}
+          {tiers.some((t) => t.key === "legendary") && (
+            <button role="tab" aria-selected={isQuest} className={`bx-chip bx-chip-quest${isQuest ? " on" : ""}`} style={{ ["--tc" as string]: "#d4a017" }} onClick={() => setPick("quest")}>
+              <span className="bx-quest-ico"><RankIcon rank="legendary" size={40} /><i aria-hidden="true">⚔️</i></span>
+              <small>Legendary Quest</small>
+              {p?.quest?.active && <em>On it</em>}
+            </button>
+          )}
         </div>
-        <RankDetail t={shown} state={stateOf(shownIdx)} needed={shown.min ? shown.min - level : undefined} avatar={avatar} />
+        {!isQuest && <RankDetail t={shown} state={stateOf(shownIdx)} needed={shown.min ? shown.min - level : undefined} avatar={avatar} />}
       </section>
 
-      {shown.key === "legendary" && <section className="bx-quest"><Legendary embedded /></section>}
-      {shown.key !== "legendary" && <section className="card bx-tasks" style={{ ["--tc" as string]: shown.color }}>
+      {isQuest && <section className="bx-quest"><Legendary embedded /></section>}
+      {!isQuest && <section className="card bx-tasks" style={{ ["--tc" as string]: shown.color }}>
         <h2><RankIcon rank={shown.key} size={30} /> Daily tasks at {shown.name}</h2>
         {!rankTasks ? <p className="note">Loading…</p> : (() => {
           const key = shown.key === "member" || shown.key === "low" ? "bronze" : shown.key;

@@ -194,7 +194,7 @@ export default function App() {
             <Route path="/events" element={<Events />} />
             <Route path="/friends" element={<Navigate to="/events?tab=friends" />} />
             <Route path="/polls" element={<Navigate to="/news" />} />
-            <Route path="/legendary" element={<Navigate to="/ranks?rank=legendary" />} />
+            <Route path="/legendary" element={<Navigate to="/ranks?rank=quest" />} />
             <Route path="/news" element={<NewsPage admin={viewer.is_admin} />} />
             <Route path="/achievements" element={viewer.is_admin ? <Navigate to="/" /> : <Achievements />} />
             <Route path="/rules" element={<Navigate to="/ranks" />} />

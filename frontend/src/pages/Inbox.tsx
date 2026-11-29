@@ -4,9 +4,9 @@ import { notifyChanged } from "../lib/events";
 
 /** Pages a resolved message can take the member to ("See what's added" → there). */
 const GO: [string, string][] = [["", "Nowhere, just the note"], ["/", "📋 Today"], ["/profile", "🛍️ Avatar shop"], ["/achievements", "🏅 Achievements"],
-  ["/news", "🏘️ Community"], ["/events", "🎨 Events"], ["/leaderboard", "🏆 Leaderboard"], ["/ranks", "🎖️ Ranks"], ["/ranks?rank=legendary", "👑 Legendary quest"], ["/events?tab=friends", "🤝 Friends quest"]];
+  ["/news", "🏘️ Community"], ["/events", "🎨 Events"], ["/leaderboard", "🏆 Leaderboard"], ["/ranks", "🎖️ Ranks"], ["/ranks?rank=quest", "⚔️ Legendary Quest"], ["/events?tab=friends", "🤝 Friends quest"]];
 const PAGES: Record<string, string> = { "/": "Today", "/leaderboard": "Leaderboard", "/achievements": "Achievements", "/news": "Community",
-  "/events": "Events", "/profile": "Avatar", "/benefits": "Ranks", "/ranks": "Ranks", "/legendary": "Legendary", "/ranks?rank=legendary": "Legendary quest", "/events?tab=friends": "Friends quest" };
+  "/events": "Events", "/profile": "Avatar", "/benefits": "Ranks", "/ranks": "Ranks", "/legendary": "Legendary", "/ranks?rank=quest": "Legendary Quest", "/ranks?rank=legendary": "Legendary", "/events?tab=friends": "Friends quest" };
 
 /** The admin's Inbox: feature requests and bug reports from the Help button. */
 export default function Inbox() {

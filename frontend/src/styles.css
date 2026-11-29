@@ -4399,3 +4399,8 @@ nav.tabs .who .help-btn { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .cp-ico { animation: none; } }
 .cp-card .cp-body { color: var(--cp-ink); opacity: .88; }
 .cp-form textarea { font: inherit; }
+/* Ranks: the Legendary Quest chip after Obsidian */
+.bx-chip-quest { background: linear-gradient(180deg, #2a1d05, #4a3208) !important; color: #f4d36a !important; }
+.bx-chip-quest small { color: #f4d36a !important; font-weight: 800; }
+.bx-quest-ico { position: relative; display: inline-grid; }
+.bx-quest-ico > i { position: absolute; right: -6px; bottom: -4px; font-size: 16px; font-style: normal; filter: drop-shadow(0 1px 1px #0008); }
