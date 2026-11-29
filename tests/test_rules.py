@@ -191,3 +191,13 @@ def test_half_rule_move_on_hold_or_cut():
     assert score_day(mon, ["gate", *keys[:4]], None, later, 1, specs).delta == -1  # under half: cut
     old = _d(2026, 11, 23)
     assert score_day(old, ["gate", *keys[:9]], None, later, 1, specs).delta == -1  # before the change: any miss cut
+
+
+def test_each_member_has_their_own_today():
+    from types import SimpleNamespace
+    from app.services import today_for, clock_for
+    cfg = SimpleNamespace(timezone="UTC")
+    ahead, behind = SimpleNamespace(timezone="Pacific/Kiritimati"), SimpleNamespace(timezone="Pacific/Pago_Pago")
+    assert (today_for(cfg, ahead) - today_for(cfg, behind)).days == 1  # 25 hours apart: always different days
+    assert today_for(cfg, SimpleNamespace(timezone="")) == today_for(cfg)
+    assert len(clock_for(cfg, ahead)) == 5

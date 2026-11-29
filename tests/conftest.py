@@ -67,7 +67,7 @@ def auth(client, member=None, admin=False):
 def _afternoon(monkeypatch):
     """Tests run as if it's 1 PM, so time-of-day rules (Asr from 12:00) don't depend on when they run."""
     import app.routers.board as board_mod
-    monkeypatch.setattr(board_mod, "clock_for", lambda cfg: "13:00")
+    monkeypatch.setattr(board_mod, "clock_for", lambda cfg, m=None: "13:00")
 
 
 @pytest.fixture(autouse=True)

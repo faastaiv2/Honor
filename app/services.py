@@ -57,13 +57,24 @@ def zone(cfg: AppSettings) -> ZoneInfo:
         return ZoneInfo("UTC")
 
 
-def today_for(cfg: AppSettings) -> date:
-    return datetime.now(zone(cfg)).date()
+def zone_for(cfg: AppSettings, m: Member | None = None) -> ZoneInfo:
+    """A member's own time zone if they have one, else the family's."""
+    if m is not None and getattr(m, "timezone", ""):
+        try:
+            return ZoneInfo(m.timezone)
+        except (ZoneInfoNotFoundError, ValueError):
+            pass
+    return zone(cfg)
 
 
-def clock_for(cfg: AppSettings) -> str:
-    """The board's time of day now, as "HH:MM"."""
-    return datetime.now(zone(cfg)).strftime("%H:%M")
+def today_for(cfg: AppSettings, m: Member | None = None) -> date:
+    """Today's date: for a member, in their own time zone (their day starts and ends at their midnight)."""
+    return datetime.now(zone_for(cfg, m)).date()
+
+
+def clock_for(cfg: AppSettings, m: Member | None = None) -> str:
+    """The time of day now, as "HH:MM" (in the member's own time zone if given)."""
+    return datetime.now(zone_for(cfg, m)).strftime("%H:%M")
 
 
 def week_info(today: date, score_from: date) -> dict:
@@ -120,17 +131,19 @@ def quest_start(s: str) -> tuple[date, datetime | None]:
 
 
 def progress_for(db: Session, cfg: AppSettings, members: list[Member], today: date) -> dict[str, Progress]:
-    logs = logs_between(db, cfg.score_from, today)
+    family_today = today_for(cfg)
+    logs = logs_between(db, cfg.score_from, today + timedelta(days=1))
     tz = zone(cfg)
     adj_rows: dict[str, list[tuple[date, datetime, int]]] = {}
     for a in db.scalars(select(Adjustment)):
         created = a.created_at if a.created_at.tzinfo else a.created_at.replace(tzinfo=ZoneInfo("UTC"))
         adj_rows.setdefault(a.member_id, []).append((created.astimezone(tz).date(), created, a.delta))
-    week_from = week_start(today)
     tasks = load_tasks(db)
     periods = load_periods(db)
     out = {}
     for m in members:
+        # "Now" is each member's own today (their time zone); a day asked about on purpose is kept as asked.
+        mt = today_for(cfg, m) if today == family_today else today
         start = member_start(cfg, m)
         mine = {d: (l.tasks, l.excuse, l.task_excuses or {}) for (mid, d), l in logs.items() if mid == m.id}
         quests = [quest_start(s) for s in (m.quest_starts or [])]
@@ -141,7 +154,7 @@ def progress_for(db: Session, cfg: AppSettings, members: list[Member], today: da
             if any(d == qd and (at is None or created < at) for qd, at in quests):
                 continue
             adj[d] = adj.get(d, 0) + delta
-        out[m.id] = simulate(m.base_honor, mine, adj, starts, start, today, cfg.cut_misses, week_from, tasks, scoring.for_member(periods, m.id),
+        out[m.id] = simulate(m.base_honor, mine, adj, starts, start, mt, cfg.cut_misses, week_start(mt), tasks, scoring.for_member(periods, m.id),
                              grace_day=start if start > cfg.score_from else None,
                              legendary_gems=cfg.legendary_gems if cfg.legendary_gems is not None else 1000,
                              quest_day_gems=cfg.quest_day_gems or 0)

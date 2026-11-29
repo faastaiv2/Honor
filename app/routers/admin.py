@@ -37,6 +37,7 @@ class MemberPatch(BaseModel):
     active: bool | None = None
     avatar: str | None = Field(default=None, max_length=16)
     godfather: bool | None = None
+    timezone: str | None = Field(default=None, max_length=64)  # "" = the family's time zone
 
 
 class AdjustmentIn(BaseModel):
@@ -90,7 +91,7 @@ def _make_code(name: str, taken: set[str]) -> str:
 def _member_out(m: Member) -> dict:
     return {"id": m.id, "name": m.name, "code": m.code, "base_honor": m.base_honor, "has_pin": bool(m.pin_hash),
             "sort_order": m.sort_order, "active": m.active, "avatar": m.avatar, "early_ticks": m.early_ticks or 0,
-            "godfather": bool(m.godfather), "avatar_nudge": bool(m.avatar_nudge)}
+            "godfather": bool(m.godfather), "avatar_nudge": bool(m.avatar_nudge), "timezone": m.timezone or ""}
 
 
 
@@ -121,6 +122,11 @@ def edit_member(member_id: str, body: MemberPatch, _: Viewer = Depends(require_a
     if not m:
         raise HTTPException(404, "Member not found")
     data = body.model_dump(exclude_unset=True)
+    if "timezone" in data:
+        tz = (data.pop("timezone") or "").strip()
+        if tz and tz not in available_timezones():
+            raise HTTPException(400, "Unknown time zone. Use a name like Asia/Karachi or America/New_York")
+        m.timezone = tz
     if "pin" in data:
         pin = data.pop("pin")
         m.pin_hash = hash_secret(pin) if pin else None

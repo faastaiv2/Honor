@@ -1500,3 +1500,13 @@ def test_friends_quest_sealed_bids_and_prizes(client, family):
     assert [t["place"] for t in done["teams"]] == [1, 2]
     assert client.get("/api/board/profile", headers=hb).json()["gems"]["balance"] == before + 50
     assert client.post(f"/api/friends/{qid}/bid", headers=hb, json={"count": 9}).status_code == 400
+
+
+def test_member_time_zone(client, family):
+    ha = auth(client, admin=True)
+    mid = family["A"].id
+    assert client.patch(f"/api/admin/members/{mid}", headers=ha, json={"timezone": "Mars/Base"}).status_code == 400
+    r = client.patch(f"/api/admin/members/{mid}", headers=ha, json={"timezone": "Pacific/Kiritimati"})
+    assert r.status_code == 200 and r.json()["timezone"] == "Pacific/Kiritimati"
+    assert client.get("/api/board/today", headers=auth(client, family["A"])).status_code == 200
+    assert client.patch(f"/api/admin/members/{mid}", headers=ha, json={"timezone": ""}).json()["timezone"] == ""

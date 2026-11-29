@@ -98,7 +98,8 @@ def _member_or_404(db: Session, member_id: str) -> Member:
 @router.get("/today")
 def today_info(v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
     cfg = get_settings_row(db)
-    t = today_for(cfg)
+    viewer_m = db.get(Member, v.id) if v.kind == "member" else None
+    t = today_for(cfg, viewer_m)
     i = scoring.day_index(t, cfg.score_from)
     count, dhikr = scoring.bonus_parts(i)
     bonus_on = True  # parents always see the day's bonus
@@ -138,7 +139,7 @@ def _prev_ticks(db: Session, member_id: str, d: date) -> list:
 
 def _day_view(db: Session, member: Member, d: date, v: Viewer) -> dict:
     cfg = get_settings_row(db)
-    today = today_for(cfg)
+    today = today_for(cfg, member)
     p = progress_for(db, cfg, [member], today)[member.id]
     tier = tier_of_progress(p)
     log = db.scalar(select(DayLog).where(DayLog.member_id == member.id, DayLog.day == d))
@@ -206,14 +207,14 @@ def _day_view(db: Session, member: Member, d: date, v: Viewer) -> dict:
 def get_day(member_id: str, day: date | None = Query(default=None, alias="date"),
             v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
     m = _member_or_404(db, member_id)
-    return _day_view(db, m, day or today_for(get_settings_row(db)), v)
+    return _day_view(db, m, day or today_for(get_settings_row(db), m), v)
 
 
 @router.put("/day")
 def save_day(body: DayUpdate, v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
     m = _member_or_404(db, body.member_id)
     cfg = get_settings_row(db)
-    today = today_for(cfg)
+    today = today_for(cfg, m)
     if not v.is_admin and v.id != m.id:
         raise HTTPException(403, "You can only mark your own tasks")
     if body.date > today:
@@ -236,7 +237,7 @@ def save_day(body: DayUpdate, v: Viewer = Depends(current_viewer), db: Session =
     tasks -= set(skip)  # an excused task is not ticked
     if not v.is_admin and body.date == today:
         # Some tasks can't be done before a time of day (Asr Sunnat from 12:00). Ticking one early breaks the oath.
-        now = clock_for(cfg)
+        now = clock_for(cfg, m)
         early = [t for t in specs if t.not_before and t.key in tasks - before and now < t.not_before]
         watched = set(log.watched or []) if log else set()
         unwatched = [t for t in specs if WATCH_RULE and t.link_on(body.date) and t.key in tasks - before and t.key not in watched]
@@ -308,7 +309,7 @@ def leaderboard(v: Viewer = Depends(current_viewer), db: Session = Depends(get_d
     members = active_members(db)
     prog = progress_for(db, cfg, members, today)
     yesterday = today - timedelta(days=1)
-    logs = logs_between(db, yesterday, today)
+    logs = logs_between(db, today - timedelta(days=2), today + timedelta(days=1))  # members in other time zones may be a day apart
     all_tasks, all_periods = load_tasks(db), load_periods(db)
     taken_today = set(db.scalars(select(GemTake.victim_id).where(GemTake.taker_id == v.id, GemTake.day == today))) \
         if v.kind == "member" else set()
@@ -317,13 +318,14 @@ def leaderboard(v: Viewer = Depends(current_viewer), db: Session = Depends(get_d
     rows = []
     for m in members:
         p = prog[m.id]
-        rank_i, bonus_on = _rank_and_bonus(p, today, today)
-        specs = scoring.day_plan(all_tasks, scoring.for_member(all_periods, m.id), today, rank_i, quest=bonus_on)
-        log, prev = logs.get((m.id, today)), logs.get((m.id, yesterday))
+        mt = today_for(cfg, m)  # their own today (time zone)
+        rank_i, bonus_on = _rank_and_bonus(p, mt, mt)
+        specs = scoring.day_plan(all_tasks, scoring.for_member(all_periods, m.id), mt, rank_i, quest=bonus_on)
+        log, prev = logs.get((m.id, mt)), logs.get((m.id, mt - timedelta(days=1)))
         counted = scoring.credited(log.tasks if log else None, prev.tasks if prev else None, specs,
-                                   first_day=today == member_start(cfg, m))
+                                   first_day=mt == member_start(cfg, m))
         skip = (log.task_excuses or {}) if log else {}
-        s = scoring.score_day(today, counted, log.excuse if log else None, today, cfg.cut_misses, specs, skip, bonus_on=bonus_on)
+        s = scoring.score_day(mt, counted, log.excuse if log else None, mt, cfg.cut_misses, specs, skip, bonus_on=bonus_on)
         look = shown_look(m.avatar, m.frame, tier_of_progress(p).key)
         shamed = tier_of_progress(p).key == "low"
         row = {"can_gobi": v.kind == "member" and shamed and m.id != v.id and gobi_at is None,
@@ -539,7 +541,7 @@ def _profile(db: Session, m: Member) -> dict:
     spent = gems_spent(db, m.id)
     claimed = gems_claimed(db, m.id)
     from_achievements, _ = achievement_gems(db, m.id)
-    today = today_for(cfg)
+    today = today_for(cfg, m)
     daily = _weekly_map(db, m, tier, p, today)
     nxt = p.best_level + 1
     reward = 0 if p.legendary or nxt > CAP_WITHOUT_LEGENDARY else GEMS_PER_LEVEL + (
@@ -549,9 +551,9 @@ def _profile(db: Session, m: Member) -> dict:
     look = shown_look(m.avatar, m.frame, tier.key)
     raid = {"stolen": m.raid_owed} if m.raid_owed is not None and m.raid_owed >= 0 else None
     takers = db.execute(select(Member.name, GemTake.gems).join(Member, Member.id == GemTake.taker_id)
-                        .where(GemTake.victim_id == m.id, GemTake.day == today_for(cfg)).order_by(GemTake.created_at)).all()
+                        .where(GemTake.victim_id == m.id, GemTake.day == today_for(cfg, m)).order_by(GemTake.created_at)).all()
     gobis = db.scalars(select(Member.name).join(GobiLaunch, Member.id == GobiLaunch.launcher_id)
-                       .where(GobiLaunch.victim_id == m.id, GobiLaunch.day == today_for(cfg)).order_by(GobiLaunch.created_at)).all()
+                       .where(GobiLaunch.victim_id == m.id, GobiLaunch.day == today_for(cfg, m)).order_by(GobiLaunch.created_at)).all()
     splats = db.scalars(select(Member.name).join(GobiLaunch, Member.id == GobiLaunch.launcher_id)
                         .where(GobiLaunch.victim_id == m.id, GobiLaunch.seen.is_(False)).order_by(GobiLaunch.created_at)).all()
     return {"raid": raid, "avatar_nudge": bool(m.avatar_nudge and not m.avatar), "new_likes": _new_likes(db, m), "taken_today": [{"name": n, "gems": g} for n, g in takers], "gobi_today": list(gobis),
@@ -940,7 +942,7 @@ def claim_daily(v: Viewer = Depends(current_viewer), db: Session = Depends(get_d
         raise HTTPException(400, "The daily chest is for members")
     m = db.get(Member, v.id)
     cfg = get_settings_row(db)
-    today = today_for(cfg)
+    today = today_for(cfg, m)
     p = progress_for(db, cfg, [m], today)[m.id]
     w = _weekly_map(db, m, tier_of_progress(p), p, today)
     if w["claimed_today"]:
@@ -961,7 +963,7 @@ def start_quest(body: QuestIn, v: Viewer = Depends(current_viewer), db: Session 
     if not v.is_admin and v.id != m.id:
         raise HTTPException(403, "Only you or a parent can start your quest")
     cfg = get_settings_row(db)
-    today = today_for(cfg)
+    today = today_for(cfg, m)
     p = progress_for(db, cfg, [m], today)[m.id]
     if not can_start_quest(p):
         raise HTTPException(400, "Only an 🔮 Obsidian member can start the Legendary quest")

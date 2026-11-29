@@ -55,6 +55,7 @@ class Member(Base):
     raid_depth: Mapped[int] = mapped_column(Integer, default=0)  # the deepest level raided on this fall (0 = not on the Pillar)
     active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # last really using the app
     active_page: Mapped[str] = mapped_column(String(40), default="")  # the page they were on then
+    timezone: Mapped[str] = mapped_column(String(64), default="")  # their own time zone ("" = the family's)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 

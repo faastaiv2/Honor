@@ -13,8 +13,13 @@ import Guard from "../lib/Guard";
 const msg = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong");
 
 const ZONES = ["Asia/Riyadh", "Asia/Dubai", "Asia/Qatar", "Asia/Kuwait", "Asia/Bahrain", "Asia/Karachi", "Asia/Kolkata",
-  "Asia/Dhaka", "Africa/Cairo", "Europe/Istanbul", "Europe/London", "America/New_York", "America/Chicago",
+  "Asia/Dhaka", "Asia/Kuala_Lumpur", "Asia/Jakarta", "Africa/Cairo", "Africa/Johannesburg", "Africa/Nairobi", "Europe/Istanbul", "Europe/London", "Europe/Paris", "Europe/Berlin", "America/New_York", "America/Chicago",
   "America/Los_Angeles", "America/Toronto", "Australia/Sydney", "UTC"];
+
+/** The time there right now, like "3:05 PM". */
+function localTime(zone: string) {
+  try { return new Date().toLocaleTimeString(undefined, { timeZone: zone, hour: "numeric", minute: "2-digit" }); } catch { return ""; }
+}
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -109,6 +114,7 @@ function MemberCard({ m, row, gems, onDone, onChanged, onError }: { m: AdminMemb
   const [name, setName] = useState(m.name);
   const [base, setBase] = useState(String(m.base_honor));
   const [pin, setPin] = useState("");
+  const [tz, setTz] = useState(m.timezone ?? "");
   const [sure, setSure] = useState(false);
   const color = row?.tier.color ?? "#7d8a96";
   const today = row?.today;
@@ -118,7 +124,7 @@ function MemberCard({ m, row, gems, onDone, onChanged, onError }: { m: AdminMemb
   async function save(e: FormEvent) {
     e.preventDefault();
     try {
-      await api.editMember(m.id, { name, base_honor: Number(base), ...(pin ? { pin } : {}) });
+      await api.editMember(m.id, { name, base_honor: Number(base), timezone: tz, ...(pin ? { pin } : {}) });
       setPin("");
       setEditing(false);
       onDone(`Saved ${name}`);
@@ -157,6 +163,7 @@ function MemberCard({ m, row, gems, onDone, onChanged, onError }: { m: AdminMemb
           {row && row.pending > 0 && <span title="Earned today, arrives at midnight">🌙 +{row.pending} at midnight</span>}
           {!m.has_pin && <span className="warn" title="They choose their own 4-digit PIN when they first sign in">New · chooses own PIN</span>}
           {m.godfather && <span className="gf-badge" title="Godfather: can wear the Godfather frame">🎩 Godfather</span>}
+          {m.timezone && <span title={`Their own time zone: ${m.timezone}`}>🌍 {m.timezone.split("/").pop()?.replace("_", " ")} · {localTime(m.timezone)}</span>}
           {m.early_ticks > 0 && <span className="warn" title="Tried to tick a task before its time and had to swear the oath again">⚠️ Ticked early {m.early_ticks}×</span>}
         </div>
         {!m.avatar && m.has_pin && (
@@ -182,6 +189,12 @@ function MemberCard({ m, row, gems, onDone, onChanged, onError }: { m: AdminMemb
               <input type="number" value={base} onChange={(e) => setBase(e.target.value)} />
             </Field>
           </div>
+          <Field label="🌍 Time zone" hint="Their day starts and ends at midnight here. Use “Same as the family” if they live with you">
+            <select value={tz} onChange={(e) => setTz(e.target.value)}>
+              <option value="">Same as the family</option>
+              {(tz && !ZONES.includes(tz) ? [tz, ...ZONES] : ZONES).map((z) => <option key={z} value={z}>{z.replace("_", " ")} · {localTime(z)}</option>)}
+            </select>
+          </Field>
           <label className="gf-toggle">
             <input type="checkbox" checked={m.godfather} onChange={async (e) => {
               const on = e.target.checked;
@@ -333,7 +346,7 @@ export default function Admin({ info }: { info?: TodayInfo | null }) {
             <h2>Settings</h2>
             {settings ? (
               <form className="ad-form" onSubmit={run(() => api.saveSettings(settings), "Settings saved")}>
-                <Field label="Time zone" hint="A new day starts at midnight here">
+                <Field label="Family time zone" hint="A new day starts at midnight here. Members living elsewhere can have their own (edit the member)">
                   <select value={settings.timezone} onChange={(e) => setSettings({ ...settings, timezone: e.target.value })}>
                     {zones.map((z) => <option key={z} value={z}>{z.replace("_", " ")}</option>)}
                   </select>
