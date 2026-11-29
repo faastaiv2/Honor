@@ -121,10 +121,10 @@ export default function App() {
                 {info ? `${fmt(info.today, { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · Day ${info.day_number}${info.weekend ? " · Weekend" : ""}` : " "}
               </p>
             </div>
-            {info && info.bonus.on !== false && (
+            {info && !viewer.is_admin && info.bonus.on === true && (
               <div className="asma">
                 <span className="ar">{info.bonus.dhikr}</span>
-                <small>{viewer.is_admin ? "Quest bonus" : "Today's quest bonus"} · {info.bonus.count} · +1 Honor</small>
+                <small>Today's quest bonus · {info.bonus.count} · +1 Honor</small>
               </div>
             )}
           </div>

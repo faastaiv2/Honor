@@ -54,7 +54,7 @@ function Likes({ n, onLike, burst }: { n: News & { liker_looks?: Look[] }; onLik
       </button>
       {looks.length > 0 && (
         <span className="cm-likers">
-          <span className="cm-faces">{looks.slice(0, 5).map((l, i) => <span key={i} className="cm-face"><Face look={l} size={24} /></span>)}</span>
+          <span className="cm-faces">{looks.slice(0, 5).map((l, i) => <span key={i} className="cm-face"><Face look={{ ...l, frame: "" }} size={26} /></span>)}</span>
           <small>{looks.slice(0, 2).map((l) => l.name).join(", ")}{n.likes > 2 ? ` +${n.likes - 2}` : ""}</small>
         </span>
       )}

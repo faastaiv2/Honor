@@ -257,7 +257,7 @@ export default function Today({ info, member }: { info: TodayInfo | null; member
         <div className={`goal${s.gain ? " won" : ""}`}>
           <span className="goal-title">{s.gain ? "Day complete! MashaAllah 🌟" : `Finish all ${s.of} to win:`}</span>
           <span className="goal-chip">🌙 +1 Honor at midnight</span>
-          <span className="goal-chip">🔓 Bonus · +1 Honor</span>
+          {view.bonus && <span className="goal-chip">🔓 Quest bonus · +1 Honor</span>}
           <span className="goal-chip"><Brazier lit={s.gain > 0} /> +1 day streak</span>
         </div>
       )}
