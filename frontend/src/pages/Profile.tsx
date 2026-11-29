@@ -153,6 +153,38 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
         </div>
       )}
 
+      {p.saver_price !== undefined && (
+        <div className="av-freeze av-saver">
+          <span className="av-freeze-ico" aria-hidden="true">🛟</span>
+          <div><b>Task Saver</b><small>Missed a task? Count it as done, up to {p.saver_days} days back. On that day, tap ⋯ next to the task. You have {p.savers}/{p.saver_max}.</small></div>
+          <button className="primary" disabled={(p.savers ?? 0) >= (p.saver_max ?? 3) || p.gems.balance < (p.saver_price ?? 0)}
+            onClick={async () => { try { setP(await api.buySaver()); setToast("🛟 Task Saver ready"); notifyChanged(); } catch (e) { setError(e instanceof Error ? e.message : "Could not buy it"); } }}>
+            {(p.savers ?? 0) >= (p.saver_max ?? 3) ? "Full" : <>{p.saver_price} <Gem /></>}</button>
+        </div>
+      )}
+
+      {p.name_styles && (
+        <section className="ns-shop" aria-label="Name style">
+          <h3>✨ Name style <small>How your name looks on the leaderboard and home page</small></h3>
+          <div className="ns-grid">
+            <button className={`ns-item${!p.name_style ? " on" : ""}`} onClick={async () => { try { setP(await api.setNameStyle("")); notifyChanged(); } catch { /* ignore */ } }}>
+              <span className="ns-prev">{p.member.name}</span><small>{!p.name_style ? "✓ Using" : "Plain"}</small>
+            </button>
+            {p.name_styles.map((x) => (
+              <button key={x.key} className={`ns-item${p.name_style === x.key ? " on" : ""}`} disabled={!x.owned && p.gems.balance < x.price}
+                onClick={async () => {
+                  if (!x.owned && !confirm(`Buy the ${x.name} name style for ${x.price} gems?`)) return;
+                  try { setP(await api.setNameStyle(x.key)); setToast(x.owned ? `${x.name} name on ✨` : `You bought ${x.name} ✨`); notifyChanged(); }
+                  catch (e) { setError(e instanceof Error ? e.message : "Could not do that"); }
+                }}>
+                <span className={`ns-prev ns ns-${x.key}`}>{p.member.name}</span>
+                <small>{p.name_style === x.key ? "✓ Using" : x.owned ? x.name : <>{x.name} · {x.price} <Gem /></>}</small>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* the shop */}
       <div className="av-tabs" role="tablist" aria-label="Shop">
         {TABS.map((x) => (

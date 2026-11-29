@@ -1521,3 +1521,24 @@ def test_admin_sends_new_event_popup(client, family):
         assert news["prompt"] == "A lion" and news["utensil"] == "Crayons"
         client.post(f"/api/events/{eid}/announce-seen", headers=h)
         assert client.get("/api/board/profile", headers=h).json()["event_news"] is None
+
+
+def test_name_style_and_task_saver(client, family, db):
+    from app.models import DayLog, GemGrant
+    m = family["A"]
+    h = auth(client, m)
+    db.add(GemGrant(member_id=m.id, delta=1000, note="test", created_by="t"))
+    db.commit()
+    a, b = at_today()
+    with a, b:
+        assert client.post("/api/board/name-style", headers=h, json={"key": "nope"}).status_code == 400
+        p = client.post("/api/board/name-style", headers=h, json={"key": "gold"}).json()
+        assert p["name_style"] == "gold" and any(x["owned"] for x in p["name_styles"] if x["key"] == "gold")
+        rows = client.get("/api/board/leaderboard", headers=h).json()["rows"]
+        assert next(r for r in rows if r["member"]["id"] == m.id)["member"]["name_style"] == "gold"
+        assert client.post("/api/board/saver/use", headers=h, json={"date": (TODAY - timedelta(days=1)).isoformat(), "task": "fajr"}).status_code == 400
+        assert client.post("/api/board/saver/buy", headers=h).json()["savers"] == 1
+        assert client.post("/api/board/saver/use", headers=h, json={"date": TODAY.isoformat(), "task": "fajr"}).status_code == 400  # not today
+        r = client.post("/api/board/saver/use", headers=h, json={"date": (TODAY - timedelta(days=1)).isoformat(), "task": "fajr"})
+        assert r.status_code == 200 and any(t["key"] == "fajr" and t["done"] for g in r.json()["groups"] for t in g["tasks"])
+        assert client.get("/api/board/profile", headers=h).json()["savers"] == 0

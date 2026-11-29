@@ -29,10 +29,10 @@ export interface DayView {
   bonus: { key: string; count: string; dhikr: string; done: boolean } | null;
   excuse: string; task_excuses: Record<string, string>; gems_today: number | null; periods: { name: string; end: string }[];
   score: Score; mode: "open" | "makeup" | "admin" | "locked" | "preview"; starts?: string; editable: boolean; excuse_editable: boolean;
-  makeup_left: number; makeup_rule: string; before_scoring: boolean; status: Status;
+  makeup_left: number; makeup_rule: string; before_scoring: boolean; status: Status; savers?: number; saver_ok?: boolean;
 }
 export interface BoardRow extends Status {
-  rank: number; member: { id: string; name: string; avatar: string; frame: string }; can_gobi?: boolean; gobi_hit?: boolean;
+  rank: number; member: { id: string; name: string; avatar: string; frame: string; name_style?: string }; can_gobi?: boolean; gobi_hit?: boolean;
   today: Score; week_delta: number; is_me: boolean; streak?: number; excused_today?: { task: string; reason: string }[];
 }
 export interface ShopItem { key: string; name: string; available: boolean; price: number; tier: Tier | null; rarity?: "common" | "rare" | "epic" | "legendary"; unlock?: { key: string; name: string; text: string; tier?: string; icon?: string }; special?: "godfather" }
@@ -47,6 +47,8 @@ export interface Profile extends Status {
   celebrate: { tier: string; reward: number } | null; // a rank-up show not watched yet
   daily: { gems: number; claimed_today: boolean; available: boolean; step: number; resets: string; map: { day: number; gems: number; done: boolean; on: string | null }[] }; // the weekly treasure map
   streak_info: StreakInfo;
+  name_style?: string; name_styles?: { key: string; name: string; price: number; owned: boolean }[];
+  savers?: number; saver_price?: number; saver_max?: number; saver_days?: number;
   friend_intro?: import("./lib/FriendIntro").FriendIntroData | null;
   event_news?: { id: string; title: string; prompt: string; utensil: string; open_day: string; opens: string; banner: string } | null;
   achievements_ready: number; event_win: { id: string; place: number; gems: number; day: string; title: string } | null; oath: boolean; oath_note: string; toured: boolean;
@@ -303,6 +305,9 @@ export const api = {
   deletePoll: (id: string) => request<Polls>(`/polls/${id}`, { method: "DELETE" }),
   announceEvent: (id: string) => request<EventsInfo>(`/events/${id}/announce`, send("POST", {})),
   eventNewsSeen: (id: string) => request<{ ok: boolean }>(`/events/${id}/announce-seen`, send("POST", {})),
+  setNameStyle: (key: string) => request<Profile>("/board/name-style", send("POST", { key })),
+  buySaver: () => request<Profile>("/board/saver/buy", send("POST", {})),
+  useSaver: (date: string, task: string) => request<DayView>("/board/saver/use", send("POST", { date, task })),
   buyFreeze: () => request<Profile>("/board/streak/freeze", send("POST", {})),
   openStreakChest: (id: string) => request<Profile>(`/board/streak/chest/${id}`, send("POST", {})),
   startQuest: (member_id: string) => request<Status>("/board/quest", send("POST", { member_id })),

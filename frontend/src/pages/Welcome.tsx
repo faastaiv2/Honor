@@ -203,7 +203,7 @@ export default function Welcome({ info }: { info: TodayInfo | null }) {
         </div>
         <div className="wc-hello">
           <p className="wc-salam">As-salāmu ʿalaykum · {hello}</p>
-          <h1>Welcome, {p.member.name}!</h1>
+          <h1>Welcome, <span className={p.name_style ? `ns ns-${p.name_style}` : undefined}>{p.member.name}</span>!</h1>
           {!!p.gobi_today?.length && (
             <p className="wc-taken gobi-note" role="status">🥦 Splat! {p.gobi_today.join(", ")} hit you with a gobi today</p>
           )}

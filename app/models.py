@@ -56,7 +56,8 @@ class Member(Base):
     active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # last really using the app
     active_page: Mapped[str] = mapped_column(String(40), default="")  # the page they were on then
     timezone: Mapped[str] = mapped_column(String(64), default="")  # their own time zone ("" = the family's)
-    posted_rank: Mapped[str] = mapped_column(String(16), default="")  # the highest rank announced in Community
+    posted_rank: Mapped[str] = mapped_column(String(16), default="")
+    name_style: Mapped[str] = mapped_column(String(16), default="")  # how their name looks (bought in the shop)  # the highest rank announced in Community
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
@@ -456,4 +457,14 @@ class StreakMilestone(Base):
     reached_on: Mapped[date] = mapped_column(Date)
     gems: Mapped[int] = mapped_column(Integer, default=0)
     claimed: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class TaskSaverUse(Base):
+    """A Task Saver used: one missed task on a past day counted as done."""
+    __tablename__ = "task_saver_uses"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    member_id: Mapped[str] = mapped_column(ForeignKey("members.id", ondelete="CASCADE"), index=True)
+    day: Mapped[date] = mapped_column(Date)
+    task: Mapped[str] = mapped_column(String(40))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

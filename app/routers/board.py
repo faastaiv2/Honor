@@ -200,6 +200,9 @@ def _day_view(db: Session, member: Member, d: date, v: Viewer) -> dict:
         "before_scoring": d < first,
         "starts": cfg.score_from.isoformat(),
         "status": _status(p),
+        # Task Savers: the member's own, on a finished day within reach
+        "savers": savers_left(db, member.id) if v.kind == "member" and v.id == member.id else 0,
+        "saver_ok": v.kind == "member" and v.id == member.id and today - timedelta(days=SAVER_DAYS) <= d < today and d >= first,
     }
 
 
@@ -334,7 +337,7 @@ def leaderboard(v: Viewer = Depends(current_viewer), db: Session = Depends(get_d
         shamed = tier_of_progress(p).key == "low"
         row = {"can_gobi": v.kind == "member" and shamed and m.id != v.id and gobi_at is None,
                "gobi_hit": gobi_at == m.id, "streak": p.streak,
-               "member": {"id": m.id, "name": m.name, "avatar": look[0], "frame": look[1]},
+               "member": {"id": m.id, "name": m.name, "avatar": look[0], "frame": look[1], "name_style": m.name_style or ""},
                **_status(p), "today": _score_out(s), "week_delta": p.week_delta,
                "is_me": v.kind == "member" and v.id == m.id}
         if v.is_admin:  # parents see why a task was excused
@@ -583,7 +586,7 @@ def _profile(db: Session, m: Member) -> dict:
             "frames": catalogue("frame", tier, owned, godfather=bool(m.godfather)), "themes": catalogue("theme", tier, owned, earned),
             "avatars": catalogue("avatar", tier, owned, earned), "celebrate": celebrate,
             "daily": daily,
-            "streak_info": _streak_info(db, m, p, today),
+            "streak_info": _streak_info(db, m, p, today), **_extras(db, m),
             "week_days": _week_days(db, cfg, m, today, p),
             "event_win": unseen_win(db, m.id), "event_news": _event_news(db, m.id), "friend_intro": _friend_intro(db, m.id),
             "godfather": {"is": bool(m.godfather), "seen": bool(m.godfather_seen)},
@@ -1137,3 +1140,99 @@ def open_streak_chest(chest_id: str, v: Viewer = Depends(current_viewer), db: Se
     r.claimed = True
     db.commit()
     return _profile(db, db.get(Member, v.id))
+
+
+
+# ---------------------------------------------------------------- shop extras: name styles and Task Savers
+NAME_STYLES = {  # key -> (name, gems)
+    "gold": ("Golden", 150), "royal": ("Royal purple", 200), "fire": ("Fire", 250), "ice": ("Ice", 250),
+    "neon": ("Neon glow", 300), "rainbow": ("Rainbow", 400), "galaxy": ("Galaxy", 500),
+}
+SAVER_PRICE, SAVER_MAX, SAVER_DAYS = 80, 3, 7  # a Task Saver: gems, most held at once, how many days back it reaches
+
+
+def savers_left(db: Session, member_id: str) -> int:
+    from sqlalchemy import func
+    from app.models import TaskSaverUse
+    bought = db.scalar(select(func.count()).select_from(Purchase).where(Purchase.member_id == member_id, Purchase.item.like("saver:%"))) or 0
+    used = db.scalar(select(func.count()).select_from(TaskSaverUse).where(TaskSaverUse.member_id == member_id)) or 0
+    return max(0, int(bought) - int(used))
+
+
+def _extras(db: Session, m: Member) -> dict:
+    owned = owned_items(db, m.id)
+    return {"name_style": m.name_style or "",
+            "name_styles": [{"key": k, "name": n, "price": p, "owned": f"name:{k}" in owned} for k, (n, p) in NAME_STYLES.items()],
+            "savers": savers_left(db, m.id), "saver_price": SAVER_PRICE, "saver_max": SAVER_MAX, "saver_days": SAVER_DAYS}
+
+
+class NameStyleIn(BaseModel):
+    key: str = Field(default="", max_length=16)
+
+
+@router.post("/name-style")
+def set_name_style(body: NameStyleIn, v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
+    """Wear a name style (buying it first if needed); "" for the plain name."""
+    if v.kind != "member":
+        raise HTTPException(400, "Name styles are for members")
+    m = db.get(Member, v.id)
+    if body.key and body.key not in NAME_STYLES:
+        raise HTTPException(400, "No such name style")
+    if body.key and f"name:{body.key}" not in owned_items(db, m.id):
+        price = NAME_STYLES[body.key][1]
+        if gem_balance(db, get_settings_row(db), m) < price:
+            raise HTTPException(400, f"You need {price} gems")
+        db.add(Purchase(member_id=m.id, item=f"name:{body.key}", price=price))
+    m.name_style = body.key
+    db.commit()
+    return _profile(db, m)
+
+
+@router.post("/saver/buy")
+def buy_saver(v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
+    if v.kind != "member":
+        raise HTTPException(400, "Task Savers are for members")
+    m = db.get(Member, v.id)
+    if savers_left(db, m.id) >= SAVER_MAX:
+        raise HTTPException(400, f"You can hold {SAVER_MAX} Task Savers at most")
+    if gem_balance(db, get_settings_row(db), m) < SAVER_PRICE:
+        raise HTTPException(400, f"A Task Saver costs {SAVER_PRICE} gems")
+    import secrets
+    db.add(Purchase(member_id=m.id, item=f"saver:{secrets.token_hex(8)}", price=SAVER_PRICE))
+    db.commit()
+    return _profile(db, m)
+
+
+class SaverIn(BaseModel):
+    date: date
+    task: str = Field(max_length=40)
+
+
+@router.post("/saver/use")
+def use_saver(body: SaverIn, v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
+    """Count one missed task on a finished day (up to SAVER_DAYS back) as done."""
+    from app.models import TaskSaverUse
+    if v.kind != "member":
+        raise HTTPException(400, "Task Savers are for members")
+    m = db.get(Member, v.id)
+    cfg = get_settings_row(db)
+    today = today_for(cfg, m)
+    if not (today - timedelta(days=SAVER_DAYS) <= body.date < today) or body.date < member_start(cfg, m):
+        raise HTTPException(400, f"A Task Saver works on the last {SAVER_DAYS} days (not today)")
+    if savers_left(db, m.id) < 1:
+        raise HTTPException(400, "You have no Task Saver. Buy one in the shop")
+    prog = progress_for(db, cfg, [m], today)[m.id]
+    rank_i, bonus_on = _rank_and_bonus(prog, body.date, today)
+    plan = scoring.day_plan(load_tasks(db), scoring.for_member(load_periods(db), m.id), body.date, rank_i, quest=bonus_on)
+    if body.task not in {t.key for t in plan} | {"gate"}:
+        raise HTTPException(400, "That task wasn't on that day")
+    log = db.scalar(select(DayLog).where(DayLog.member_id == m.id, DayLog.day == body.date))
+    if log is None:
+        log = DayLog(member_id=m.id, day=body.date, tasks=[], excuse="", late={})
+        db.add(log)
+    if body.task in (log.tasks or []):
+        raise HTTPException(400, "That task is already done")
+    log.tasks = [*(log.tasks or []), body.task]
+    db.add(TaskSaverUse(member_id=m.id, day=body.date, task=body.task))
+    db.commit()
+    return _day_view(db, m, body.date, v)
