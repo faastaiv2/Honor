@@ -174,7 +174,7 @@ def task_label(key: str, i: int) -> str:
     i = max(0, i)
     s = _step(i)
     return {
-        "gate": "Did not betray Honor — no games or YouTube over the limit",
+        "gate": "Did not betray Honor — No Screen Time (TV, YouTube, Phone, Laptop, Game) over the limit",
         "fajr": "Fajr",
         "yaseen": "Yaseen Sharif",
         "dalail": "Dalilul Khairat",
@@ -266,6 +266,9 @@ def credited(done, prev_done, tasks: list | None = None, first_day: bool = False
         return out
     return (out - night) | (night if first_day else night & set(prev_done or []))
 
+
+# From this day the Honor pledge is ticked first, on days that have one; then the other tasks can be ticked.
+PLEDGE_FIRST_FROM = date(2026, 11, 30)
 
 # From this day: all tasks done → +1 (move on); at least half → 0 (hold your rank); less than half → −1 (cut).
 # Days before it keep the old rule (cut when `cut_misses` or more tasks were missed), so past Honor doesn't change.

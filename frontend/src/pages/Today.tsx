@@ -134,7 +134,10 @@ export default function Today({ info, member }: { info: TodayInfo | null; member
   const makeup = view.mode === "makeup";
   const isMe = viewer?.kind === "member" && viewer.id === view.member.id;
 
+  // From 30 Nov 2026 the Honor pledge is ticked first; the other tasks open after it.
+  const pledgeFirst = !!view.pledge && !view.pledge.done && view.date >= "2026-11-30" && view.mode !== "admin";
   const canTick = (t: TaskItem, isBonus = false) => {
+    if (pledgeFirst && t.key !== "gate" && !t.done) return false;
     if (isBonus && !t.done && !s.gain) return false; // the bonus opens once every task is done
     if (view.mode === "open" || view.mode === "admin") return true;
     if (!makeup) return false;
@@ -257,7 +260,8 @@ export default function Today({ info, member }: { info: TodayInfo | null; member
       {makeup && (
         <p className="banner">🔁 <b>Make-up:</b> {view.makeup_left > 0 ? `you can still tick ${view.makeup_left} missed task${view.makeup_left === 1 ? "" : "s"} for this day.` : "no make-ups left for this day."} The bonus cannot be made up.</p>
       )}
-      {view.pledge ? row(view.pledge, "gate") : <p className="note" style={{ margin: "0 0 6px" }}>🎮 Weekend: games and YouTube allowed.</p>}
+      {view.pledge ? row(view.pledge, "gate") : <p className="note" style={{ margin: "0 0 6px" }}>🎮 Weekend: screen time allowed.</p>}
+      {pledgeFirst && (view.mode === "open" || makeup) && <p className="pledge-first">🔒 Tick <b>“Did not betray Honor”</b> first. Then your other tasks open.</p>}
       <div className="task-groups">
       {view.groups.map((g) => (
         <div key={g.name} className="task-group">

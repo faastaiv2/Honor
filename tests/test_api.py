@@ -1510,3 +1510,15 @@ def test_member_time_zone(client, family):
     assert r.status_code == 200 and r.json()["timezone"] == "Pacific/Kiritimati"
     assert client.get("/api/board/today", headers=auth(client, family["A"])).status_code == 200
     assert client.patch(f"/api/admin/members/{mid}", headers=ha, json={"timezone": ""}).json()["timezone"] == ""
+
+
+def test_pledge_first_from_the_30th(client, family):
+    from datetime import date as _d
+    h = auth(client, family["A"])
+    mon = _d(2026, 11, 30)
+    a, b = at_today(mon)
+    with a, b:
+        r = client.put("/api/board/day", headers=h, json={"member_id": family["A"].id, "date": mon.isoformat(), "tasks": ["fajr"]})
+        assert r.status_code == 403 and "first" in r.json()["detail"]
+        assert client.put("/api/board/day", headers=h, json={"member_id": family["A"].id, "date": mon.isoformat(), "tasks": ["gate"]}).status_code == 200
+        assert client.put("/api/board/day", headers=h, json={"member_id": family["A"].id, "date": mon.isoformat(), "tasks": ["gate", "fajr"]}).status_code == 200

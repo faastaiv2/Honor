@@ -235,6 +235,10 @@ def save_day(body: DayUpdate, v: Viewer = Depends(current_viewer), db: Session =
         if skip != old_skip and not v.is_admin and body.date < today:
             raise HTTPException(403, "A task can only be excused on the day. Ask a parent")
     tasks -= set(skip)  # an excused task is not ticked
+    # The pledge comes first: on a day with a pledge, nothing else can be ticked until "Did not betray Honor" is.
+    if (not v.is_admin and body.date >= scoring.PLEDGE_FIRST_FROM and not scoring.is_weekend(body.date)
+            and "gate" not in tasks and (tasks - before - {"gate"})):
+        raise HTTPException(403, "Tick “Did not betray Honor” first, then the other tasks open")
     if not v.is_admin and body.date == today:
         # Some tasks can't be done before a time of day (Asr Sunnat from 12:00). Ticking one early breaks the oath.
         now = clock_for(cfg, m)

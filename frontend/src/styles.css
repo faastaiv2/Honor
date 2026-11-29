@@ -3992,3 +3992,4 @@ nav.tabs .who .help-btn { font-weight: 700; }
 .gx-rim.on { opacity: 1; transform: none; }
 .gx-gold .gx-rim { fill: #b98a3a; }
 .gx-crack.gx-floor, .gx-floor.cracked { animation: gx-thud .45s ease-out; }
+.pledge-first { margin: 4px 0 10px; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, #ffd24a 22%, var(--paper)); color: #6a4a00; font-weight: 700; font-size: .92rem; }
