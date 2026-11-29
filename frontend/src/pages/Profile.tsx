@@ -146,26 +146,39 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
         </div>
       )}
 
-      {p.streak_info && (
-        <div className="av-freeze">
-          <span className="av-freeze-ico" aria-hidden="true">❄️</span>
-          <div><b>Streak freeze</b><small>Saves your streak once, on a weekday you couldn't finish everything. You have {p.streak_info.freezes}/{p.streak_info.freeze_max}.</small></div>
-          <button className="primary" disabled={p.streak_info.freezes >= p.streak_info.freeze_max || p.gems.balance < p.streak_info.freeze_price}
-            onClick={async () => { try { setP(await api.buyFreeze()); setToast("❄️ Streak freeze ready"); notifyChanged(); } catch (e) { setError(e instanceof Error ? e.message : "Could not buy it"); } }}>
-            {p.streak_info.freezes >= p.streak_info.freeze_max ? "Full" : <>{p.streak_info.freeze_price} <Gem /></>}</button>
-        </div>
+      {(p.streak_info || p.saver_price !== undefined) && (
+        <section className="pu" aria-label="Power-ups">
+          <h3 className="pu-h">⚡ Power-ups</h3>
+          <div className="pu-grid">
+            {p.streak_info && (() => { const si = p.streak_info, full = si.freezes >= si.freeze_max; return (
+              <div className="pu-card pu-freeze">
+                <span className="pu-ico" aria-hidden="true">❄️</span>
+                <b className="pu-name">Streak Freeze</b>
+                <p className="pu-say">Keeps your streak alive on a weekday you couldn't finish.</p>
+                <span className="pu-pips" aria-label={`You have ${si.freezes} of ${si.freeze_max}`}>
+                  {Array.from({ length: si.freeze_max }, (_, i) => <i key={i} className={i < si.freezes ? "on" : ""} />)}
+                  <small>{si.freezes}/{si.freeze_max}</small>
+                </span>
+                <button className="pu-buy" disabled={full || p.gems.balance < si.freeze_price}
+                  onClick={async () => { try { setP(await api.buyFreeze()); setToast("❄️ Streak freeze ready"); notifyChanged(); } catch (e) { setError(e instanceof Error ? e.message : "Could not buy it"); } }}>
+                  {full ? "Full" : <>{si.freeze_price} <Gem /></>}</button>
+              </div>); })()}
+            {p.saver_price !== undefined && (() => { const have = p.savers ?? 0, max = p.saver_max ?? 3, full = have >= max; return (
+              <div className="pu-card pu-saver">
+                <span className="pu-ico" aria-hidden="true">🛟</span>
+                <b className="pu-name">Task Saver</b>
+                <p className="pu-say">Counts a missed task as done, up to {p.saver_days} days back. Tap ⋯ next to it.</p>
+                <span className="pu-pips" aria-label={`You have ${have} of ${max}`}>
+                  {Array.from({ length: max }, (_, i) => <i key={i} className={i < have ? "on" : ""} />)}
+                  <small>{have}/{max}</small>
+                </span>
+                <button className="pu-buy" disabled={full || p.gems.balance < (p.saver_price ?? 0)}
+                  onClick={async () => { try { const np = await api.buySaver(); setP(np); setSaverShow({ have: np.savers ?? 1, max: np.saver_max ?? 3 }); notifyChanged(); } catch (e) { setError(e instanceof Error ? e.message : "Could not buy it"); } }}>
+                  {full ? "Full" : <>{p.saver_price} <Gem /></>}</button>
+              </div>); })()}
+          </div>
+        </section>
       )}
-
-      {p.saver_price !== undefined && (
-        <div className="av-freeze av-saver">
-          <span className="av-freeze-ico" aria-hidden="true">🛟</span>
-          <div><b>Task Saver</b><small>Missed a task? Count it as done, up to {p.saver_days} days back. On that day, tap ⋯ next to the task. You have {p.savers}/{p.saver_max}.</small></div>
-          <button className="primary" disabled={(p.savers ?? 0) >= (p.saver_max ?? 3) || p.gems.balance < (p.saver_price ?? 0)}
-            onClick={async () => { try { const np = await api.buySaver(); setP(np); setSaverShow({ have: np.savers ?? 1, max: np.saver_max ?? 3 }); notifyChanged(); } catch (e) { setError(e instanceof Error ? e.message : "Could not buy it"); } }}>
-            {(p.savers ?? 0) >= (p.saver_max ?? 3) ? "Full" : <>{p.saver_price} <Gem /></>}</button>
-        </div>
-      )}
-
 
       {/* the shop */}
       <div className="av-tabs" role="tablist" aria-label="Shop">
@@ -202,14 +215,14 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
               <span className="ns-prev">{p.member.name}</span><small>{!p.name_style ? "✓ Using" : "Plain"}</small>
             </button>
             {p.name_styles.map((x) => (
-              <button key={x.key} className={`ns-item${p.name_style === x.key ? " on" : ""}`} disabled={!x.owned && p.gems.balance < x.price}
+              <button key={x.key} className={`ns-item${p.name_style === x.key ? " on" : ""}${x.rank ? " ns-item-rank" : ""}`} disabled={!x.owned && (!!x.rank || p.gems.balance < x.price)}
                 onClick={async () => {
                   if (!x.owned && !confirm(`Buy the ${x.name} name style for ${x.price} gems?`)) return;
                   try { setP(await api.setNameStyle(x.key)); setToast(x.owned ? `${x.name} name on ✨` : `You bought ${x.name} ✨`); notifyChanged(); }
                   catch (e) { setError(e instanceof Error ? e.message : "Could not do that"); }
                 }}>
                 <span className={`ns-prev ns ns-${x.key}`}>{p.member.name}</span>
-                <small>{p.name_style === x.key ? "✓ Using" : x.owned ? x.name : <>{x.name} · {x.price} <Gem /></>}</small>
+                <small>{p.name_style === x.key ? "✓ Using" : x.owned ? x.name : x.rank ? <>🔒 Legendary rank</> : <>{x.name} · {x.price} <Gem /></>}</small>
               </button>
             ))}
           </div>

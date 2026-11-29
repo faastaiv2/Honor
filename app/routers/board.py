@@ -337,7 +337,7 @@ def leaderboard(v: Viewer = Depends(current_viewer), db: Session = Depends(get_d
         shamed = tier_of_progress(p).key == "low"
         row = {"can_gobi": v.kind == "member" and shamed and m.id != v.id and gobi_at is None,
                "gobi_hit": gobi_at == m.id, "streak": p.streak,
-               "member": {"id": m.id, "name": m.name, "avatar": look[0], "frame": look[1], "name_style": m.name_style or ""},
+               "member": {"id": m.id, "name": m.name, "avatar": look[0], "frame": look[1], "name_style": name_style_shown(m, tier_of_progress(p).key)},
                **_status(p), "today": _score_out(s), "week_delta": p.week_delta,
                "is_me": v.kind == "member" and v.id == m.id}
         if v.is_admin:  # parents see why a task was excused
@@ -586,7 +586,7 @@ def _profile(db: Session, m: Member) -> dict:
             "frames": catalogue("frame", tier, owned, godfather=bool(m.godfather)), "themes": catalogue("theme", tier, owned, earned),
             "avatars": catalogue("avatar", tier, owned, earned), "celebrate": celebrate,
             "daily": daily,
-            "streak_info": _streak_info(db, m, p, today), **_extras(db, m),
+            "streak_info": _streak_info(db, m, p, today), **_extras(db, m, tier.key),
             "week_days": _week_days(db, cfg, m, today, p),
             "event_win": unseen_win(db, m.id), "event_news": _event_news(db, m.id), "friend_intro": _friend_intro(db, m.id),
             "godfather": {"is": bool(m.godfather), "seen": bool(m.godfather_seen)},
@@ -1066,7 +1066,7 @@ def rank_tasks(_: Viewer = Depends(current_viewer), db: Session = Depends(get_db
 
 
 # ---------------------------------------------------------------- the streak: days in a row, milestones, freezes
-FREEZE_PRICE = 60  # gems for one streak freeze
+FREEZE_PRICE = 30  # gems for one streak freeze
 FREEZE_MAX = 2  # how many can be held at once
 
 
@@ -1147,7 +1147,28 @@ def open_streak_chest(chest_id: str, v: Viewer = Depends(current_viewer), db: Se
 NAME_STYLES = {  # key -> (name, gems)
     "gold": ("Golden", 150), "royal": ("Royal purple", 200), "fire": ("Fire", 250), "ice": ("Ice", 250),
     "neon": ("Neon glow", 300), "rainbow": ("Rainbow", 400), "galaxy": ("Galaxy", 500),
+    "legendary": ("Legendary", 0),
 }
+RANK_NAME_STYLES = {"legendary": "legendary"}  # name styles that come with a rank (not sold): key -> rank needed
+
+
+def name_style_has(m: Member, owned: set[str], key: str, tier_key: str) -> bool:
+    need = RANK_NAME_STYLES.get(key)
+    if need:
+        from app.tiers import TIER_ORDER
+        return TIER_ORDER.index(tier_key) >= TIER_ORDER.index(need)
+    return f"name:{key}" in owned
+
+
+def name_style_shown(m: Member, tier_key: str) -> str:
+    """The name style to show: a rank's style only while the member holds that rank."""
+    k = m.name_style or ""
+    need = RANK_NAME_STYLES.get(k)
+    if need:
+        from app.tiers import TIER_ORDER
+        if TIER_ORDER.index(tier_key) < TIER_ORDER.index(need):
+            return ""
+    return k
 SAVER_PRICE, SAVER_MAX, SAVER_DAYS = 100, 3, 7  # a Task Saver: gems, most held at once, how many days back it reaches
 
 
@@ -1159,10 +1180,11 @@ def savers_left(db: Session, member_id: str) -> int:
     return max(0, int(bought) - int(used))
 
 
-def _extras(db: Session, m: Member) -> dict:
+def _extras(db: Session, m: Member, tier_key: str) -> dict:
     owned = owned_items(db, m.id)
-    return {"name_style": m.name_style or "",
-            "name_styles": [{"key": k, "name": n, "price": p, "owned": f"name:{k}" in owned} for k, (n, p) in NAME_STYLES.items()],
+    return {"name_style": name_style_shown(m, tier_key),
+            "name_styles": [{"key": k, "name": n, "price": p, "owned": name_style_has(m, owned, k, tier_key), "rank": RANK_NAME_STYLES.get(k)}
+                            for k, (n, p) in NAME_STYLES.items()],
             "savers": savers_left(db, m.id), "saver_price": SAVER_PRICE, "saver_max": SAVER_MAX, "saver_days": SAVER_DAYS}
 
 
@@ -1178,7 +1200,12 @@ def set_name_style(body: NameStyleIn, v: Viewer = Depends(current_viewer), db: S
     m = db.get(Member, v.id)
     if body.key and body.key not in NAME_STYLES:
         raise HTTPException(400, "No such name style")
-    if body.key and f"name:{body.key}" not in owned_items(db, m.id):
+    if body.key in RANK_NAME_STYLES:
+        cfg = get_settings_row(db)
+        tk = tier_of_progress(progress_for(db, cfg, [m], today_for(cfg))[m.id]).key
+        if not name_style_has(m, set(), body.key, tk):
+            raise HTTPException(400, "This name style comes with the Legendary rank")
+    elif body.key and f"name:{body.key}" not in owned_items(db, m.id):
         price = NAME_STYLES[body.key][1]
         if gem_balance(db, get_settings_row(db), m) < price:
             raise HTTPException(400, f"You need {price} gems")

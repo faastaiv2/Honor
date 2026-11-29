@@ -338,11 +338,6 @@ const ART: Record<string, Art> = {
       <g className="fx-spin"><path d={`M${R} 0 A${R} ${R} 0 0 1 ${R * 0.5} ${R * 0.87}`} stroke="#fff8e0" strokeWidth="2.2" fill="none" opacity=".35" strokeLinecap="round" /></g>
     </g>,
     front: () => <>
-      {/* onyx studs in gold settings */}
-      {[45, 135, 225, 315, 0, 180].map((a) => { const [x, y] = polar(R, a); return <g key={a}>
-        <circle cx={x} cy={y} r="4.4" fill="#e6c25a" stroke="#7a5400" strokeWidth=".6" />
-        <circle cx={x} cy={y} r="2.6" fill="#0a0a0a" /><circle cx={x - .8} cy={y - .8} r=".8" fill="#fff" opacity=".7" />
-      </g>; })}
       {/* baroque scrolls either side of the crest */}
       {[1, -1].map((sx) => <g key={sx} transform={`scale(${sx} 1)`} fill="none" stroke="#f0c850" strokeWidth="1.6" strokeLinecap="round">
         <path d="M11 -49 C18 -58 30 -56 31 -49 C32 -44 26 -42 24 -46 C23 -49 27 -50 27 -48" />

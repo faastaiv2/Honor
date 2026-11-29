@@ -47,7 +47,7 @@ export interface Profile extends Status {
   celebrate: { tier: string; reward: number } | null; // a rank-up show not watched yet
   daily: { gems: number; claimed_today: boolean; available: boolean; step: number; resets: string; map: { day: number; gems: number; done: boolean; on: string | null }[] }; // the weekly treasure map
   streak_info: StreakInfo;
-  name_style?: string; name_styles?: { key: string; name: string; price: number; owned: boolean }[];
+  name_style?: string; name_styles?: { key: string; name: string; price: number; owned: boolean; rank?: string | null }[];
   savers?: number; saver_price?: number; saver_max?: number; saver_days?: number;
   friend_intro?: import("./lib/FriendIntro").FriendIntroData | null;
   event_news?: { id: string; title: string; prompt: string; utensil: string; open_day: string; opens: string; banner: string } | null;

@@ -1048,7 +1048,7 @@ def test_streak_milestone_chest_post_and_freeze(client, family, db):
         after = client.post(f"/api/board/streak/chest/{st['chests'][0]['id']}", headers=h).json()
         assert after["gems"]["balance"] == before + 50 and not after["streak_info"]["chests"]
         bought = client.post("/api/board/streak/freeze", headers=h).json()
-        assert bought["streak_info"]["freezes"] == 1 and bought["gems"]["balance"] == before + 50 - 60
+        assert bought["streak_info"]["freezes"] == 1 and bought["gems"]["balance"] == before + 50 - 30
         rows = client.get("/api/board/leaderboard", headers=h).json()["rows"]
         assert next(r for r in rows if r["member"]["id"] == m.id)["streak"] >= 7
 
