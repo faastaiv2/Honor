@@ -1581,3 +1581,19 @@ def test_admin_gives_and_takes_freezes_and_savers(client, family):
     assert r["savers"] == 0 and r["freezes"] == 1
     prof = client.get("/api/board/profile", headers=h).json()
     assert prof["streak_info"]["freezes"] == 1 and prof["savers"] == 0
+
+
+def test_custom_popup_to_chosen_members(client, family):
+    a, b = family["A"], family["B"]
+    ha = auth(client, admin=True)
+    assert client.post("/api/popups", headers=auth(client, a), json={"title": "x"}).status_code == 403
+    assert client.post("/api/popups", headers=ha, json={"title": "x", "link": "https://evil.example"}).status_code == 400
+    p = client.post("/api/popups", headers=ha, json={"emoji": "🌙", "title": "Ramadan prep", "body": "Read 1 page", "button": "See tasks",
+                                                     "link": "/ranks", "style": "night", "confetti": True, "to": [a.id]}).json()
+    pa = client.get("/api/board/profile", headers=auth(client, a)).json()["popup"]
+    assert pa["title"] == "Ramadan prep" and pa["link"] == "/ranks"
+    assert client.get("/api/board/profile", headers=auth(client, b)).json()["popup"] is None
+    client.post(f"/api/popups/{p['id']}/seen", headers=auth(client, a))
+    assert client.get("/api/board/profile", headers=auth(client, a)).json()["popup"] is None
+    row = client.get("/api/popups", headers=ha).json()[0]
+    assert row["seen"] == [a.name] and row["waiting"] == []

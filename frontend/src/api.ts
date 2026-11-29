@@ -36,6 +36,7 @@ export interface BoardRow extends Status {
   today: Score; week_delta: number; is_me: boolean; streak?: number; excused_today?: { task: string; reason: string }[];
 }
 export type SaleTag = { pct: number; was: number; price: number; ends: string | null };
+export interface PopupData { id: string; emoji: string; title: string; body: string; button: string; link: string; style: string; confetti: boolean; created_at?: string }
 export interface SaleInfo { id: string; target: string; label: string; percent: number; ends_at: string | null; announced: boolean }
 export interface ShopItem { sale?: SaleTag; key: string; name: string; available: boolean; price: number; tier: Tier | null; rarity?: "common" | "rare" | "epic" | "legendary"; unlock?: { key: string; name: string; text: string; tier?: string; icon?: string }; special?: "godfather" }
 export interface Profile extends Status {
@@ -50,7 +51,7 @@ export interface Profile extends Status {
   daily: { gems: number; claimed_today: boolean; available: boolean; step: number; resets: string; map: { day: number; gems: number; done: boolean; on: string | null }[] }; // the weekly treasure map
   streak_info: StreakInfo;
   name_style?: string; name_styles?: { key: string; name: string; price: number; owned: boolean; rank?: string | null; sale?: SaleTag }[];
-  savers?: number; saver_price?: number; saver_was?: number; sale_news?: SaleInfo | null; sales_on?: number; saver_max?: number; saver_days?: number;
+  savers?: number; saver_price?: number; saver_was?: number; sale_news?: SaleInfo | null; popup?: PopupData | null; sales_on?: number; saver_max?: number; saver_days?: number;
   friend_intro?: import("./lib/FriendIntro").FriendIntroData | null;
   event_news?: { id: string; title: string; prompt: string; utensil: string; open_day: string; opens: string; banner: string } | null;
   achievements_ready: number; event_win: { id: string; place: number; gems: number; day: string; title: string } | null; oath: boolean; oath_note: string; toured: boolean;
@@ -310,6 +311,10 @@ export const api = {
   announceEvent: (id: string) => request<EventsInfo>(`/events/${id}/announce`, send("POST", {})),
   eventNewsSeen: (id: string) => request<{ ok: boolean }>(`/events/${id}/announce-seen`, send("POST", {})),
   setNameStyle: (key: string) => request<Profile>("/board/name-style", send("POST", { key })),
+  popups: () => request<(PopupData & { to: string[]; seen: string[]; waiting: string[] })[]>("/popups"),
+  sendPopup: (b: Omit<PopupData, "id" | "created_at"> & { to: string[] }) => request<PopupData>("/popups", send("POST", b)),
+  deletePopup: (id: string) => request<void>(`/popups/${id}`, send("DELETE")),
+  popupSeen: (id: string) => request<{ ok: boolean }>(`/popups/${id}/seen`, send("POST", {})),
   sales: () => request<{ sales: SaleInfo[]; targets: { target: string; label: string; price?: number; group: string }[] }>("/sales"),
   createSale: (b: { target: string; percent: number; ends_at: string | null }) => request<SaleInfo>("/sales", send("POST", b)),
   endSale: (id: string) => request<void>(`/sales/${id}`, send("DELETE")),

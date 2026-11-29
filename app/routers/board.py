@@ -14,6 +14,7 @@ from app.models import Admin, Announcement, GemTake, PostLike, GobiLaunch, Achie
 from app.achievements import BY_KEY as ACHIEVEMENT_BY_KEY, Facts, evaluate as evaluate_achievements
 from app.progress import Progress, gems_earned
 from app.routers.events import placings, unseen_win
+from app.routers.popups import popup_for
 from app.routers.sales import active_sales, apply_to_items, priced, sale_news
 from app.services import (achievement_gems, active_members, clock_for, chests_opened, load_periods, can_start_quest, gems_claimed, gems_granted, gems_spent, get_settings_row, load_tasks, logs_between,
                           gem_balance, member_start, owned_items, progress_for, tier_of_progress, today_for, week_info)
@@ -592,7 +593,7 @@ def _profile(db: Session, m: Member) -> dict:
             "next_level_reward": {"level": roman(nxt), "gems": reward} if reward else None,
             "frames": _on_sale(sales, "frame", catalogue("frame", tier, owned, godfather=bool(m.godfather))), "themes": _on_sale(sales, "theme", catalogue("theme", tier, owned, earned)),
             "avatars": _on_sale(sales, "avatar", catalogue("avatar", tier, owned, earned)), "celebrate": celebrate,
-            "sale_news": sale_news(db, m.id), "sales_on": len(sales),
+            "sale_news": sale_news(db, m.id), "sales_on": len(sales), "popup": popup_for(db, m.id),
             "daily": daily,
             "streak_info": _streak_info(db, m, p, today), **_extras(db, m, tier.key),
             "week_days": _week_days(db, cfg, m, today, p),

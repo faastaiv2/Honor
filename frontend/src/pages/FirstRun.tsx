@@ -1,3 +1,4 @@
+import { PopupCard } from "../lib/CustomPopup";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -89,6 +90,7 @@ export default function FirstRun() {
   if (p.new_likes) return <LikesPop likes={p.new_likes} onDone={() => { setP({ ...p, new_likes: null }); api.likesSeen().catch(() => undefined); }} />;
   if (p.friend_intro) { const fi = p.friend_intro; return <FriendIntroPop data={fi} onDone={() => { setP({ ...p, friend_intro: null }); api.friendIntroSeen(fi.id).catch(() => undefined); }} />; }
   if (p.event_news) { const ev = p.event_news; return <EventPop ev={ev} onDone={() => { setP({ ...p, event_news: null }); api.eventNewsSeen(ev.id).catch(() => undefined); }} />; }
+  if (p.popup) { const cp = p.popup; return <CustomPop p={cp} onDone={() => { setP({ ...p, popup: null }); api.popupSeen(cp.id).catch(() => undefined); }} />; }
   if (p.sale_news) { const sl = p.sale_news; return <SalePop sale={sl} onDone={() => { setP({ ...p, sale_news: null }); api.saleSeen(sl.id).catch(() => undefined); }} />; }
   if (poll) return <PollPop poll={poll} onDone={() => { try { sessionStorage.setItem(`honor.poll.${poll.id}`, "1"); } catch { /* private mode */ } setPoll(null); }} />;
   if (p.avatar_nudge && !p.member.shamed) return <AvatarNudge name={p.member.name} onDone={() => { setP({ ...p, avatar_nudge: false }); api.avatarNudgeSeen().catch(() => undefined); }} />;
@@ -227,6 +229,19 @@ function PollPop({ poll, onDone }: { poll: PollItem; onDone: () => void }) {
 
 
 /** The admin sent everyone the new event: what to make, with what, and when sending opens. */
+function CustomPop({ p, onDone }: { p: NonNullable<Profile["popup"]>; onDone: () => void }) {
+  const nav = useNavigate();
+  const calm = useCalm(true);
+  useEffect(() => { if (calm && p.confetti) confetti(["#ff7aa8", "#ffd24a", "#4aa8ff", "#7ad86a", "#ffffff"]); }, [calm, p.confetti]);
+  if (!calm) return null;
+  return createPortal(
+    <div className="avn" role="dialog" aria-modal="true" aria-label={p.title}>
+      <PopupCard p={p} onGo={() => { onDone(); nav(p.link); }} onClose={onDone} />
+    </div>,
+    document.body,
+  );
+}
+
 function SalePop({ sale, onDone }: { sale: NonNullable<Profile["sale_news"]>; onDone: () => void }) {
   const nav = useNavigate();
   const calm = useCalm(true);

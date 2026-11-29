@@ -481,3 +481,19 @@ class ShopSale(Base):
     announced: Mapped[bool] = mapped_column(Boolean, default=False)  # the admin sent "check out the sale" to everyone
     announce_seen: Mapped[list] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class CustomPopup(Base):
+    """A pop-up the admin writes and sends: shown once to each member it's for, with a button to a page."""
+    __tablename__ = "custom_popups"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    emoji: Mapped[str] = mapped_column(String(16), default="📣")
+    title: Mapped[str] = mapped_column(String(120))
+    body: Mapped[str] = mapped_column(Text, default="")
+    button: Mapped[str] = mapped_column(String(40), default="")
+    link: Mapped[str] = mapped_column(String(80), default="")  # an app page ("/events"), or "" for no page
+    style: Mapped[str] = mapped_column(String(16), default="sky")
+    confetti: Mapped[bool] = mapped_column(Boolean, default=False)
+    to: Mapped[list] = mapped_column(JSON, default=list)  # member ids; empty = everyone
+    seen: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
