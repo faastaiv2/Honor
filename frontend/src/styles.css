@@ -4542,3 +4542,11 @@ nav.tabs .who .help-btn { font-weight: 700; }
 .onl-pop ul { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
 @media (max-width: 420px) { .onl-pop { left: 12px; right: 12px; width: auto; } }
 .cm-body.rankpost.down .cm-rank-crest { filter: grayscale(.85) brightness(.9); }
+/* Every "something new" marker is a small red "New" label (was a red dot) */
+.red-dot { width: auto !important; height: auto !important; padding: 1px 6px; border-radius: 99px; font-style: normal; font-size: 10px; font-weight: 900; line-height: 1.5;
+  letter-spacing: .02em; color: #fff; background: #e0242f; box-shadow: 0 0 0 2px var(--paper), 0 2px 6px #e0242f55; animation: new-pop 2.4s ease-in-out infinite; }
+.red-dot::before { content: "New"; }
+nav.tabs a .red-dot { vertical-align: 1px; margin-inline-start: 5px; }
+.av-item .red-dot { top: 6px; right: 6px; z-index: 2; }
+@keyframes new-pop { 0%, 80%, 100% { transform: scale(1); } 88% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .red-dot { animation: none; } }
