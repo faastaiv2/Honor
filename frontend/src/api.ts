@@ -93,7 +93,7 @@ export interface EventsInfo {
 export interface PeriodIn { name: string; start: string; end: string; off: string[]; numbers: Record<string, number>; members: string[] }
 export interface Period extends PeriodIn { id: string }
 export interface News {
-  id: string; kind: "post" | "picture" | "win" | "shaytan" | "achievement" | "kitten" | "streak" | "rankup"; title: string; body: string; emoji: string; pinned: boolean; author: string; created_at: string; new: boolean;
+  id: string; kind: "post" | "picture" | "win" | "shaytan" | "achievement" | "kitten" | "streak" | "rankup" | "choice"; title: string; body: string; emoji: string; pinned: boolean; author: string; created_at: string; new: boolean;
   data: { days?: number; rank?: string; avatar?: string; picture?: string; entry_id?: string; art?: string; event?: string; gems?: number; items?: { key: string; name: string; icon: string; tier: string; tier_name: string; gems: number }[] };
   member: { id: string; name: string; avatar: string; frame: string } | null;
   likes: number; liked: boolean; likers: string[];
@@ -312,6 +312,9 @@ export const api = {
   announceEvent: (id: string) => request<EventsInfo>(`/events/${id}/announce`, send("POST", {})),
   eventNewsSeen: (id: string) => request<{ ok: boolean }>(`/events/${id}/announce-seen`, send("POST", {})),
   setNameStyle: (key: string) => request<Profile>("/board/name-style", send("POST", { key })),
+  choiceMarks: () => request<Record<string, string>>("/tests/choices/marks"),
+  shareChoice: (b: { key: string; member_id: string; title: string; body: string; emoji: string }) => request<{ ok: boolean }>("/tests/choices/share", send("POST", b)),
+  dismissChoice: (key: string) => request<{ ok: boolean }>("/tests/choices/dismiss", send("POST", { key })),
   popups: () => request<(PopupData & { to: string[]; seen: string[]; waiting: string[] })[]>("/popups"),
   sendPopup: (b: Omit<PopupData, "id" | "created_at"> & { to: string[] }) => request<PopupData>("/popups", send("POST", b)),
   deletePopup: (id: string) => request<void>(`/popups/${id}`, send("DELETE")),

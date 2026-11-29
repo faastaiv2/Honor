@@ -504,3 +504,10 @@ class ItemPrice(Base):
     __tablename__ = "item_prices"
     key: Mapped[str] = mapped_column(String(60), primary_key=True)  # "frame:galaxy", "avatar:phoenix", "name:gold", "freeze", "saver"
     price: Mapped[int] = mapped_column(Integer)
+
+
+class TestLogMark(Base):
+    """The admin posted an answer from "What they chose" to Community, or dismissed it from the list."""
+    __tablename__ = "test_log_marks"
+    key: Mapped[str] = mapped_column(String(60), primary_key=True)  # "<test>:<id>", e.g. "kitten:ab12…"
+    state: Mapped[str] = mapped_column(String(10))  # "posted" or "hidden"

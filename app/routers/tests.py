@@ -585,3 +585,51 @@ def answer_kitten(test_id: str, body: KittenAnswerIn, v: Viewer = Depends(curren
     t.answer, t.answered_at = ("water" if body.water else "walk"), datetime.now(timezone.utc)
     db.commit()
     return {"answer": t.answer, "gems": t.gems}
+
+
+# ---------- "What they chose": post an answer to Community, or dismiss it from the list ----------
+from app.models import TestLogMark  # noqa: E402
+
+
+@router.get("/choices/marks")
+def log_marks(_: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    return {r.key: r.state for r in db.scalars(select(TestLogMark))}
+
+
+class LogPostIn(BaseModel):
+    key: str = Field(min_length=3, max_length=60)
+    member_id: str = Field(max_length=32)
+    title: str = Field(min_length=1, max_length=120)
+    body: str = Field(default="", max_length=300)
+    emoji: str = Field(default="📋", max_length=8)
+
+
+def _mark(db: Session, key: str, state: str) -> None:
+    row = db.get(TestLogMark, key)
+    if row:
+        row.state = state
+    else:
+        db.add(TestLogMark(key=key, state=state))
+
+
+@router.post("/choices/share")
+def log_post(body: LogPostIn, _: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    from app.routers.news import system_post
+    m = db.get(Member, body.member_id)
+    if not m:
+        raise HTTPException(404, "Member not found")
+    system_post(db, "choice", m, body.title.strip(), {"key": body.key}, body=body.body.strip(), emoji=body.emoji or "📋")
+    _mark(db, body.key, "posted")
+    db.commit()
+    return {"ok": True}
+
+
+class LogKeyIn(BaseModel):
+    key: str = Field(min_length=3, max_length=60)
+
+
+@router.post("/choices/dismiss")
+def log_dismiss(body: LogKeyIn, _: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    _mark(db, body.key, "hidden")
+    db.commit()
+    return {"ok": True}

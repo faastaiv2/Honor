@@ -135,7 +135,7 @@ export default function NewsPage({ admin }: { admin: boolean }) {
   const shownPolls = (polls?.items ?? []).filter((p) => filter === "poll" || (filter === "all" && !p.closed));
 
   const author = (n: News & { member: News["member"] }) => {
-    if ((n.kind === "picture" || n.kind === "win" || n.kind === "shaytan" || n.kind === "achievement" || n.kind === "kitten" || n.kind === "streak" || n.kind === "rankup") && n.member) return { look: { name: n.member.name, avatar: n.member.avatar, frame: n.member.frame } as Look, name: n.member.name, tag: null };
+    if ((n.kind === "picture" || n.kind === "win" || n.kind === "shaytan" || n.kind === "achievement" || n.kind === "kitten" || n.kind === "streak" || n.kind === "rankup" || n.kind === "choice") && n.member) return { look: { name: n.member.name, avatar: n.member.avatar, frame: n.member.frame } as Look, name: n.member.name, tag: null };
     return { look: { name: n.author || "Admin", avatar: "", frame: "", parent: true } as Look, name: n.author || "Admin", tag: "Admin" };
   };
 
@@ -260,6 +260,12 @@ export default function NewsPage({ admin }: { admin: boolean }) {
               <div className="cm-body rankpost">
                 <span className="cm-rank-crest" aria-hidden="true"><RankIcon rank={n.data.rank ?? "bronze"} size={70} /></span>
                 <p className="cm-text big">🎉 <b>{n.member.name}</b> reached <b className="hl">{n.title.replace(`${n.member.name} reached `, "").replace(/!$/, "")}</b>!</p>
+              </div>
+            )}
+            {kind === "choice" && (
+              <div className="cm-body post">
+                <p className="cm-text big"><span className="cm-emoji" aria-hidden="true">{n.emoji}</span> {n.title}</p>
+                {n.body && <p className="cm-text cm-choice-test">{n.body}</p>}
               </div>
             )}
             {kind === "post" && (

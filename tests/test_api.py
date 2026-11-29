@@ -1618,3 +1618,16 @@ def test_admin_sets_item_prices(client, family):
     assert after["gems"]["balance"] == 940
     client.put("/api/sales/items", headers=ha, json={"target": "freeze", "price": None})
     assert client.get("/api/board/profile", headers=h).json()["streak_info"]["freeze_price"] == 30
+
+
+def test_what_they_chose_post_and_dismiss(client, family):
+    from app.models import Announcement  # noqa: F401
+    a = family["A"]
+    ha = auth(client, admin=True)
+    assert client.post("/api/tests/choices/dismiss", headers=auth(client, a), json={"key": "kitten:x1"}).status_code == 403
+    r = client.post("/api/tests/choices/share", headers=ha, json={"key": "kitten:x1", "member_id": a.id, "title": f"{a.name} gave the kitten water", "emoji": "🐱"})
+    assert r.status_code == 200, r.text
+    client.post("/api/tests/choices/dismiss", headers=ha, json={"key": "shaytan:y2"})
+    assert client.get("/api/tests/choices/marks", headers=ha).json() == {"kitten:x1": "posted", "shaytan:y2": "hidden"}
+    items = client.get("/api/news", headers=auth(client, a)).json()["items"]
+    assert any(i["kind"] == "choice" and i["title"].endswith("gave the kitten water") for i in items)

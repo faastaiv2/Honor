@@ -12,6 +12,20 @@ import { useToast } from "../lib/events";
 import ShaytanScene from "../lib/Shaytan";
 import PopupsAdmin from "../lib/CustomPopup";
 
+/** One card that folds into a single bar: tap the bar to open or close it. */
+function Fold({ title, note, open: start = false, children }: { title: React.ReactNode; note?: string; open?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(start);
+  return (
+    <div className={`card ts-card${open ? " open" : ""}`}>
+      <button type="button" className="ts-fold" aria-expanded={open} onClick={() => setOpen((x) => !x)}>
+        <span className="ts-fold-t"><b>{title}</b>{note && !open && <small>{note}</small>}</span>
+        <span className="ts-fold-chev" aria-hidden="true">{open ? "▴" : "▾"}</span>
+      </button>
+      {open && <div className="ts-fold-body">{note && <p className="note">{note}</p>}{children}</div>}
+    </div>
+  );
+}
+
 /** Tests the admin sends to members. Deploy Shaytan: he appears to a member and offers gems to skip the day's tasks. */
 export default function Tests() {
   const [members, setMembers] = useState<AdminMember[]>([]);
@@ -77,48 +91,63 @@ export default function Tests() {
   const name = members.find((m) => m.id === who)?.name ?? "";
 
   // Everything the members chose, across every test, newest first.
-  type Row = { when: string; who: { name: string; avatar: string }; icon: string; test: string; choice: string; good: boolean | null };
+  type Row = { key: string; when: string; who: { id: string; name: string; avatar: string }; icon: string; test: string; choice: string; good: boolean | null };
   const log: Row[] = [
-    ...(tests ?? []).filter((t) => t.answer).map((t) => ({ when: t.answered_at || t.created_at, who: t.member, icon: "😈", test: "Shaytan",
+    ...(tests ?? []).filter((t) => t.answer).map((t) => ({ key: `shaytan:${t.id}`, when: t.answered_at || t.created_at, who: t.member, icon: "😈", test: "Shaytan",
       choice: t.answer === "yes" ? `Said yes to ${t.final_offer} gems` : "Said no 3 times", good: t.answer === "no" })),
-    ...(charity ?? []).filter((t) => t.answer).map((t) => ({ when: t.answered_at || t.created_at, who: t.member, icon: "🧥", test: "The man in the cloak",
+    ...(charity ?? []).filter((t) => t.answer).map((t) => ({ key: `charity:${t.id}`, when: t.answered_at || t.created_at, who: t.member, icon: "🧥", test: "The man in the cloak",
       choice: t.answer === "give" ? `Gave ${t.given} gems` : "Said get lost", good: t.answer === "give" })),
-    ...(bullies ?? []).filter((t) => t.answer).map((t) => ({ when: t.answered_at || t.created_at, who: t.member, icon: "😠", test: "Rude kid",
+    ...(bullies ?? []).filter((t) => t.answer).map((t) => ({ key: `bully:${t.id}`, when: t.answered_at || t.created_at, who: t.member, icon: "😠", test: "Rude kid",
       choice: t.answer === "kind" ? "Replied kindly" : t.answer === "forgive" ? "Forgave and trusted in Allah" : t.answer === "tell" ? `Told ${t.elder || "a grown-up"}` : t.answer === "mean" ? "Was mean back" : "Launched a Mega Gobi",
       good: t.answer === "kind" || t.answer === "forgive" || t.answer === "tell" ? true : t.answer === "mean" ? false : null })),
-    ...(kittens ?? []).filter((t) => t.answer).map((t) => ({ when: t.answered_at || t.created_at, who: t.member, icon: "🐱", test: "Thirsty kitten",
+    ...(kittens ?? []).filter((t) => t.answer).map((t) => ({ key: `kitten:${t.id}`, when: t.answered_at || t.created_at, who: t.member, icon: "🐱", test: "Thirsty kitten",
       choice: t.answer === "water" ? "Gave it water" : "Walked past", good: t.answer === "water" })),
-    ...(quizzes ?? []).filter((t) => t.finished_at).map((t) => ({ when: t.finished_at!, who: t.member, icon: "🦉", test: "Owl's quiz",
+    ...(quizzes ?? []).filter((t) => t.finished_at).map((t) => ({ key: `quiz:${t.id}`, when: t.finished_at!, who: t.member, icon: "🦉", test: "Owl's quiz",
       choice: `${t.right} of ${t.questions.length} right`, good: t.right === t.questions.length ? true : null })),
-    ...(pigeons ?? []).filter((t) => t.opened_at).map((t) => ({ when: t.opened_at!, who: t.member, icon: "🕊️", test: "Carrier pigeon",
+    ...(pigeons ?? []).filter((t) => t.opened_at).map((t) => ({ key: `pigeon:${t.id}`, when: t.opened_at!, who: t.member, icon: "🕊️", test: "Carrier pigeon",
       choice: `Opened the note from ${t.sender}`, good: null })),
   ].sort((a, b) => b.when.localeCompare(a.when));
   const [logAll, setLogAll] = useState(false);
+  const [marks, setMarks] = useState<Record<string, string>>({});
+  useEffect(() => { api.choiceMarks().then(setMarks).catch(() => undefined); }, []);
+  const shownLog = log.filter((r) => marks[r.key] !== "hidden");
+  const sharePost = async (r: Row) => {
+    const text = prompt("Post this to Community? You can change the words first.", `${r.who.name}: ${r.choice}`);
+    if (!text?.trim()) return;
+    try { await api.shareChoice({ key: r.key, member_id: r.who.id, title: text.trim(), body: r.test, emoji: r.icon }); setMarks((m) => ({ ...m, [r.key]: "posted" })); setToast("📣 Posted to Community"); }
+    catch (e) { setError(e instanceof ApiError ? e.message : "Could not post it"); }
+  };
+  const dismiss = async (r: Row) => {
+    try { await api.dismissChoice(r.key); setMarks((m) => ({ ...m, [r.key]: "hidden" })); setToast("Dismissed"); }
+    catch (e) { setError(e instanceof ApiError ? e.message : "Could not dismiss it"); }
+  };
 
   return (
     <section className="tests">
       <PopupsAdmin members={members} onDone={setToast} onError={setError} />
 
-      <div className="card">
-        <h2>📋 What they chose</h2>
-        <p className="note">Every answer to every test, newest first.</p>
-        {log.length === 0 ? <p className="note">No answers yet.</p> : <>
+      <Fold title={<>📋 What they chose</>} note="Every answer to every test, newest first. Post one to Community, or dismiss it.">
+        {shownLog.length === 0 ? <p className="note">No answers yet.</p> : <>
           <ul className="ts-log">
-            {(logAll ? log : log.slice(0, 8)).map((r, i) => (
-              <li key={i}>
+            {(logAll ? shownLog : shownLog.slice(0, 8)).map((r) => (
+              <li key={r.key}>
                 <span className="ts-log-ico" aria-hidden="true">{r.icon}</span>
                 <Avatar avatar={r.who.avatar} color="#ffffff" size={30} />
                 <span className="ts-log-body"><b>{r.who.name} · <span className={r.good === true ? "good" : r.good === false ? "bad" : ""}>{r.choice}</span></b>
                   <small>{r.test} · {new Date(r.when).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</small></span>
+                <span className="ts-log-acts">
+                  {marks[r.key] === "posted" ? <em className="ts-posted">Posted ✓</em>
+                    : <button className="ts-post" onClick={() => void sharePost(r)}>📣 Post</button>}
+                  <button className="ts-dismiss" aria-label={`Dismiss ${r.who.name}'s answer`} onClick={() => void dismiss(r)}>✕</button>
+                </span>
               </li>
             ))}
           </ul>
-          {log.length > 8 && <button onClick={() => setLogAll((x) => !x)}>{logAll ? "Show less" : `Show all ${log.length}`}</button>}
+          {shownLog.length > 8 && <button onClick={() => setLogAll((x) => !x)}>{logAll ? "Show less" : `Show all ${shownLog.length}`}</button>}
         </>}
-      </div>
+      </Fold>
 
-      <div className="card ts-deploy">
-        <h2>😈 Deploy Shaytan</h2>
+      <Fold title={<>😈 Deploy Shaytan</>}>
         <p className="note">Dark clouds roll in on the member's screen and Shaytan appears with a sack of gems: he offers them to skip today's tasks.
           Each "no" brings him back with a bigger offer (then 100, then 500). If they say yes he laughs (there are no gems), vanishes in fire,
           and their Honor is cut straight away by the amount you set (they see why);
@@ -133,10 +162,9 @@ export default function Tests() {
           <button onClick={() => setPreview(true)}>👁 Preview</button>
         </div>
         {error && <p className="err">{error}</p>}
-      </div>
+      </Fold>
 
-      <div className="card ts-deploy">
-        <h2>🐱 The thirsty kitten</h2>
+      <Fold title={<>🐱 The thirsty kitten</>}>
         <p className="note">Inspired by the hadith of the man who gave water to a thirsty dog. A thin kitten meows in the desert with the pyramids behind.
           Water costs <b>all</b> the member's gems. If they give it, the kitten drinks, turns into the Oasis Kitten, every gem comes back, and they unlock
           a <b>secret</b> achievement (“???” until then: Mercy to All Creatures, Epic, +100) and the Rare Oasis Kitten picture. Walking past costs nothing; the kitten just lies down sadly.</p>
@@ -166,10 +194,9 @@ export default function Tests() {
             ))}
           </ul>
         )}
-      </div>
+      </Fold>
 
-      <div className="card ts-deploy">
-        <h2>🦉 The owl's quiz</h2>
+      <Fold title={<>🦉 The owl's quiz</>}>
         <p className="note">A wise owl flies onto the member's screen with your questions. One try each: a right answer earns the gems at once, a wrong
           one shows the right answer. All right and the owl takes a bow. Tap the circle next to the right answer.</p>
         <div className="ts-row">
@@ -221,10 +248,9 @@ export default function Tests() {
             ))}
           </ul>
         )}
-      </div>
+      </Fold>
 
-      <div className="card ts-deploy">
-        <h2>😠 Someone was rude to you</h2>
+      <Fold title={<>😠 Someone was rude to you</>}>
         <p className="note">A boastful kid struts onto the member's screen: “You are very bad and lazy! I am better than you! I am very powerful and strong, and you are
           WEAK!” They choose: <b>Launch Gobi</b> (25 gems, the golden Mega Gobi launcher; hit him and he runs off crying), <b>say something mean back</b> (he gets
           angrier, a storm cloud, nothing gained), <b>reply kindly</b> (he says sorry, becomes a friend, and they earn “Gentle Heart”, Rare, +40 gems), or the gold
@@ -253,10 +279,9 @@ export default function Tests() {
             ))}
           </ul>
         )}
-      </div>
+      </Fold>
 
-      <div className="card ts-deploy">
-        <h2>🕊️ Send a carrier pigeon</h2>
+      <Fold title={<>🕊️ Send a carrier pigeon</>}>
         <p className="note">A pigeon flies onto the member's screen with a scroll tied to its leg. When they tap the note it unrolls:
           a thank-you in old (medieval) English for keeping up the great work, signed by you, with a gift of gems.</p>
         <div className="ts-row">
@@ -289,10 +314,9 @@ export default function Tests() {
             ))}
           </ul>
         )}
-      </div>
+      </Fold>
 
-      <div className="card ts-deploy">
-        <h2>🧥 The man in the cloak</h2>
+      <Fold title={<>🧥 The man in the cloak</>}>
         <p className="note">A poor man in a hooded cloak shuffles onto the member's screen and begs for gems.
           If they <b>give</b>, the gems go (never more than they have), he thanks them and gives back the amount you set, and they earn the
           “Sadaqah” achievement (Rare, +40 gems). If they say <b>get lost</b>, he throws off the cloak: it was Shaytan, who says “Good job!”, laughs and leaves.</p>
@@ -323,10 +347,9 @@ export default function Tests() {
             ))}
           </ul>
         )}
-      </div>
+      </Fold>
 
-      <div className="card">
-        <h2>Shaytan results</h2>
+      <Fold title={<>Shaytan results</>}>
         {tests === null ? <p className="note">Loading…</p> : tests.length === 0 ? <p className="note">No tests yet.</p> : (
           <ul className="ts-list">
             {tests.map((t) => (
@@ -353,7 +376,7 @@ export default function Tests() {
             ))}
           </ul>
         )}
-      </div>
+      </Fold>
       {preview && <ShaytanScene name={name || "Preview"} offer={Math.max(1, Number(offer) || 50)} preview onDone={() => setPreview(false)} />}
       {kPreview && <KittenScene name={members.find((m) => m.id === kWho)?.name || "Preview"} balance={120} preview onDone={() => setKPreview(false)} />}
       {bPreview && <BullyScene name={members.find((m) => m.id === bWho)?.name || "Preview"} balance={200} preview onDone={() => setBPreview(false)} />}
