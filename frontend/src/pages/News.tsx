@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, type News, type NewsIn } from "../api";
 import { notifyChanged, useToast } from "../lib/events";
@@ -269,6 +270,7 @@ export default function NewsPage({ admin }: { admin: boolean }) {
                 <span className="cm-rank-crest" aria-hidden="true"><RankIcon rank={n.data.rank === "low" ? "bronze" : (n.data.rank ?? "bronze")} size={70} /></span>
                 <p className="cm-text big">📉 <b>{n.member.name}</b>{n.title.slice(n.member.name.length)}</p>
                 <p className="cm-text">{n.data.rank === "low" ? "Finish every task to climb back. You can do it!" : "Finish your tasks to climb back up. You can do it!"}</p>
+                {n.data.rank === "low" && !admin && <Link className="cm-gobi" to={`/leaderboard?gobi=${n.member.id}`}>🥦 Launch Gobi</Link>}
               </div>
             )}
             {kind === "choice" && (

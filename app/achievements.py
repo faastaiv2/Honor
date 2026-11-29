@@ -26,6 +26,8 @@ class Facts:
     sadaqah: int = 0  # times they gave to the man in the cloak
     kindness: int = 0  # times they replied kindly to the rude kid
     mercy: int = 0  # times they gave their gems for water for the thirsty kitten
+    pictures: int = 0  # shop pictures they own
+    rarities: int = 0  # how many rarities (common, rare, epic, legendary) they own a picture of
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,14 @@ class Achievement:
 
 def _rank(key: str) -> Callable[[Facts], int]:
     return lambda f: 1 if key in f.p.ranks_reached else 0
+
+
+def _count_pictures() -> int:
+    from app.tiers import SHOP_PICTURES
+    return len(SHOP_PICTURES)
+
+
+_ALL_PICTURES = _count_pictures()  # every picture in the shop
 
 
 ACHIEVEMENTS: list[Achievement] = [
@@ -102,6 +112,10 @@ ACHIEVEMENTS: list[Achievement] = [
     Achievement("gems500", "Treasure Hunter", "Earn 500 gems", "Treasure", "gem", "silver", 500, lambda f: f.gems_earned),
     Achievement("gems2000", "Dragon's Hoard", "Earn 2,000 gems", "Treasure", "gem", "gold", 2000, lambda f: f.gems_earned),
     Achievement("shop1", "First Purchase", "Buy something in the shop", "Treasure", "bag", "bronze", 1, lambda f: f.purchases),
+    Achievement("rarities", "Collector", "Own a picture of every rarity: Common, Rare, Epic and Legendary", "Treasure", "bag", "silver", 4,
+                lambda f: f.rarities, reward=100),
+    Achievement("allpics", "Grand Collector", "Own every picture in the shop", "Treasure", "bag", "legend", _ALL_PICTURES,
+                lambda f: f.pictures, reward=1000),
     Achievement("chest7", "Chest Collector", "Open 7 streak chests", "Treasure", "chest", "silver", 7, lambda f: f.chests),
 ]
 BY_KEY = {a.key: a for a in ACHIEVEMENTS}

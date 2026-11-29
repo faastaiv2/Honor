@@ -13,6 +13,7 @@ import SaverBuy from "../lib/SaverBuy";
 import FreezeBuy from "../lib/FreezeBuy";
 import SaverIcon from "../lib/SaverIcon";
 import NameStudio from "../lib/NameStudio";
+import GoalCard from "../lib/GoalCard";
 import { notifyChanged, useToast } from "../lib/events";
 import { markSeen, newItems, type ShopKind } from "../lib/shopNew";
 
@@ -104,6 +105,11 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
   const pct = p.legendary || !p.next || nextMin === null || t.min === null ? 100 : Math.max(6, Math.min(100, ((p.level - t.min) / (nextMin - t.min)) * 100));
   const owned = (kind: Kind) => sorted[kind].filter((x) => x.available).length;
 
+  const setGoal = async (target: string, name = "") => {
+    try { const np = await api.setGoal(target); setP(np); setToast(target ? `🎯 ${name} is your goal` : "Goal removed"); }
+    catch (e) { setError(e instanceof Error ? e.message : "Could not set the goal"); }
+  };
+
   /** What the selected item lets you do. */
   const action = (kind: Kind, it: ShopItem) => {
     const lockedLook = shamed && kind !== "theme";
@@ -150,6 +156,8 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
         </div>
       )}
 
+      {p.goal ? <GoalCard g={p.goal} balance={p.gems.balance} name={p.member.name} link={false} onClear={() => void setGoal("")} />
+        : <p className="gl-hint">🎯 Saving up for something? Tap an item, then <b>🎯 Goal</b> to see how many gems are left.</p>}
       {(p.sales_on ?? 0) > 0 && (
         <div className="sale-banner" role="status"><span aria-hidden="true">🏷️</span><b>Sale on now!</b><small>Look for the red tags</small></div>
       )}
@@ -217,7 +225,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
           <button aria-label="Close" onClick={() => setGuide(false)}>✕</button>
         </div>
       )}
-      {nameTab && p.name_styles && <NameStudio p={p} setP={setP} setToast={setToast} setError={setError} fresh={fresh} />}
+      {nameTab && p.name_styles && <NameStudio p={p} setP={setP} setToast={setToast} setError={setError} fresh={fresh} setGoal={setGoal} />}
       {!nameTab && <section className={`av-shelf ${tab}${guide && tab === "avatar" ? " guiding" : ""}`}>
         {tab === "avatar" && (
           <button className={`av-item plain${!mine.avatar ? " on" : ""}`} disabled={shamed} onClick={() => use("avatar", "", "Plain picture")}>
@@ -268,6 +276,9 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
           </span>
           <span className="av-try-name"><b>{sel.item.name}</b><small>{sel.kind === "avatar" ? (sel.item.rarity ?? "picture") : sel.kind}</small></span>
           {action(sel.kind, sel.item)}
+          {!sel.item.available && !sel.item.unlock && sel.item.price > 0 && (p.goal?.target === `${sel.kind}:${sel.item.key}`
+            ? <span className="av-goal on">🎯 Goal</span>
+            : <button className="av-goal" onClick={() => void setGoal(`${sel.kind}:${sel.item.key}`, sel.item.name)}>🎯 Goal</button>)}
           <button className="av-try-x" aria-label="Stop trying on" onClick={() => setSel(null)}>×</button>
         </div>
       )}

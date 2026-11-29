@@ -559,7 +559,35 @@ def _on_sale(db: Session, sales, kind: str, items: list[dict]) -> list[dict]:
     return items
 
 
+def _goal_of(m: Member, out: dict) -> dict | None:
+    """The shop item a member is saving for, with how many gems are still needed (None once it's theirs)."""
+    if not m.goal or ":" not in m.goal:
+        return None
+    kind, key = m.goal.split(":", 1)
+    lists = {"avatar": out.get("avatars"), "frame": out.get("frames"), "theme": out.get("themes")}
+    if kind == "name":
+        it = next((x for x in out.get("name_styles") or [] if x["key"] == key), None)
+        if not it or it.get("rank"):
+            return None
+        owned, name, price, extra = it["owned"], it["name"], it["price"], {}
+    else:
+        it = next((x for x in lists.get(kind) or [] if x["key"] == key), None)
+        if not it:
+            return None
+        owned, name, price, extra = it["available"], it["name"], it["price"], {"rarity": it.get("rarity")}
+    if owned or not price:
+        return None
+    bal = out["gems"]["balance"]
+    return {"target": m.goal, "kind": kind, "key": key, "name": name, "price": price, "remaining": max(0, price - bal), **extra}
+
+
 def _profile(db: Session, m: Member) -> dict:
+    out = _profile_inner(db, m)
+    out["goal"] = _goal_of(m, out)
+    return out
+
+
+def _profile_inner(db: Session, m: Member) -> dict:
     cfg = get_settings_row(db)
     p = progress_for(db, cfg, [m], today_for(cfg))[m.id]
     tier = tier_of_progress(p)
@@ -835,10 +863,15 @@ def _kind_replies(db: Session, member_id: str) -> int:
 
 def _achievements(db: Session, m: Member, p: Progress) -> list[dict]:
     _, got = achievement_gems(db, m.id)
-    purchases = len([i for i in owned_items(db, m.id) if not i.startswith(("freeze:", "saver:"))])
+    owned = owned_items(db, m.id)
+    purchases = len([i for i in owned if not i.startswith(("freeze:", "saver:"))])
+    from app.tiers import PICTURE_UNLOCKS, SHOP_PICTURES
+    mine = [r for k, _, c, r in SHOP_PICTURES
+            if f"avatar:{k}" in owned or (c == 0 and k not in PICTURE_UNLOCKS) or (k in PICTURE_UNLOCKS and PICTURE_UNLOCKS[k] in got)]
     facts = Facts(p=p, gems_earned=gems_earned(p) + gems_claimed(db, m.id), purchases=purchases, chests=chests_opened(db, m.id),
                   quests=len(m.quest_starts or []), oath=1 if m.oath_at else 0, godfather=1 if m.godfather else 0,
-                  shaytan=_shaytan_beaten(db, m.id), sadaqah=_sadaqah_given(db, m.id), kindness=_kind_replies(db, m.id), mercy=_kitten_watered(db, m.id), **dict(zip(("first", "second", "third"), placings(db, m.id).values())))
+                  shaytan=_shaytan_beaten(db, m.id), sadaqah=_sadaqah_given(db, m.id), kindness=_kind_replies(db, m.id), mercy=_kitten_watered(db, m.id),
+                  pictures=len(mine), rarities=len(set(mine)), **dict(zip(("first", "second", "third"), placings(db, m.id).values())))
     return evaluate_achievements(facts, got)
 
 
@@ -1262,6 +1295,27 @@ def set_name_style(body: NameStyleIn, v: Viewer = Depends(current_viewer), db: S
     m.name_style = body.key
     db.commit()
     return _profile(db, m)
+
+
+class GoalIn(BaseModel):
+    target: str = Field(default="", max_length=60)  # "avatar:phoenix", "frame:galaxy", "theme:ocean", "name:gold"; "" to clear
+
+
+@router.post("/goal")
+def set_goal(body: GoalIn, v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
+    if v.kind != "member":
+        raise HTTPException(400, "Goals are for members")
+    m = db.get(Member, v.id)
+    if body.target and body.target.split(":", 1)[0] not in ("avatar", "frame", "theme", "name"):
+        raise HTTPException(400, "Pick something from the shop")
+    m.goal = body.target
+    db.commit()
+    out = _profile(db, m)
+    if body.target and not out["goal"]:
+        m.goal = ""
+        db.commit()
+        raise HTTPException(400, "That can't be a goal (it's already yours, or it isn't sold)")
+    return out
 
 
 @router.post("/saver/buy")

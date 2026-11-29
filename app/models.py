@@ -57,7 +57,8 @@ class Member(Base):
     active_page: Mapped[str] = mapped_column(String(40), default="")  # the page they were on then
     timezone: Mapped[str] = mapped_column(String(64), default="")  # their own time zone ("" = the family's)
     posted_rank: Mapped[str] = mapped_column(String(16), default="")
-    shown_rank: Mapped[str] = mapped_column(String(16), default="")  # the rank last posted to Community (each move up or down is posted)
+    shown_rank: Mapped[str] = mapped_column(String(16), default="")
+    goal: Mapped[str] = mapped_column(String(60), default="")  # a shop item they're saving gems for, e.g. "avatar:phoenix"  # the rank last posted to Community (each move up or down is posted)
     name_style: Mapped[str] = mapped_column(String(16), default="")  # how their name looks (bought in the shop)  # the highest rank announced in Community
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

@@ -534,18 +534,31 @@ const PICS: Record<string, Pic> = {
       <path d="M74 84 L92 60" stroke="#1a1a22" strokeWidth="4" strokeLinecap="round" /><path d="M89 64 L92 60" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
       <Twinkle x={93} y={57} r={5} fill="#ffd24a" />
     </g> }) },
-  kingbunny: { bg: ["#fff4cc", "#e8a317"], draw: (id) => <>
-    <defs><linearGradient id={`${id}kf`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff2b8" /><stop offset="1" stopColor="#f0c040" /></linearGradient>
-      <linearGradient id={`${id}kg`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff6c8" /><stop offset=".5" stopColor="#ffd24a" /><stop offset="1" stopColor="#b87800" /></linearGradient></defs>
-    {[[12, 16, 4], [88, 20, 3.4], [10, 60, 3], [90, 62, 3.6]].map(([x, y, r], i) => <Twinkle key={i} x={x} y={y} r={r} d={i * .3} fill="#ffffff" />)}
-    <path d="M14 100 Q16 74 34 70 L66 70 Q84 74 86 100Z" fill="#b01a3a" />
-    <path d="M30 70 Q50 80 70 70 L72 78 Q50 90 28 78Z" fill="#fffaf0" />
-    {[34, 42, 50, 58, 66].map((x) => <path key={x} d={`M${x} ${x === 50 ? 84 : 79} l1.2 3 -1.2 1.6 -1.2 -1.6z`} fill="#1a1a1a" />)}
-    {bunnyPic({ fur: `url(#${id}kf)`, edge: "#c89a20", inner: "#ffc2a8", muzzle: "#fffaf0", eye: "#5a3000", noBody: true,
-      extra: () => <g>
-        <path d="M33 26 L30 12 L40 20 L45 8 L50 18 L55 8 L60 20 L70 12 L67 26Z" fill={`url(#${id}kg)`} stroke="#8a5a00" strokeWidth="1" strokeLinejoin="round" />
-        <rect x="32" y="24" width="36" height="5" rx="1.5" fill={`url(#${id}kg)`} stroke="#8a5a00" strokeWidth=".8" />
-        <circle cx="50" cy="26.5" r="2" fill="#e3214a" /><circle cx="41" cy="26.5" r="1.4" fill="#2a6cff" /><circle cx="59" cy="26.5" r="1.4" fill="#19b46a" />
+  kingbunny: { bg: ["#3a1a6a", "#100428"], draw: (id) => <>
+    <defs>
+      <radialGradient id={`${id}kh`} cx=".5" cy=".45" r=".5"><stop offset="0" stopColor="#ffe9a0" stopOpacity=".85" /><stop offset=".6" stopColor="#ffb84a" stopOpacity=".25" /><stop offset="1" stopColor="#ffb84a" stopOpacity="0" /></radialGradient>
+      <linearGradient id={`${id}kg`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff6c8" /><stop offset=".45" stopColor="#ffd24a" /><stop offset="1" stopColor="#c08000" /></linearGradient>
+      <linearGradient id={`${id}kr`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8a3ad8" /><stop offset="1" stopColor="#4a1690" /></linearGradient>
+    </defs>
+    <circle cx="50" cy="48" r="44" fill={`url(#${id}kh)`} />
+    {[[12, 18, 3.6], [88, 14, 3], [8, 56, 2.6], [92, 52, 3.2], [20, 36, 1.8], [80, 34, 2]].map(([x, y, r], i) => <Twinkle key={i} x={x} y={y} r={r} d={i * .3} fill="#ffe9a0" />)}
+    {/* royal robe with gold trim, an ermine collar, and a sceptre */}
+    <path d="M12 102 Q14 76 32 72 L68 72 Q86 76 88 102Z" fill={`url(#${id}kr)`} />
+    <path d="M46 74 L50 102 L54 74" stroke="#ffd24a" strokeWidth="2.4" fill="none" />
+    <path d="M28 72 Q50 84 72 72 Q74 78 70 82 Q50 92 30 82 Q26 78 28 72Z" fill="#fffaf2" stroke="#e8dcc8" strokeWidth=".8" />
+    {[34, 42, 50, 58, 66].map((x, i) => <path key={x} d={`M${x} ${i === 2 ? 85 : 81} l1.1 2.6 -1.1 1.4 -1.1 -1.4z`} fill="#2a1a2a" />)}
+    <path d="M80 100 L84 62" stroke={`url(#${id}kg)`} strokeWidth="3.4" strokeLinecap="round" />
+    <circle cx="84.4" cy="58" r="5.4" fill={`url(#${id}kg)`} stroke="#9a6400" strokeWidth=".8" />
+    <circle cx="84.4" cy="58" r="2" fill="#e3214a" /><path d="M84.4 51 v-3.6 M82.6 49.2 h3.6" stroke="#ffd24a" strokeWidth="1.4" strokeLinecap="round" />
+    <ellipse cx="80" cy="74" rx="5" ry="4" fill="#fffaf2" stroke="#e8dcc8" strokeWidth=".8" />
+    {bunnyPic({ fur: "#fffaf2", edge: "#e8d8c0", inner: "#ffc2d6", muzzle: "#ffffff", eye: "#4a2a6a", noBody: true,
+      extra: () => <g transform="rotate(-8 50 26)">
+        <path d="M34 30 L31 14 L40 22 L45 10 L50 20 L55 10 L60 22 L69 14 L66 30Z" fill={`url(#${id}kg)`} stroke="#9a6400" strokeWidth="1" strokeLinejoin="round" />
+        <rect x="33" y="27" width="34" height="6" rx="2" fill={`url(#${id}kg)`} stroke="#9a6400" strokeWidth=".8" />
+        {[31, 45, 55, 69].map((x, i) => <circle key={x} cx={x} cy={i === 0 || i === 3 ? 14 : 10} r="1.8" fill="#fffaf0" stroke="#b89a60" strokeWidth=".4" />)}
+        <path d="M50 15 l2.4 3.4 -2.4 3.4 -2.4 -3.4z" fill="#e3214a" stroke="#fff" strokeWidth=".5" />
+        <circle cx="41" cy="30" r="1.5" fill="#2a6cff" /><circle cx="50" cy="30" r="1.7" fill="#19b46a" /><circle cx="59" cy="30" r="1.5" fill="#2a6cff" />
+        <path d="M37 26 L40 22" stroke="#fff" strokeWidth=".9" strokeLinecap="round" opacity=".8" />
       </g> })(id)}
   </> },
   // ---------- More friends (shop) ----------

@@ -299,8 +299,8 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
       {card("🎨", "Art tournament win", "A 1st, 2nd or 3rd place: a golden chest with the prize.", () => setPreview({ kind: "win" }),
         slot("event-win", "Win", "Plays when the prize chest appears"))}
 
-      {preview?.kind === "buy" && <PurchaseShow rarity={preview.rarity} name={{ common: "Otter", rare: "Red Panda", epic: "Moon Rabbit", legendary: "Celestial Lion" }[preview.rarity]}
-        art={<RarityBadge pic={{ common: "otter", rare: "redpanda", epic: "moonrabbit", legendary: "celestiallion" }[preview.rarity]} rarity={preview.rarity} size={96} />}
+      {preview?.kind === "buy" && <PurchaseShow rarity={preview.rarity} name={{ common: "Otter", rare: "Red Panda", epic: "Moon Rabbit", legendary: "Golden Pegasus" }[preview.rarity]}
+        art={<RarityBadge pic={{ common: "otter", rare: "redpanda", epic: "moonrabbit", legendary: "pegasus" }[preview.rarity]} rarity={preview.rarity} size={96} />}
         onClose={() => setPreview(null)} />}
       {preview?.kind === "freeze" && <FreezeBuy have={1} max={2} streak={12} onDone={() => setPreview(null)} />}
       {preview?.kind === "saver" && <SaverBuy have={2} max={3} onDone={() => setPreview(null)} />}

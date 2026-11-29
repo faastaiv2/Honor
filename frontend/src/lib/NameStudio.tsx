@@ -24,8 +24,8 @@ const tierOf = (x?: Style) => (!x ? { key: "basic", label: "Basic" } : x.rank ? 
 
 /** The Name style shop: a spotlight stage that previews your name in any style (on the leaderboard and the home
  * page too), and a gallery of styles with their rarity, price and whether you own them. */
-export default function NameStudio({ p, setP, setToast, setError, fresh }: {
-  p: Profile; setP: (p: Profile) => void; setToast: (s: string) => void; setError: (s: string) => void; fresh?: Set<string>;
+export default function NameStudio({ p, setP, setToast, setError, fresh, setGoal }: {
+  p: Profile; setP: (p: Profile) => void; setToast: (s: string) => void; setError: (s: string) => void; fresh?: Set<string>; setGoal?: (t: string, name?: string) => void;
 }) {
   const styles = p.name_styles ?? [];
   const [pick, setPick] = useState<string>(p.name_style ?? "");
@@ -72,6 +72,8 @@ export default function NameStudio({ p, setP, setToast, setError, fresh }: {
           <div className="nst-home">Welcome, <span className={ns}>{first}</span>!</div>
         </div>
         {action}
+        {cur && !cur.owned && !cur.rank && setGoal && (p.goal?.target === `name:${cur.key}` ? <p className="nst-goal on">🎯 This is your goal</p>
+          : <button className="nst-goal" onClick={() => setGoal(`name:${cur.key}`, cur.name)}>🎯 Make it my goal</button>)}
         <p className="nst-wallet"><Gem /> {p.gems.balance.toLocaleString()} gems</p>
       </div>
 

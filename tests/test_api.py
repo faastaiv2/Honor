@@ -1666,3 +1666,14 @@ def test_no_post_for_a_picture_already_shown(client, family, db):
     wear("fox"); assert pics() == ["fox"]
     wear("cat"); wear("fox")
     assert pics() == ["fox"]
+
+
+def test_gem_goal(client, family):
+    m = family["A"]
+    h, ha = auth(client, m), auth(client, admin=True)
+    client.post(f"/api/admin/members/{m.id}/gems", headers=ha, json={"balance": 100})
+    g = client.post("/api/board/goal", headers=h, json={"target": "frame:star"}).json()["goal"]
+    assert g["name"] == "Starlight" and g["price"] == 300 and g["remaining"] == 200
+    assert client.post("/api/board/goal", headers=h, json={"target": "frame:nope"}).status_code == 400
+    assert client.post("/api/board/goal", headers=h, json={"target": "name:gold"}).json()["goal"]["remaining"] == 1400
+    assert client.post("/api/board/goal", headers=h, json={"target": ""}).json()["goal"] is None

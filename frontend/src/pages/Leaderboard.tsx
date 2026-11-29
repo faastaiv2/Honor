@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Flame } from "../lib/Streak";
 import OnlineAvatar from "../lib/OnlineAvatar";
 import RankIcon from "../lib/RankIcon";
@@ -44,6 +45,18 @@ export default function Leaderboard({ info, full = false }: { info: TodayInfo | 
   const [toast] = useToast();
   const [gobiAt, setGobiAt] = useState<BoardRow | null>(null);
   useEffect(() => { api.leaderboard().then(setBoard).catch(() => undefined); }, [changes]);
+  // Opened from a Community post ("Launch Gobi"): go straight to the launcher if it can be launched.
+  const [params, setParams] = useSearchParams();
+  const [gobiNote, setGobiNote] = useState("");
+  useEffect(() => {
+    const id = params.get("gobi");
+    if (!id || !board) return;
+    const row = board.rows.find((r) => r.member.id === id);
+    if (row?.can_gobi) setGobiAt(row);
+    else setGobiNote(!row || row.tier.key !== "low" ? "They've climbed off the Pillar of Shame already!"
+      : row.is_me ? "You can't launch a Gobi at yourself 😄" : row.gobi_hit ? "You already launched today's Gobi at them." : "You can launch one Gobi a day: come back tomorrow!");
+    setParams({}, { replace: true });
+  }, [board, params]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const floors = board && info ? floorsOf(board.rows, info.tiers) : [];
   const meFloor = floors.findIndex((f) => f.rows.some((r) => r.is_me));
@@ -135,6 +148,7 @@ export default function Leaderboard({ info, full = false }: { info: TodayInfo | 
           ))}
         </div>
       )}
+      {gobiNote && <p className="toast" role="status" onClick={() => setGobiNote("")}>{gobiNote}</p>}
       {gobiAt && <GobiGame name={gobiAt.member.name} avatar={gobiAt.member.avatar} frame={gobiAt.member.frame} color={gobiAt.tier.color}
         onHit={async () => { const res = await api.launchGobi(gobiAt.member.id); notifyChanged(); return res.gems; }}
         onClose={() => { setGobiAt(null); api.leaderboard().then(setBoard).catch(() => undefined); }} />}

@@ -52,7 +52,8 @@ export interface Profile extends Status {
   daily: { gems: number; claimed_today: boolean; available: boolean; step: number; resets: string; map: { day: number; gems: number; done: boolean; on: string | null }[] }; // the weekly treasure map
   streak_info: StreakInfo;
   name_style?: string; name_styles?: { key: string; name: string; price: number; owned: boolean; rank?: string | null; sale?: SaleTag }[];
-  savers?: number; saver_price?: number; saver_was?: number; sale_news?: SaleInfo | null; popup?: PopupData | null; sales_on?: number; saver_max?: number; saver_days?: number;
+  savers?: number; saver_price?: number; saver_was?: number; sale_news?: SaleInfo | null; popup?: PopupData | null;
+  goal?: { target: string; kind: "avatar" | "frame" | "theme" | "name"; key: string; name: string; price: number; remaining: number; rarity?: string } | null; sales_on?: number; saver_max?: number; saver_days?: number;
   friend_intro?: import("./lib/FriendIntro").FriendIntroData | null;
   event_news?: { id: string; title: string; prompt: string; utensil: string; open_day: string; opens: string; banner: string } | null;
   achievements_ready: number; event_win: { id: string; place: number; gems: number; day: string; title: string } | null; oath: boolean; oath_note: string; toured: boolean;
@@ -326,6 +327,7 @@ export const api = {
   endSale: (id: string) => request<void>(`/sales/${id}`, send("DELETE")),
   announceSale: (id: string) => request<SaleInfo>(`/sales/${id}/announce`, send("POST", {})),
   saleSeen: (id: string) => request<{ ok: boolean }>(`/sales/${id}/seen`, send("POST", {})),
+  setGoal: (target: string) => request<Profile>("/board/goal", send("POST", { target })),
   buySaver: () => request<Profile>("/board/saver/buy", send("POST", {})),
   useSaver: (date: string, task: string) => request<DayView>("/board/saver/use", send("POST", { date, task })),
   buyFreeze: () => request<Profile>("/board/streak/freeze", send("POST", {})),

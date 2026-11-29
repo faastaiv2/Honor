@@ -1,3 +1,4 @@
+import GoalCard from "../lib/GoalCard";
 import { useEffect, useRef, useState } from "react";
 import RankIcon from "../lib/RankIcon";
 import Gem from "../lib/Gem";
@@ -232,6 +233,7 @@ export default function Welcome({ info }: { info: TodayInfo | null }) {
             </p>
           </div>
 
+          {p.goal && <GoalCard g={p.goal} balance={p.gems.balance} name={p.member.name} />}
           <div className="wc2-stats">
             <Link to="/profile" className="stat"><span className="stat-ico"><Gem /></span><b>{p.gems.balance}</b><small>gems{p.gems.today ? ` · +${p.gems.today} today` : ""}</small></Link>
             <div className="stat"><span className="stat-ico">📈</span><b>{p.week_delta > 0 ? "+" : ""}{p.week_delta}</b><small>Honor this week</small></div>
