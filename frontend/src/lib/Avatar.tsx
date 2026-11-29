@@ -170,58 +170,81 @@ const ART: Record<string, Art> = {
       </g>
     ),
   },
-  crown: { // 👑 Legendary: wings of gold, a sunburst, a jewelled ring with a travelling shine, and a royal crown
-    ring: ["#7a4a00", "#ffe27a", "#c98a10", "#fff8d8", "#e0a520", "#8a5a00"], glow: "#ffcf3a",
+  crown: { // 👑 Legendary: an ornate gold ring (gold rims around an onyx band with gold inlay), jewels in gold mounts,
+    // gold scrollwork on both sides, a sunburst and halo behind, a royal crown with pearls, and a ruby medallion.
+    glow: "#ffcf3a",
+    ringNode: <g>
+      <circle r={R + 2.4} fill="none" stroke="url(#lg-gv)" strokeWidth="3.4" />
+      <circle r={R - 0.6} fill="none" stroke="url(#lg-onyx)" strokeWidth="3.4" />
+      <circle r={R - 3.6} fill="none" stroke="url(#lg-gv)" strokeWidth="2.4" />
+      {Array.from({ length: 32 }, (_, i) => { const [x, y] = polar(R - 0.6, i * 11.25 + 5.6); return <path key={i} transform={`translate(${x} ${y}) rotate(${i * 11.25 + 5.6 + 90})`} d="M-1.6 0 L0 -1.1 L1.6 0 L0 1.1Z" fill="#f2c14a" />; })}
+      <circle r={R + 4.1} fill="none" stroke="#4a2e00" strokeWidth=".6" />
+      <circle r={R - 4.8} fill="none" stroke="#4a2e00" strokeWidth=".5" />
+      <circle r={R + 1.6} fill="none" stroke="#fff6c8" strokeWidth=".7" opacity=".8" />
+    </g>,
     back: (id) => <>
       <defs>
-        <radialGradient id={`${id}-halo`}><stop offset="55%" stopColor="#ffd24a" stopOpacity=".55" /><stop offset="100%" stopColor="#ffd24a" stopOpacity="0" /></radialGradient>
-        <linearGradient id={`${id}-fea`} x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#9a6400" /><stop offset=".45" stopColor="#ffd84a" /><stop offset="1" stopColor="#fffbe6" /></linearGradient>
+        <linearGradient id="lg-gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff6c8" /><stop offset=".2" stopColor="#f2c14a" /><stop offset=".45" stopColor="#9a6408" /><stop offset=".62" stopColor="#e8a92a" /><stop offset=".82" stopColor="#ffe08a" /><stop offset="1" stopColor="#6a4000" /></linearGradient>
+        <radialGradient id="lg-gr" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#fffbe6" /><stop offset=".3" stopColor="#ffd24a" /><stop offset=".75" stopColor="#a86a00" /><stop offset="1" stopColor="#5a3600" /></radialGradient>
+        <linearGradient id="lg-onyx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#5a4a30" /><stop offset=".5" stopColor="#1e180e" /><stop offset="1" stopColor="#4a3c26" /></linearGradient>
+        <radialGradient id={`${id}-halo`}><stop offset="64%" stopColor="#ffd24a" stopOpacity="0" /><stop offset="74%" stopColor="#ffd24a" stopOpacity=".55" /><stop offset="100%" stopColor="#ffd24a" stopOpacity="0" /></radialGradient>
       </defs>
       <circle r="66" fill={`url(#${id}-halo)`} className="fx-pulse" />
-      <g className="fx-spin-slow" opacity=".9">
-        {Array.from({ length: 28 }, (_, i) => {
-          const a = i * (360 / 28), long = i % 2 === 0;
-          const [x1, y1] = polar(R + 3, a - 2.2), [x2, y2] = polar(R + 3, a + 2.2), [tx, ty] = polar(R + (long ? 19 : 12), a);
-          return <polygon key={i} points={`${x1},${y1} ${tx},${ty} ${x2},${y2}`} fill={long ? "#ffd24a" : "#fff1b0"} opacity={long ? 0.85 : 0.6} />;
+      <g className="fx-spin-slow" opacity=".85">
+        {Array.from({ length: 24 }, (_, i) => {
+          const a = i * 15, long = i % 2 === 0;
+          const [x1, y1] = polar(R + 4, a - 2.4), [x2, y2] = polar(R + 4, a + 2.4), [tx, ty] = polar(R + (long ? 17 : 11), a);
+          return <polygon key={i} points={`${x1},${y1} ${tx},${ty} ${x2},${y2}`} fill={long ? "#ffd24a" : "#fff1b0"} opacity={long ? 0.8 : 0.55} />;
         })}
       </g>
-      {[1, -1].map((side) => (
-        <g key={side} className={side === 1 ? "fx-flap-r" : "fx-flap-l"}>
-          {[0, 1, 2].map((row) => Array.from({ length: 6 }, (_, k) => {
-            const len = 40 - row * 9 - k * 1.6, ang = -64 + k * 15 + row * 6;
-            const bx = side * (R - 3 + row * 2), by = 4 - row * 3;
-            const rot = side === 1 ? ang : 180 - ang;
-            return <path key={`${row}${k}`} transform={`translate(${bx} ${by}) rotate(${rot})`}
-              d={`M0 0 C${len * 0.3} ${-4.6 + row * .6} ${len * 0.8} -3.4 ${len} 0 C${len * 0.8} 3.4 ${len * 0.3} ${4.6 - row * .6} 0 0 Z`}
-              fill={`url(#${id}-fea)`} stroke="#7a5000" strokeWidth=".55" opacity={1 - row * 0.08} />;
-          }))}
-        </g>
-      ))}
+      {/* gold scrollwork either side */}
+      {[1, -1].map((sx) => <g key={sx} transform={`scale(${sx} 1)`}>
+        {[[R + 3, -16, 1], [R + 3, 16, -1]].map(([x, y, fy], j) => (
+          <g key={j} transform={`translate(${x} ${y}) scale(.62 ${0.62 * (fy as number)})`}>
+            <path d="M0 0 C8 -14 24 -16 28 -4 C31 6 20 10 17 3 C15 -2 21 -4 22 0" fill="none" stroke="url(#lg-gv)" strokeWidth="3.4" strokeLinecap="round" />
+            <path d="M0 0 C8 -14 24 -16 28 -4 C31 6 20 10 17 3" fill="none" stroke="#4a2e00" strokeWidth=".6" opacity=".6" />
+            <path d="M6 -6 q4 -10 12 -12 q-2 8 -12 12z" fill="url(#lg-gv)" stroke="#4a2e00" strokeWidth=".4" />
+          </g>
+        ))}
+        <g transform={`translate(${R + 9} 0)`}><path d="M0 -6 L5 0 L0 6 L-3 0Z" fill="url(#lg-gr)" stroke="#4a2e00" strokeWidth=".6" /><circle r="1.6" cx="1" fill="#e3214a" /></g>
+      </g>)}
     </>,
-    front: (id) => <>
-      <circle r={R - W / 2 - 0.8} fill="none" stroke="#9a0f2e" strokeWidth="1.6" opacity=".9" />
-      <g className="fx-orbit-a"><circle r={R} fill="none" stroke="#fff" strokeWidth={W - 2} strokeDasharray="14 269" strokeLinecap="round" opacity=".75" /></g>
-      {[[20, "#e3214a"], [70, "#2a6cff"], [110, "#19b46a"], [160, "#e3214a"], [200, "#2a6cff"], [340, "#19b46a"]].map(([a, c], i) => {
-        const [x, y] = polar(R, a as number);
-        return <g key={i}><Gem x={x} y={y} s={3.3} fill={c as string} /><circle cx={x - 1} cy={y - 1} r=".9" fill="#fff" className="fx-twinkle" style={{ animationDelay: `${i * 0.35}s` }} /></g>;
+    front: () => <>
+      {/* travelling shine */}
+      <g className="fx-orbit-a"><circle r={R + 2.4} fill="none" stroke="#fff" strokeWidth="2.4" strokeDasharray="12 290" strokeLinecap="round" opacity=".8" /></g>
+      {/* jewels in gold mounts */}
+      {[[-135, "#e3214a"], [-45, "#e3214a"], [0, "#2a6cff"], [45, "#19b46a"], [135, "#19b46a"], [180, "#2a6cff"], [-160, "#2a6cff"], [-20, "#2a6cff"], [160, "#e3214a"], [20, "#e3214a"]].map(([a, c], i) => {
+        const [x, y] = polar(R - 0.6, a as number);
+        return <g key={i} transform={`translate(${x} ${y})`}>
+          <circle r="4" fill="url(#lg-gr)" stroke="#4a2e00" strokeWidth=".6" />
+          {Array.from({ length: 8 }, (_, k) => { const [px, py] = polar(4, k * 45); return <circle key={k} cx={px} cy={py} r=".7" fill="#fff6c8" />; })}
+          <Gem x={0} y={0} s={2.5} fill={c as string} />
+          <circle cx="-.9" cy="-1" r=".7" fill="#fff" className="fx-twinkle" style={{ animationDelay: `${i * 0.3}s` }} />
+        </g>;
       })}
-      <Laurel fill="#e8b830" from={98} to={150} n={5} />
-      <g transform={`translate(0 ${R + 3})`}>
-        <circle r="7.5" fill={`url(#${id}-ring)`} stroke="#7a5000" strokeWidth="1" />
-        <Gem x={0} y={0} s={3.8} fill="#e3214a" />
+      {/* the ruby medallion at the bottom, with little scrolls */}
+      <g transform={`translate(0 ${R + 2})`}>
+        {[1, -1].map((sx) => <path key={sx} transform={`scale(${sx} 1)`} d="M6 1 C12 6 20 4 20 -1 C20 -4 16 -5 15 -2" fill="none" stroke="url(#lg-gv)" strokeWidth="2.2" strokeLinecap="round" />)}
+        <circle r="8" fill="url(#lg-gr)" stroke="#4a2e00" strokeWidth=".9" />
+        <circle r="6" fill="none" stroke="#a86a00" strokeWidth=".6" strokeDasharray="1.4 1.2" />
+        <Gem x={0} y={0} s={4} fill="#e3214a" />
       </g>
+      {/* the royal crown */}
       <g className="fx-bob">
-        <g transform="translate(0 -54) scale(1.55)">
-          <path d="M-15 7 L-18 -8 L-9 -1 L-4.5 -11 L0 -3 L4.5 -11 L9 -1 L18 -8 L15 7 Z" fill={`url(#${id}-ring)`} stroke="#6a4200" strokeWidth="1" strokeLinejoin="round" />
-          <path d="M-15 4 Q0 0 15 4 L15 7.5 Q0 3.5 -15 7.5 Z" fill="#9a0f2e" stroke="#6a4200" strokeWidth=".6" />
-          {[[-18, -8], [-4.5, -11], [4.5, -11], [18, -8]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.8" fill="#fff6d0" stroke="#6a4200" strokeWidth=".6" />)}
-          <path d="M0 -16 v6 M-2.6 -13.5 h5.2" stroke="#ffe27a" strokeWidth="1.6" strokeLinecap="round" />
-          <Gem x={0} y={1.5} s={2.8} fill="#2a6cff" /><Gem x={-9} y={3} s={2} fill="#19b46a" /><Gem x={9} y={3} s={2} fill="#19b46a" />
-          <path d="M-12 -2 L-10 4" stroke="#fff" strokeWidth=".9" strokeLinecap="round" opacity=".7" />
+        <g transform="translate(0 -54) scale(1.6)">
+          <path d="M-13 6 Q0 -10 13 6Z" fill="#9a0f2e" />
+          <path d="M-15 7 L-18 -8 Q-13 -3 -9 -2 L-4.5 -12 L0 -4 L4.5 -12 L9 -2 Q13 -3 18 -8 L15 7 Z" fill="url(#lg-gv)" stroke="#4a2e00" strokeWidth=".9" strokeLinejoin="round" />
+          <path d="M-12 1 L-9 -2 M12 1 L9 -2 M-4.5 -8 L-2 -1 M4.5 -8 L2 -1" stroke="#fff6c8" strokeWidth=".6" opacity=".7" />
+          <rect x="-16" y="4" width="32" height="5" rx="1.6" fill="url(#lg-gv)" stroke="#4a2e00" strokeWidth=".7" />
+          {[-12, -6, 0, 6, 12].map((x) => <circle key={x} cx={x} cy="6.5" r="1.1" fill="#fffaf0" stroke="#b8a070" strokeWidth=".3" />)}
+          {[[-18, -8], [-4.5, -12], [4.5, -12], [18, -8]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.9" fill="#fffaf0" stroke="#8a7040" strokeWidth=".5" />)}
+          <path d="M0 -17 v7 M-2.8 -14.4 h5.6" stroke="url(#lg-gv)" strokeWidth="1.9" strokeLinecap="round" />
+          <circle cx="0" cy="-17.6" r="1" fill="#fffaf0" />
+          <Gem x={0} y={0} s={3} fill="#2a6cff" /><Gem x={-9} y={2} s={2.1} fill="#e3214a" /><Gem x={9} y={2} s={2.1} fill="#e3214a" />
         </g>
       </g>
       <g className="fx-orbit-b">
-        <Twinkles pts={[[R + 13, 0, 4.5], [-R - 10, -18, 3.5], [8, R + 14, 3.5], [-20, -R - 12, 3]]} fill="#fffbe0" />
+        <Twinkles pts={[[R + 14, -8, 4.5], [-R - 12, -20, 3.5], [10, R + 15, 3.5], [-22, -R - 10, 3]]} fill="#fffbe0" />
       </g>
     </>,
   },
