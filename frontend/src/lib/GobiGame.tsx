@@ -184,7 +184,7 @@ export default function GobiGame({ name, avatar, frame, color, onHit, onClose, t
           <div className="gobi-face">{targetArt ?? <Avatar avatar={avatar} color={color} frame={frame} size={TARGET_R * 2} />}</div>
         </div>
       )}
-      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className="gobi-stage gobi-top" onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className="gobi-stage gobi-play" onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         <defs>
           <linearGradient id="gobi-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff0a0" /><stop offset=".5" stopColor="#e8a317" /><stop offset="1" stopColor="#a86a00" /></linearGradient>
         </defs>

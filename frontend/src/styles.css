@@ -4004,7 +4004,7 @@ nav.tabs .who .help-btn { font-weight: 700; }
 .medal-glyph.crest { left: 30%; top: 35.4%; width: 40%; height: 33.3%; }
 .medal-glyph.gem { left: 32.5%; top: 38.5%; width: 35%; height: 27%; }
 .medal.locked + .medal-glyph { opacity: .6; filter: grayscale(.6); }
-.gobi-box > .gobi-top { position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-shadow: none; background: transparent; }
+.gobi-box > .gobi-play { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: auto; box-shadow: none; background: transparent; }
 .gobi-face-layer { position: absolute; pointer-events: none; }
 .ev-steps { display: grid; gap: 8px; margin: 4px 0 8px; }
 .ev-step { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--soft); }
