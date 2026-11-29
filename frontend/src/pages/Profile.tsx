@@ -105,7 +105,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
     if (it.available) return lockedLook ? <span className="av-act off">🔒 Locked on the Pillar</span>
       : <button className="av-act wear" onClick={() => use(kind, it.key, it.name)}>Wear it</button>;
     if (it.unlock) return <Link className={`shop-ach t-${it.unlock.tier ?? "bronze"}`} to={`/achievements?a=${encodeURIComponent(it.unlock.key)}`}>
-      <Medal icon={it.unlock.icon ?? "star"} tier={it.unlock.tier ?? "bronze"} size={22} /><span><small>Earn</small><b>{it.unlock.name}</b></span><i aria-hidden="true">›</i></Link>;
+      <Medal icon={it.unlock.icon ?? "star"} tier={it.unlock.tier ?? "bronze"} size={22} /><span><small>Earn</small><b className={it.unlock.name === "???" ? "ax-secret" : undefined}>{it.unlock.name}</b></span><i aria-hidden="true">›</i></Link>;
     if (it.price > 0) return p.gems.balance >= it.price
       ? <button className="av-act buy" onClick={() => buy(kind, it)}>Buy · <Gem /> {it.price}</button>
       : <span className="av-act off"><Gem /> {it.price} · {it.price - p.gems.balance} more to go</span>;

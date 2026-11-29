@@ -21,7 +21,7 @@ function Card({ a, onClaim, focus = false }: { a: Achievement; onClaim: (a: Achi
       <div className="ax-medal"><Medal icon={a.icon} tier={a.tier} locked={!a.unlocked} size={60} />{a.claimed && <span className="ax-check" aria-label="Collected">✓</span>}</div>
       <div className="ax-body">
         <span className={`ax-tier t-${a.tier}`}>{TIER_NAME[a.tier]}</span>
-        <b className="ax-name">{a.name}</b>
+        <b className={`ax-name${a.secret ? " ax-secret" : ""}`}>{a.name}</b>
         <p className="ax-text">{a.text}</p>
         {a.theme && <p className="ax-unlock"><span className="ax-face theme"><ThemePreview k={a.theme.key} /></span><span>Unlocks the <b>{a.theme.name}</b> theme</span></p>}
         {a.picture && <p className="ax-unlock"><span className="ax-face"><Avatar avatar={a.picture.key} color="#8a5a2b" size={26} /></span><span>Unlocks the <b>{a.picture.name}</b> picture</span></p>}
@@ -133,7 +133,7 @@ export default function Achievements() {
             {close.map((a) => (
               <button key={a.key} className={`ax-mini t-${a.tier}`} onClick={() => go(a.key)}>
                 <Medal icon={a.icon} tier={a.tier} locked size={40} />
-                <span className="ax-mini-body"><b>{a.name}</b>
+                <span className="ax-mini-body"><b className={a.secret ? "ax-secret" : undefined}>{a.name}</b>
                   <span className="ax-bar"><i style={{ width: `${Math.round((a.progress / a.goal) * 100)}%` }} /></span>
                   <small>{a.goal - a.progress} to go · +{a.gems} <Gem /></small></span>
               </button>

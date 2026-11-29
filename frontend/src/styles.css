@@ -4222,3 +4222,4 @@ nav.tabs .who .help-btn { font-weight: 700; }
 .lq-prizes-flat { display: flex; flex-wrap: wrap; gap: 8px; }
 .lq-prizes-flat > span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 99px; background: color-mix(in srgb, #ffd76a 25%, var(--paper)); border: 1px solid #e8c25a; color: #5a3b00; }
 @media (prefers-reduced-motion: reduce) { .bx-legend-rays { animation: none; } }
+.ax-secret { font-style: italic; letter-spacing: .12em; opacity: .85; }
