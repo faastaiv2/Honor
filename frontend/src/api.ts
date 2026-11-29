@@ -78,7 +78,7 @@ export interface TaskDef { key: string; label: string; group: string; fitness: b
   rank_step: number; min_rank: string; quest_number: number | null; on_quest: string; by_rank: { rank: string; label: string; number: number | null; set: boolean }[] }
 export interface Achievement { key: string; secret?: boolean; name: string; text: string; group: string; icon: string; tier: string; gems: number; goal: number; progress: number; unlocked: boolean; claimed: boolean; picture?: { key: string; name: string }; theme?: { key: string; name: string } }
 export interface Achievements { member: { id: string; name: string }; items: Achievement[]; unlocked: number; total: number }
-export interface EventEntry { id: string; member: { id: string; name: string; avatar: string }; title: string; place: number | null; gems: number; day: string }
+export interface EventEntry { id: string; member: { id: string; name: string; avatar: string }; title: string; place: number | null; gems: number; day: string; effort?: boolean }
 export interface ArtEvent {
   id: string; day: string; open_day: string; title: string; prompt: string; utensil?: string; opens: string; closes: string; prizes: Record<string, number>;
   fee: number; banner: string; banner_image: boolean; state: "upcoming" | "open" | "closed"; announced?: boolean;
@@ -89,7 +89,7 @@ export interface ArtEventIn {
 }
 export interface EventsInfo {
   today: string; clock: string; timezone: string; open: boolean; banners: string[]; event: ArtEvent | null; next: ArtEvent | null; upcoming: ArtEvent[];
-  suggested_day: string; current: EventEntry[]; mine: EventEntry | null; past: (ArtEvent & { judged: boolean; entries: EventEntry[] })[];
+  suggested_day: string; current: EventEntry[]; mine: EventEntry | null; past: (ArtEvent & { judged: boolean; entries: EventEntry[]; finalists?: string[]; vote_open?: boolean; votes?: number; my_vote?: string | null; tally?: Record<string, number> })[];
 }
 export interface PeriodIn { name: string; start: string; end: string; off: string[]; numbers: Record<string, number>; members: string[] }
 export interface Period extends PeriodIn { id: string }
@@ -232,6 +232,10 @@ export const api = {
   createEvent: (body: ArtEventIn) => request<EventsInfo>("/events/create", send("POST", body)),
   editEvent: (id: string, body: ArtEventIn) => request<EventsInfo>(`/events/${encodeURIComponent(id)}`, send("PUT", body)),
   deleteEvent: (id: string) => request<EventsInfo>(`/events/${encodeURIComponent(id)}`, send("DELETE")),
+  effort: (entry_id: string, on: boolean) => request<EventsInfo>("/events/effort", send("POST", { entry_id, on })),
+  finalists: (day: string, ids: string[]) => request<EventsInfo>("/events/finalists", send("POST", { day, ids })),
+  voteArt: (day: string, entry_id: string) => request<EventsInfo>("/events/vote", send("POST", { day, entry_id })),
+  closeVote: (day: string) => request<EventsInfo>("/events/close-vote", send("POST", { day })),
   judge: (day: string, first?: string, second?: string, third?: string) => request<EventsInfo>("/events/judge", send("POST", { day, first, second, third })),
   winSeen: (id: string) => request<{ ok: boolean }>(`/events/seen/${encodeURIComponent(id)}`, send("POST", {})),
   /** A tournament picture as a blob URL (pictures need the sign-in token, so <img src> can't fetch them directly). */

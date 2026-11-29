@@ -57,7 +57,7 @@ def _state(ev: Event, today: date, clock: str) -> str:
 
 def _entry_out(e: EventEntry, names: dict[str, str], avatars: dict[str, str]) -> dict:
     return {"id": e.id, "member": {"id": e.member_id, "name": names.get(e.member_id, "?"), "avatar": avatars.get(e.member_id, "")},
-            "title": e.title, "place": e.place, "gems": e.gems, "day": e.event_day.isoformat()}
+            "title": e.title, "place": e.place, "gems": e.gems, "day": e.event_day.isoformat(), "effort": e.effort_gems > 0}
 
 
 def _event_out(ev: Event, today: date, clock: str) -> dict:
@@ -96,9 +96,33 @@ def events(v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -
         "suggested_day": suggested.isoformat(),
         "current": by_day.get(now.day, []) if now else [],
         "mine": next((x for x in by_day.get(now.day, []) if x["member"]["id"] == v.id), None) if now else None,
-        "past": [{**out(e), "judged": any(x["place"] for x in by_day.get(e.day, [])), "entries": by_day.get(e.day, [])}
-                 for e in past][:8],
+        "past": [{**out(e), "judged": any(x["place"] for x in by_day.get(e.day, [])), "entries": by_day.get(e.day, []),
+                  **_vote_out(db, e, v)} for e in past][:8],
     }
+
+
+EFFORT_GEMS = 15  # the Effort badge: followed the theme and the utensil
+
+
+def _vote_out(db: Session, ev: Event, v: Viewer) -> dict:
+    from app.models import EventVote
+    votes = list(db.scalars(select(EventVote).where(EventVote.event_day == ev.day)))
+    out = {"finalists": list(ev.finalists or []), "vote_open": bool(ev.vote_open), "votes": len(votes),
+           "my_vote": next(((x.ranking or [None])[0] for x in votes if x.voter_id == v.id), None)}
+    if v.is_admin:
+        out["tally"] = _tally(db, ev, votes)
+    return out
+
+
+def _tally(db: Session, ev: Event, votes: list) -> dict[str, int]:
+    """Votes per finalist (each member votes for one painting, never their own)."""
+    owner = {e.id: e.member_id for e in db.scalars(select(EventEntry).where(EventEntry.event_day == ev.day))}
+    pts = {f: 0 for f in ev.finalists or []}
+    for x in votes:
+        eid = (x.ranking or [None])[0]
+        if eid in pts and owner.get(eid) != x.voter_id:
+            pts[eid] += 1
+    return pts
 
 
 def _open_event(evs: list[Event], today: date, clock: str) -> Event | None:
@@ -294,6 +318,94 @@ def judge(body: JudgeIn, v: Viewer = Depends(require_admin), db: Session = Depen
                 db.delete(old)
     db.commit()
     return events(v, db)
+
+
+class EffortIn(BaseModel):
+    entry_id: str
+    on: bool
+
+
+@router.post("/effort")
+def effort(body: EffortIn, v: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    """The Effort badge: +15 gems for an entry that followed the theme and the utensil (tap again to take it back)."""
+    e = db.get(EventEntry, body.entry_id)
+    if not e:
+        raise HTTPException(404, "No such picture")
+    e.effort_gems = EFFORT_GEMS if body.on else 0
+    db.commit()
+    return events(v, db)
+
+
+class FinalistsIn(BaseModel):
+    day: date
+    ids: list[str] = Field(min_length=2, max_length=3)
+
+
+@router.post("/finalists")
+def finalists(body: FinalistsIn, v: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    """The admin picks the top 3; the family then votes on their order."""
+    from app.models import EventVote
+    ev = db.scalar(select(Event).where(Event.day == body.day))
+    if not ev:
+        raise HTTPException(404, "No event that day")
+    ids = {e.id for e in db.scalars(select(EventEntry).where(EventEntry.event_day == body.day))}
+    if len(set(body.ids)) != len(body.ids) or any(x not in ids for x in body.ids):
+        raise HTTPException(400, "Choose different pictures from this tournament")
+    ev.finalists, ev.vote_open = list(body.ids), True
+    for old in db.scalars(select(EventVote).where(EventVote.event_day == body.day)):
+        db.delete(old)
+    db.add(Announcement(kind="post", title=f"🗳️ Vote for the winners of {ev.title}!", emoji="🗳️", author="Honor",
+                        body="The top art is chosen. Open Events and vote for the one you like best (not your own). Most votes wins!"))
+    db.commit()
+    return events(v, db)
+
+
+class VoteIn(BaseModel):
+    day: date
+    entry_id: str
+
+
+@router.post("/vote")
+def vote(body: VoteIn, v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
+    from app.models import EventVote
+    if v.kind != "member":
+        raise HTTPException(400, "Voting is for members")
+    ev = db.scalar(select(Event).where(Event.day == body.day))
+    if not ev or not ev.vote_open:
+        raise HTTPException(400, "Voting is closed")
+    if body.entry_id not in (ev.finalists or []):
+        raise HTTPException(400, "Vote for one of the finalists")
+    mine = db.get(EventEntry, body.entry_id)
+    if mine and mine.member_id == v.id:
+        raise HTTPException(400, "You can't vote for your own art 😄")
+    row = db.scalar(select(EventVote).where(EventVote.event_day == body.day, EventVote.voter_id == v.id))
+    if row:
+        row.ranking = [body.entry_id]
+    else:
+        db.add(EventVote(event_day=body.day, voter_id=v.id, ranking=[body.entry_id]))
+    db.commit()
+    return events(v, db)
+
+
+class DayIn(BaseModel):
+    day: date
+
+
+@router.post("/close-vote")
+def close_vote(body: DayIn, v: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    """Count the votes and award the places: most votes 1st, then 2nd, then 3rd (a tie: the earlier entry)."""
+    from app.models import EventVote
+    ev = db.scalar(select(Event).where(Event.day == body.day))
+    if not ev or not ev.finalists:
+        raise HTTPException(400, "There is no vote to close")
+    votes = list(db.scalars(select(EventVote).where(EventVote.event_day == body.day)))
+    pts = _tally(db, ev, votes)
+    made = {e.id: e.created_at for e in db.scalars(select(EventEntry).where(EventEntry.event_day == body.day))}
+    order = sorted(ev.finalists, key=lambda f: (-pts.get(f, 0), made.get(f)))
+    ev.vote_open = False
+    db.commit()
+    return judge(JudgeIn(day=body.day, first=order[0], second=order[1] if len(order) > 1 else None,
+                         third=order[2] if len(order) > 2 else None), v, db)
 
 
 def unseen_win(db: Session, member_id: str) -> dict | None:

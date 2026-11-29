@@ -341,6 +341,7 @@ function EventsAdmin({ data, editing, setEditing, onDone, onError }: {
 function ArtEvents() {
   const { viewer } = useAuth();
   const isAdmin = !!viewer?.is_admin;
+  const viewerId = viewer?.id ?? "";
   const [data, setData] = useState<EventsInfo | null>(null);
   const [error, setError] = useState("");
   const [toast, setToast] = useToast();
@@ -349,6 +350,8 @@ function ArtEvents() {
   const [busy, setBusy] = useState(false);
   const [judging, setJudging] = useState<string | null>(null); // the day being judged
   const [picks, setPicks] = useState<Record<number, string | undefined>>({});
+  const [finalDay, setFinalDay] = useState<string | null>(null); // the day the admin is choosing finalists for
+  const [finals, setFinals] = useState<string[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
 
@@ -373,7 +376,12 @@ function ArtEvents() {
     } catch (e) { setError(e instanceof ApiError ? e.message : "Could not award"); }
   }
   const pickFor = (id: string) => Number(Object.entries(picks).find(([, v]) => v === id)?.[0] ?? 0);
+  const act = async (fn: () => Promise<EventsInfo>, ok: string) => {
+    try { setData(await fn()); setToast(ok); setError(""); notifyChanged(); }
+    catch (e) { setError(e instanceof ApiError ? e.message : "Something went wrong"); }
+  };
   function tapToJudge(id: string) {
+    if (finalDay) { setFinals((f) => (f.includes(id) ? f.filter((x) => x !== id) : f.length < 3 ? [...f, id] : f)); return; }
     const have = pickFor(id);
     if (have) { setPicks({ ...picks, [have]: undefined }); return; }
     const free = [1, 2, 3].find((p) => !picks[p]);
@@ -390,13 +398,19 @@ function ArtEvents() {
     <ul className="ev-gallery">
       {entries.map((e) => {
         const mark = judging === day ? pickFor(e.id) : e.place ?? 0;
+        const fin = finalDay === day && finals.includes(e.id);
         return (
-          <li key={e.id} className={`ev-item${mark ? ` placed p${mark}` : ""}${judging === day ? " judging" : ""}`}>
-            <button type="button" className="ev-pic" disabled={!(judgeable && judging === day)} onClick={() => tapToJudge(e.id)}
+          <li key={e.id} className={`ev-item${mark ? ` placed p${mark}` : ""}${judging === day || finalDay === day ? " judging" : ""}${fin ? " finalist" : ""}`}>
+            <button type="button" className="ev-pic" disabled={!(judgeable && (judging === day || finalDay === day))} onClick={() => tapToJudge(e.id)}
               aria-label={judging === day ? `Pick ${e.member.name}'s art` : e.title || `${e.member.name}'s art`}>
               <Art id={e.id} alt={e.title || `${e.member.name}'s art`} />
               {mark ? <span className="ev-badge">{PLACE[mark as 1 | 2 | 3].medal} {PLACE[mark as 1 | 2 | 3].name}</span> : null}
+              {fin && <span className="ev-badge fin">🗳️ Finalist</span>}
             </button>
+            {(e.effort || isAdmin) && (isAdmin
+              ? <button type="button" className={`ev-effort${e.effort ? " on" : ""}`} onClick={() => void act(() => api.effort(e.id, !e.effort), e.effort ? "Effort badge taken back" : `💪 Effort badge: +15 gems for ${e.member.name}`)}>
+                  💪 {e.effort ? "Effort +15 ✓" : "Effort badge"}</button>
+              : <span className="ev-effort on">💪 Effort +15</span>)}
             <div className="ev-cap"><Avatar avatar={e.member.avatar} color="#6b3e1d" size={26} /><b>{e.member.name}</b>{e.title && <small>“{e.title}”</small>}</div>
           </li>
         );
@@ -412,7 +426,38 @@ function ArtEvents() {
           <button onClick={() => { setJudging(null); setPicks({}); }}>Cancel</button>
         </div>
       </div>
-    ) : <button className="ev-judge-btn" onClick={() => { setJudging(day); setPicks({}); }}>⚖️ Pick the winners</button>
+    ) : finalDay === day ? (
+      <div className="ev-judge">
+        <p>Tap your <b>top 3</b> (any order). Then everyone votes for the one they like best; most votes wins 1st.</p>
+        <div className="ad-actions">
+          <button className="primary" disabled={finals.length < 2} onClick={() => void act(() => api.finalists(day, finals), "🗳️ The family vote is open!").then(() => { setFinalDay(null); setFinals([]); })}>🗳️ Start the vote ({finals.length}/3)</button>
+          <button onClick={() => { setFinalDay(null); setFinals([]); }}>Cancel</button>
+        </div>
+      </div>
+    ) : (
+      <div className="ev-judge-choose">
+        <button className="ev-judge-btn" onClick={() => { setJudging(day); setPicks({}); }}>⚖️ Pick the winners</button>
+        {count >= 2 && <button className="ev-judge-btn vote" onClick={() => { setFinalDay(day); setFinals([]); }}>🗳️ Pick 3 for a family vote</button>}
+      </div>
+    )
+  );
+  /** The family vote on a tournament's finalists. */
+  const voteBox = (t: EventsInfo["past"][number]) => !t.vote_open || !t.finalists?.length ? null : (
+    <div className="ev-vote">
+      <h3>🗳️ Family vote</h3>
+      <p className="note">{isAdmin ? `${t.votes ?? 0} vote${t.votes === 1 ? "" : "s"} so far.` : t.my_vote ? "Thanks for voting! You can change your vote until it closes." : "Vote for the one you like best. Most votes wins 1st!"}</p>
+      <ul className="ev-vote-list">
+        {t.finalists.map((id) => { const e = t.entries.find((x) => x.id === id); if (!e) return null; const own = e.member.id === viewerId; const mine = t.my_vote === id; return (
+          <li key={id} className={mine ? "mine" : ""}>
+            <span className="ev-vote-pic"><Art id={e.id} alt={e.title || `${e.member.name}'s art`} /></span>
+            <span className="ev-vote-who"><b>{e.member.name}</b>{e.title && <small>“{e.title}”</small>}</span>
+            {isAdmin ? <span className="ev-vote-count">{t.tally?.[id] ?? 0} 🗳️</span>
+              : own ? <span className="ev-vote-own">Your art</span>
+              : <button className={mine ? "on" : "primary"} disabled={mine} onClick={() => void act(() => api.voteArt(t.day, id), `🗳️ You voted for ${e.member.name}'s art`)}>{mine ? "✓ Your vote" : "Vote"}</button>}
+          </li>); })}
+      </ul>
+      {isAdmin && <button className="primary" onClick={() => { if (confirm("Close the vote and award the prizes?")) void act(() => api.closeVote(t.day), "🏆 Votes counted, prizes awarded!"); }}>🏁 Close the vote and award</button>}
+    </div>
   );
 
   return (
@@ -503,16 +548,17 @@ function ArtEvents() {
       {data.past.map((t) => (
         <section key={t.day} className="card ev-past">
           {editing === t.id ? <EventEditor data={data} ev={t} onSaved={(d, m) => { setEditing(null); adminDone(d, m); }} onCancel={() => setEditing(null)} onError={setError} /> : <>
-          <div className="ev-head"><h2>{t.title} · {fmt(t.day, { day: "numeric", month: "short" })}</h2><span className="note">{t.entries.length === 0 ? "No entries" : t.judged ? "Winners" : "Waiting for the judges"}</span></div>
+          <div className="ev-head"><h2>{t.title} · {fmt(t.day, { day: "numeric", month: "short" })}</h2><span className="note">{t.entries.length === 0 ? "No entries" : t.vote_open ? "🗳️ Family vote open" : t.judged ? "Winners" : "Waiting for the judges"}</span></div>
           {isAdmin && <div className="ev-past-btns"><button onClick={() => setEditing(t.id)}>Edit</button><button className="danger" onClick={() => removeEvent(t, t.entries.length, adminDone, setError)}>Delete</button></div>}
           </>}
           {(t.prompt || t.utensil) && <p className="note" style={{ margin: "0 0 8px" }}>{t.prompt ? `Make: ${t.prompt}` : ""}{t.prompt && t.utensil ? " · " : ""}{t.utensil ? `Utensil: ${t.utensil}` : ""}</p>}
-          {t.judged && <Podium entries={t.entries} />}
-          <details className="ev-more" open={!t.judged || judging === t.day}>
+          {t.judged && !t.vote_open && <Podium entries={t.entries} />}
+          {voteBox(t)}
+          <details className="ev-more" open={(!t.judged && !t.vote_open) || judging === t.day || finalDay === t.day}>
             <summary>All {t.entries.length} entr{t.entries.length === 1 ? "y" : "ies"}</summary>
             {gallery(t.entries, t.day, true)}
           </details>
-          {judgeBar(t.day, t.entries.length)}
+          {!t.vote_open && judgeBar(t.day, t.entries.length)}
         </section>
       ))}
       {toast && <div className="toast" role="status">{toast}</div>}

@@ -1677,3 +1677,27 @@ def test_gem_goal(client, family):
     assert client.post("/api/board/goal", headers=h, json={"target": "frame:nope"}).status_code == 400
     assert client.post("/api/board/goal", headers=h, json={"target": "name:gold"}).json()["goal"]["remaining"] == 1400
     assert client.post("/api/board/goal", headers=h, json={"target": ""}).json()["goal"] is None
+
+
+def test_effort_badge_and_family_vote(client, family, db):
+    from app.models import Event, EventEntry
+    sat = date(2026, 11, 28)
+    ha = auth(client, admin=True)
+    A, B, S = family["A"], family["B"], family["S"]
+    db.add(Event(day=sat, title="Art Tournament"))
+    es = [EventEntry(event_day=sat, member_id=x.id, title=x.name, image=b"x") for x in (A, B, S)]
+    db.add_all(es); db.commit()
+    e1, e2, e3 = (e.id for e in es)
+    before = client.get("/api/board/profile", headers=auth(client, A)).json()["gems"]["balance"]
+    client.post("/api/events/effort", headers=ha, json={"entry_id": e1, "on": True})
+    assert client.get("/api/board/profile", headers=auth(client, A)).json()["gems"]["balance"] == before + 15
+    day = sat.isoformat()
+    assert client.post("/api/events/vote", headers=auth(client, B), json={"day": day, "entry_id": e1}).status_code == 400  # not open yet
+    client.post("/api/events/finalists", headers=ha, json={"day": day, "ids": [e1, e2, e3]})
+    assert client.post("/api/events/vote", headers=auth(client, A), json={"day": day, "entry_id": e1}).status_code == 400  # own art
+    for voter, pick in ((A, e3), (B, e3), (S, e2)):
+        assert client.post("/api/events/vote", headers=auth(client, voter), json={"day": day, "entry_id": pick}).status_code == 200
+    past = client.get("/api/events", headers=ha).json()["past"][0]
+    assert past["vote_open"] and past["votes"] == 3 and past["tally"] == {e1: 0, e2: 1, e3: 2}
+    out = client.post("/api/events/close-vote", headers=ha, json={"day": day}).json()["past"][0]
+    assert {e["id"]: e["place"] for e in out["entries"]} == {e1: 3, e2: 2, e3: 1} and not out["vote_open"]

@@ -148,6 +148,8 @@ class Event(Base):
     banner_mime: Mapped[str] = mapped_column(String(20), default="")
     announced: Mapped[bool] = mapped_column(Boolean, default=False)  # the admin sent "a new event is here" to everyone
     announce_seen: Mapped[list] = mapped_column(JSON, default=list)  # members who have seen that pop-up
+    finalists: Mapped[list] = mapped_column(JSON, default=list)  # the admin's top 3 (entry ids) for a family vote
+    vote_open: Mapped[bool] = mapped_column(Boolean, default=False)  # the family is voting on the finalists' places
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
@@ -165,6 +167,7 @@ class EventEntry(Base):
     gems: Mapped[int] = mapped_column(Integer, default=0)
     win_seen: Mapped[bool] = mapped_column(Boolean, default=False)  # the winner has seen their celebration
     fee_paid: Mapped[int] = mapped_column(Integer, default=0)  # gems paid to enter (given back if withdrawn)
+    effort_gems: Mapped[int] = mapped_column(Integer, default=0)  # the Effort badge: followed the theme and the utensil
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
@@ -513,3 +516,14 @@ class TestLogMark(Base):
     __tablename__ = "test_log_marks"
     key: Mapped[str] = mapped_column(String(60), primary_key=True)  # "<test>:<id>", e.g. "kitten:ab12…"
     state: Mapped[str] = mapped_column(String(10))  # "posted" or "hidden"
+
+
+class EventVote(Base):
+    """A member's vote for one of a tournament's finalists (most votes wins)."""
+    __tablename__ = "event_votes"
+    __table_args__ = (UniqueConstraint("event_day", "voter_id", name="uq_event_voter"),)
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    event_day: Mapped[date] = mapped_column(Date, index=True)
+    voter_id: Mapped[str] = mapped_column(ForeignKey("members.id", ondelete="CASCADE"))
+    ranking: Mapped[list] = mapped_column(JSON, default=list)  # [the entry id they voted for]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
