@@ -215,7 +215,7 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
           {slot("cheer-laugh", "His laugh (voice)", "Plays after “Good job!”. Until you upload one, the Deploy Shaytan evil laugh is used")}
           <p className="note">His laugh uses the “Evil laugh” sound from Deploy Shaytan.</p></>)}
 
-      {card("🛍️", "Buying in the shop", "Every purchase in the Avatar shop gets a show for its rarity: Common pops out of a wooden crate, Rare breaks out of ice, Epic bursts from a golden chest, Legendary is a 6-second golden show: a jewelled chest rumbles, light leaks out, the lid blasts off and the prize rises under a crown.",
+      {card("🛍️", "Buying in the shop", "Every purchase in the Shop gets a show for its rarity: Common pops out of a wooden crate, Rare breaks out of ice, Epic bursts from a golden chest, Legendary is a 6-second golden show: a jewelled chest rumbles, light leaks out, the lid blasts off and the prize rises under a crown.",
         () => setPreview({ kind: "buy", rarity: "legendary" }),
         <><div className="an-ranks" role="group" aria-label="Preview a rarity">
             {(["common", "rare", "epic", "legendary"] as Rarity[]).map((r) => <button key={r} type="button" onClick={() => setPreview({ kind: "buy", rarity: r })}>{r[0].toUpperCase() + r.slice(1)}</button>)}

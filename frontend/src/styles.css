@@ -4177,10 +4177,10 @@ nav.tabs .who .help-btn { font-weight: 700; }
 .saver-hint { margin: 4px 0 10px; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, #ff7a5a 14%, var(--paper)); font-weight: 700; font-size: .92rem; }
 .av-saver { background: color-mix(in srgb, #ffb35a 16%, var(--paper)); border-color: #ffc98a; }
 /* Legendary (comes with the Legendary rank): deep molten gold with a white-hot shine sweeping across, and a warm halo */
-.ns-legendary { background: linear-gradient(105deg, #8a5a00 0%, #e8a317 22%, #ffe37a 38%, #fffbe6 46%, #ffe37a 54%, #e8a317 70%, #8a5a00 100%); background-size: 250% 100%;
+.ns-legendary { background: linear-gradient(105deg, #8a5a00 0%, #e8a317 22%, #ffe37a 38%, #fffbe6 46%, #ffe37a 54%, #e8a317 70%, #8a5a00 100%); background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: .01em;
-  filter: drop-shadow(0 1px 0 #5a3800) drop-shadow(0 0 6px #ffc83d88); animation: ns-legend 3.2s ease-in-out infinite; }
-@keyframes ns-legend { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
+  filter: drop-shadow(0 1px 0 #5a3800) drop-shadow(0 0 6px #ffc83d88); animation: ns-legend 3.6s linear infinite; }
+@keyframes ns-legend { from { background-position: 0 0; } to { background-position: 200% 0; } }
 .ns-item-rank { background: linear-gradient(160deg, #2a1d05, #4a3208); color: #f4d36a; }
 .ns-item-rank small { color: #f4d36a !important; }
 .ns-item-rank:disabled { opacity: .85; }
@@ -4189,8 +4189,8 @@ nav.tabs .who .help-btn { font-weight: 700; }
   filter: drop-shadow(0 0 6px #3ac8e888); animation: ns-aurora 7s ease-in-out infinite alternate; }
 @keyframes ns-aurora { to { background-position: 100% 0; } }
 /* Diamond: icy white facets with a bright glint sweeping across */
-.ns-diamond { background: linear-gradient(115deg, #b8e8ff 0%, #ffffff 18%, #8fd0ff 30%, #ffffff 42%, #e6c8ff 55%, #ffffff 66%, #9fe0ff 80%, #ffffff 100%); background-size: 220% 100%;
-  -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 1px #3a8ad8) drop-shadow(0 0 8px #bfe8ffcc); animation: ns-legend 2.6s linear infinite; }
+.ns-diamond { background: linear-gradient(90deg, #b8e8ff 0%, #ffffff 18%, #8fd0ff 32%, #ffffff 46%, #e6c8ff 60%, #ffffff 74%, #9fe0ff 88%, #b8e8ff 100%); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 1px #3a8ad8) drop-shadow(0 0 8px #bfe8ffcc); animation: ns-legend 3s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .ns-fire, .ns-neon, .ns-rainbow, .ns-galaxy, .ns-legendary, .ns-aurora, .ns-diamond { animation: none; } }
 
 /* ===== Welcome card, two columns (wc2-): you on the left, today on the right ===== */

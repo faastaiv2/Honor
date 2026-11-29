@@ -42,7 +42,7 @@ const TestsPage = lazyPage(() => import("./pages/Tests"));
 
 
 const PAGE_NAMES: Record<string, string> = { "/": "Today", "/leaderboard": "Leaderboard", "/achievements": "Achievements", "/news": "Community",
-  "/events": "Events", "/profile": "Avatar shop", "/ranks": "Ranks" };
+  "/events": "Events", "/profile": "Shop", "/ranks": "Ranks" };
 
 export default function App() {
   const { viewer, loading, signOut } = useAuth();
@@ -57,7 +57,7 @@ export default function App() {
     if (pathname === "/inbox") { setInbox(0); return; }
     api.feedbackUnread().then((r) => setInbox(r.unread)).catch(() => undefined);
   }, [viewer, changes, pathname]);
-  // A red dot on Avatar when the shop has something new (just added, unlocked or affordable).
+  // A "New" label on Shop when the shop has something new (just added, unlocked or affordable).
   const [shopNew, setShopNew] = useState(0);
   const [achReady, setAchReady] = useState(0); // achievements unlocked and waiting to be collected
   useEffect(() => {
@@ -135,7 +135,7 @@ export default function App() {
             {!viewer.is_admin && <NavLink to="/achievements">Achievements{achReady > 0 && <i className="red-dot" aria-label={`${achReady} ready to collect`} />}</NavLink>}
             <NavLink to="/news">Community{unread > 0 && <span className="nbadge" aria-label={`${unread} new`}>{unread}</span>}</NavLink>
             <NavLink to="/events">Events{friendsNew > 0 && <i className="red-dot" aria-label="Friends quest: something new" />}</NavLink>
-            {viewer.is_admin ? <NavLink to="/history">History</NavLink> : <NavLink to="/profile">Avatar{shopNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>}
+            {viewer.is_admin ? <NavLink to="/history">History</NavLink> : <NavLink to="/profile">Shop{shopNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>}
             <NavLink to="/ranks">Ranks</NavLink>
             {viewer.is_admin && <NavLink to="/tasks">Tasks</NavLink>}
             {viewer.is_admin && <NavLink to="/animations">Audio</NavLink>}
