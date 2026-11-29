@@ -637,7 +637,7 @@ label.check input { width: 22px; height: 22px; min-height: 0; accent-color: var(
 /* Silver: a moon and drifting mist. */
 .ru-silver .ru-scene i { display: none; } /* no moon */
 .ru-silver .ru-scene b { display: none; } /* no scrolling mist */
-/* Gold: the sun rises. */
+/* Gold: no sun (removed on request); coins and fireworks only. */
 .ru-gold .ru-scene i { left: 50%; bottom: -40vmin; width: 80vmin; height: 80vmin; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle, #fff6c8 0%, #ffd34d 35%, #ff9f1a55 60%, transparent 72%); animation: ru-sunrise 6s cubic-bezier(.3,.6,.3,1) both; }
 .ru-gold .ru-scene b { inset: 0; background: linear-gradient(0deg, #ff9f1a44, transparent 60%); animation: ru-fadein 4s both; }
 /* Platinum: frost creeps in from the edges. */
@@ -4404,3 +4404,4 @@ nav.tabs .who .help-btn { font-weight: 700; }
 .bx-chip-quest small { color: #f4d36a !important; font-weight: 800; }
 .bx-quest-ico { position: relative; display: inline-grid; }
 .bx-quest-ico > i { position: absolute; right: -6px; bottom: -4px; font-size: 16px; font-style: normal; filter: drop-shadow(0 1px 1px #0008); }
+.ru-gold .ru-scene i { display: none !important; }

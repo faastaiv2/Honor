@@ -37,7 +37,7 @@ const SCRIPTS: Record<string, (e: Engine, c: string[], at: At, shake: Shake) => 
     at(5000, () => { e.burst("sparkle", 150, c); e.burst("ring", 48, c); });
     at(7500, () => { e.emit("confetti", 50, 2500, c); });
   },
-  // Sunrise: the sun climbs, gold coins rain, fireworks.
+  // Gold: gold coins rain, fireworks.
   gold: (e, c, at) => {
     e.burst("star", 90, ["#fff6d8"]);
     at(2500, () => e.emit("coin", 14, 2500, ["#ffd34d", "#f0c040", "#ffe58a"]));
