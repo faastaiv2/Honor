@@ -122,10 +122,13 @@ function PowerUps({ m, onDone, onError }: { m: AdminMember; onDone: (s: string) 
     } catch (err) { onError(msg(err)); } finally { setBusy(false); }
   };
   const row = (kind: "freeze" | "saver", ico: string, label: string, have?: number) => (
-    <div className="ad-pu">
-      <span aria-hidden="true">{ico}</span><b>{label}</b><em>{have ?? "…"}</em>
-      <button type="button" className="take" aria-label={`Take a ${label}`} disabled={busy || !have} onClick={() => go(kind, -1)}>−</button>
-      <button type="button" className="give" aria-label={`Give a ${label}`} disabled={busy || have === undefined} onClick={() => go(kind, 1)}>+</button>
+    <div className={`ad-pu ad-pu-${kind}`}>
+      <span className="ad-pu-head"><span aria-hidden="true">{ico}</span>{label}</span>
+      <span className="ad-pu-step">
+        <button type="button" aria-label={`Take a ${label}`} disabled={busy || !have} onClick={() => go(kind, -1)}>−</button>
+        <b aria-live="polite">{have ?? "…"}</b>
+        <button type="button" aria-label={`Give a ${label}`} disabled={busy || have === undefined} onClick={() => go(kind, 1)}>+</button>
+      </span>
     </div>
   );
   return <div className="ad-pus">{row("freeze", "❄️", "Streak Freeze", n?.freezes)}{row("saver", "⏰", "Task Saver", n?.savers)}</div>;
