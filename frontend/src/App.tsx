@@ -142,7 +142,7 @@ export default function App() {
             {viewer.is_admin && <NavLink to="/animations">Animations</NavLink>}
             {viewer.is_admin && <NavLink to="/tests">Tests</NavLink>}
             {viewer.is_admin && <NavLink to="/admin" end>Members</NavLink>}
-            <span className="who"><span>{viewer.name}</span>
+            <span className="who">{!viewer.is_admin && <span>{viewer.name}</span>}
               {viewer.is_admin && info && <button className="theme-toggle" aria-label={info.viewer.theme === "dark" ? "Switch to the white theme" : "Switch to the dark theme"}
                 title={info.viewer.theme === "dark" ? "White theme" : "Dark theme"}
                 onClick={async () => {

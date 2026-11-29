@@ -148,11 +148,11 @@ function EventEditor({ data, ev, onSaved, onCancel, onError }: {
   data: EventsInfo; ev?: ArtEvent; onSaved: (d: EventsInfo, msg: string) => void; onCancel: () => void; onError: (s: string) => void;
 }) {
   const [f, setF] = useState<ArtEventIn>(() => ev ? {
-    day: ev.day, open_day: ev.open_day || ev.day, title: ev.title, prompt: ev.prompt, opens: ev.opens, closes: ev.closes,
+    day: ev.day, open_day: ev.open_day || ev.day, title: ev.title, prompt: ev.prompt, utensil: ev.utensil ?? "", opens: ev.opens, closes: ev.closes,
     prize1: ev.prizes["1"], prize2: ev.prizes["2"], prize3: ev.prizes["3"], fee: ev.fee, banner: ev.banner,
   } : (() => {
     // Post it now (the theme shows straight away, so the kids can prepare all week); art can be sent on Saturday only.
-    return { day: data.suggested_day, open_day: data.suggested_day, title: "Art Tournament", prompt: "", opens: "00:00", closes: "23:59",
+    return { day: data.suggested_day, open_day: data.suggested_day, title: "Art Tournament", prompt: "", utensil: "", opens: "00:00", closes: "23:59",
       prize1: 100, prize2: 50, prize3: 25, fee: 0, banner: "sunset" };
   })());
   const [upload, setUpload] = useState<string | null>(null);
@@ -187,14 +187,18 @@ function EventEditor({ data, ev, onSaved, onCancel, onError }: {
         <div><small>{oneDay(f) ? `${fmt(f.day, { weekday: "long", day: "numeric", month: "short" })} · ${f.opens === "00:00" && f.closes === "23:59" ? "All day" : `${ampm(f.opens)} – ${ampm(f.closes)}`}`
           : `${dayName(f.open_day, data.today)} ${ampm(f.opens)} → ${dayName(f.day, data.today)} ${ampm(f.closes)}`}</small><b>{f.title || "Art Tournament"}</b></div>
       </div>
-      <label className="field ev-make"><span className="field-label">🎨 What do they have to make?</span>
-        <textarea rows={2} maxLength={200} autoFocus placeholder="e.g. Draw your favourite animal in its home" value={f.prompt} onChange={(e) => set("prompt", e.target.value)} />
-        <span className="field-hint">The kids see this straight away, so they can prepare all week.</span></label>
+      <div className="ev-make">
+        <label className="field"><span className="field-label">🎨 Make</span>
+          <input maxLength={200} autoFocus placeholder="e.g. Your favourite animal in its home" value={f.prompt} onChange={(e) => set("prompt", e.target.value)} /></label>
+        <label className="field"><span className="field-label">✏️ Utensil</span>
+          <input maxLength={120} placeholder="e.g. Crayons, colour pencils, paint…" value={f.utensil} onChange={(e) => set("utensil", e.target.value)} /></label>
+        <span className="field-hint">The kids see this straight away, so they can prepare all week.</span>
+      </div>
       <div className="ad-two">
         <label className="field"><span className="field-label">Name</span><input required maxLength={80} value={f.title} onChange={(e) => set("title", e.target.value)} /></label>
       </div>
       <div className="ev-steps">
-        <div className="ev-step"><span>1</span><div><b>📣 The theme shows now</b><small>As soon as you post it, the kids see the name and theme so they can prepare all week.</small></div></div>
+        <div className="ev-step"><span>1</span><div><b>📣 It shows now</b><small>As soon as you post it, the kids see what to make and with what, so they can prepare all week.</small></div></div>
         <div className="ev-step"><span>2</span><div><b>📬 Sending art opens on {fmt(f.open_day, { weekday: "long", day: "numeric", month: "short" })}</b><small>Only then can they send their picture. Usually Saturday.</small></div></div>
       </div>
       <div className="field">
@@ -294,7 +298,7 @@ function EventsAdmin({ data, editing, setEditing, onDone, onError }: {
               <span className="ev-up-txt">
                 <b>{u.title}</b>
                 <small>{oneDay(u) ? `${fmt(u.day, { weekday: "short", day: "numeric", month: "short" })} · ` : ""}{hours(u, data.today)}{u.state === "open" ? " · taking art now" : ""}</small>
-                <small>🥇{u.prizes["1"]} 🥈{u.prizes["2"]} 🥉{u.prizes["3"]} · {u.fee ? `Fee ${u.fee}` : "Free"}{u.prompt ? ` · ${u.prompt}` : ""}</small>
+                <small>🥇{u.prizes["1"]} 🥈{u.prizes["2"]} 🥉{u.prizes["3"]} · {u.fee ? `Fee ${u.fee}` : "Free"}{u.prompt ? ` · Make: ${u.prompt}` : ""}{u.utensil ? ` · Utensil: ${u.utensil}` : ""}</small>
               </span>
               <span className="ev-up-btns">
                 <button onClick={() => setEditing(u.id)}>Edit</button>
@@ -393,7 +397,8 @@ function ArtEvents() {
         <div>
           <p className="ev-kicker">{data.open ? `Open now · until ${closesWhen(data.event!, data.today)}` : `Opens ${opensWhen(hero, data.today)}${oneDay(hero) && !allDay(hero) ? ` · until ${ampm(hero.closes)}` : !oneDay(hero) ? ` · closes ${closesWhen(hero, data.today)}` : ""}`}</p>
           <h1>{hero.title}</h1>
-          {hero.prompt ? <p className="ev-theme">Theme: <b>{hero.prompt}</b></p> : null}
+          {hero.prompt ? <p className="ev-theme">Make: <b>{hero.prompt}</b></p> : null}
+          {hero.utensil ? <p className="ev-theme">Utensil: <b>{hero.utensil}</b></p> : null}
           <p className="ev-sub">{data.open ? "Make something beautiful, take a photo and send it in. The best three win gems!"
             : <>Start making it now: you have until it opens to prepare. Then send a photo of it on {opensWhen(hero, data.today)}. The best three win gems!</>}</p>
           <div className="ev-prizes">
@@ -416,7 +421,7 @@ function ArtEvents() {
             <h2>🎨 Prepare now · sending opens {opensWhen(data.next, data.today)}</h2>
             <Countdown day={data.next.open_day} at={data.next.opens} skew={boardSkew(data.today, data.clock)} onEnd={load} />
             {!isAdmin && <button className="ev-enter" disabled>📷 Enter the tournament<small>Opens {opensWhen(data.next, data.today)}</small></button>}
-            <p className="note">{data.next.prompt ? <>Get ready now: <b>{data.next.prompt}</b></> : <>Get your entry for {data.next.title} ready now.</>}</p>
+            <p className="note">{data.next.prompt ? <>Get ready now. Make: <b>{data.next.prompt}</b>{data.next.utensil ? <> · Utensil: <b>{data.next.utensil}</b></> : null}</> : <>Get your entry for {data.next.title} ready now.</>}</p>
           </> : <>
             <h2>🗓️ A new tournament is coming soon!</h2>
             <p className="note">{isAdmin ? "Create it above so the kids can see when it opens." : "Keep practising your art. The best three win gems!"}</p>
@@ -461,7 +466,7 @@ function ArtEvents() {
       <details className="card ev-rules" open={!isAdmin && !data.mine}>
         <summary><h2>📜 How to take part</h2></summary>
         <ol>
-          <li><b>{hero?.prompt ? <>Make: {hero.prompt}</> : <>Make your entry for {hero?.title ?? "the tournament"}.</>}</b> It must be your own work.</li>
+          <li><b>{hero?.prompt ? <>Make: {hero.prompt}</> : <>Make your entry for {hero?.title ?? "the tournament"}.</>}</b>{hero?.utensil ? <> Use: <b>{hero.utensil}</b>.</> : null} It must be your own work.</li>
           <li><b>Wait for the tournament to open.</b> {hero ? <>Art can be sent from {opensWhen(hero, data.today)} until {closesWhen(hero, data.today)}.</> : "Watch this page for the next one."}</li>
           <li><b>Tap “Enter the tournament”</b>, take a photo of your art (or choose one), give it a name, and send it.{(hero?.fee ?? 0) > 0 ? <> Entering costs <b>{hero!.fee} gems</b>.</> : " It's free."}</li>
           <li><b>One picture each.</b> You can replace it until the tournament closes.</li>
@@ -475,7 +480,7 @@ function ArtEvents() {
           <div className="ev-head"><h2>{t.title} · {fmt(t.day, { day: "numeric", month: "short" })}</h2><span className="note">{t.entries.length === 0 ? "No entries" : t.judged ? "Winners" : "Waiting for the judges"}</span></div>
           {isAdmin && <div className="ev-past-btns"><button onClick={() => setEditing(t.id)}>Edit</button><button className="danger" onClick={() => removeEvent(t, t.entries.length, adminDone, setError)}>Delete</button></div>}
           </>}
-          {t.prompt && <p className="note" style={{ margin: "0 0 8px" }}>Theme: {t.prompt}</p>}
+          {(t.prompt || t.utensil) && <p className="note" style={{ margin: "0 0 8px" }}>{t.prompt ? `Make: ${t.prompt}` : ""}{t.prompt && t.utensil ? " · " : ""}{t.utensil ? `Utensil: ${t.utensil}` : ""}</p>}
           {t.judged && <Podium entries={t.entries} />}
           <details className="ev-more" open={!t.judged || judging === t.day}>
             <summary>All {t.entries.length} entr{t.entries.length === 1 ? "y" : "ies"}</summary>

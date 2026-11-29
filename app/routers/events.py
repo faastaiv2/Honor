@@ -61,7 +61,7 @@ def _entry_out(e: EventEntry, names: dict[str, str], avatars: dict[str, str]) ->
 
 
 def _event_out(ev: Event, today: date, clock: str) -> dict:
-    return {"id": ev.id, "day": ev.day.isoformat(), "open_day": (ev.open_day or ev.day).isoformat(), "title": ev.title, "prompt": ev.prompt, "opens": ev.opens,
+    return {"id": ev.id, "day": ev.day.isoformat(), "open_day": (ev.open_day or ev.day).isoformat(), "title": ev.title, "prompt": ev.prompt, "utensil": ev.utensil or "", "opens": ev.opens,
             "closes": ev.closes, "prizes": {"1": ev.prize1, "2": ev.prize2, "3": ev.prize3}, "fee": ev.fee,
             "banner": ev.banner, "banner_image": ev.banner == "custom" and ev.banner_image is not None,
             "state": _state(ev, today, clock)}
@@ -110,6 +110,7 @@ class EventIn(BaseModel):
     open_day: date | None = None  # submissions open this day (default: the closing day)
     title: str = Field(default="Art Tournament", min_length=1, max_length=80)
     prompt: str = Field(default="", max_length=200)
+    utensil: str = Field(default="", max_length=120)
     opens: str = Field(default="00:00", pattern=TIME)
     closes: str = Field(default="23:59", pattern=TIME)
     prize1: int = Field(default=100, ge=0, le=10_000)
@@ -127,7 +128,7 @@ def _apply(ev: Event, body: EventIn) -> None:
     ev.open_day = open_day
     if body.banner not in [*BANNERS, "custom"]:
         raise HTTPException(400, "Choose one of the banners")
-    ev.day, ev.title, ev.prompt = body.day, body.title.strip(), body.prompt.strip()
+    ev.day, ev.title, ev.prompt, ev.utensil = body.day, body.title.strip(), body.prompt.strip(), body.utensil.strip()
     ev.opens, ev.closes, ev.fee = body.opens, body.closes, body.fee
     ev.prize1, ev.prize2, ev.prize3 = body.prize1, body.prize2, body.prize3
     ev.banner = body.banner

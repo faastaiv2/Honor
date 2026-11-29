@@ -131,7 +131,8 @@ class Event(Base):
     day: Mapped[date] = mapped_column(Date, unique=True)  # the day submissions close
     open_day: Mapped[date | None] = mapped_column(Date, nullable=True)  # the day submissions open (None = `day`)
     title: Mapped[str] = mapped_column(String(80))
-    prompt: Mapped[str] = mapped_column(String(200), default="")  # the theme, e.g. "Draw your favourite animal"
+    prompt: Mapped[str] = mapped_column(String(200), default="")  # what to make, e.g. "Draw your favourite animal"
+    utensil: Mapped[str] = mapped_column(String(120), default="")  # what to make it with, e.g. "Crayons"
     opens: Mapped[str] = mapped_column(String(5), default="00:00")  # time submissions open (on open_day) and close (on day)
     closes: Mapped[str] = mapped_column(String(5), default="23:59")
     prize1: Mapped[int] = mapped_column(Integer, default=100)
