@@ -1712,3 +1712,29 @@ def test_goals_by_rarity_and_goal_picker(client, family):
     p = client.post("/api/board/goals", headers=h, json={"goals": {"common": "otter", "rare": "viking", "epic": "moonrabbit", "legendary": "pegasus"}, "done": True}).json()
     assert [g["key"] for g in p["goals"]] == ["otter", "viking", "moonrabbit", "pegasus"] and p["goal_pick"] is False
     assert all(g["remaining"] >= 0 and g["price"] > 0 for g in p["goals"])
+
+
+def test_art_results_show_and_monday_close(client, family, db):
+    from app.models import Event, EventEntry
+    from app.routers.events import auto_close, results_day
+    sat = date(2026, 11, 28)
+    assert results_day(Event(day=sat, title="x")) == date(2026, 11, 30)  # Saturday's tournament: results on Monday
+    ha = auth(client, admin=True)
+    A, B, S = family["A"], family["B"], family["S"]
+    db.add(Event(day=sat, title="Art Tournament"))
+    es = [EventEntry(event_day=sat, member_id=x.id, title=x.name, image=b"x") for x in (A, B, S)]
+    db.add_all(es); db.commit()
+    e1, e2, e3 = (e.id for e in es)
+    day = sat.isoformat()
+    client.post("/api/events/finalists", headers=ha, json={"day": day, "ids": [e1, e2, e3]})
+    client.post("/api/events/vote", headers=auth(client, A), json={"day": day, "entry_id": e2})
+    auto_close(db, date(2026, 11, 29))  # Sunday: still voting
+    db.expire_all()
+    assert db.query(Event).one().vote_open
+    auto_close(db, date(2026, 11, 30))  # Monday: counted
+    db.expire_all()
+    assert not db.query(Event).one().vote_open
+    show = client.get("/api/board/profile", headers=auth(client, S)).json()["art_results"]
+    assert show and [p["place"] for p in show["places"]] == [1, 2, 3] and show["places"][0]["entry_id"] == e2
+    client.post(f"/api/events/{show['id']}/results-seen", headers=auth(client, S))
+    assert client.get("/api/board/profile", headers=auth(client, S)).json()["art_results"] is None

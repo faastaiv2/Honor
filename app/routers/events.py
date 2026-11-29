@@ -71,6 +71,7 @@ def _event_out(ev: Event, today: date, clock: str) -> dict:
 def events(v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
     cfg = get_settings_row(db)
     today, clock = today_for(cfg), clock_for(cfg)
+    auto_close(db, today)
     evs = list(db.scalars(select(Event).order_by(Event.day)))
     members = list(db.scalars(select(Member)))
     names = {m.id: m.name for m in members}
@@ -299,6 +300,13 @@ def judge(body: JudgeIn, v: Viewer = Depends(require_admin), db: Session = Depen
     ids = {e.id for e in entries}
     if any(x not in ids for x in chosen):
         raise HTTPException(400, "Choose pictures from this tournament")
+    _award(db, ev, picks)
+    return events(v, db)
+
+
+def _award(db: Session, ev: Event, picks: dict) -> None:
+    """Give out the places and prizes, tell the family, and queue the results show for everyone."""
+    entries = list(db.scalars(select(EventEntry).where(EventEntry.event_day == ev.day)))
     prizes = {1: ev.prize1, 2: ev.prize2, 3: ev.prize3}
     for e in entries:
         place = next((p for p, x in picks.items() if x == e.id), None)
@@ -306,6 +314,7 @@ def judge(body: JudgeIn, v: Viewer = Depends(require_admin), db: Session = Depen
             e.win_seen = False
         e.place, e.gems = place, prizes[place] if place else 0
     winner = next((e for e in entries if e.place == 1), None)
+    ev.results_ready, ev.results_seen = winner is not None, []
     from app.routers.news import system_post
     if winner:  # tell the family (Community); a re-judged tournament keeps only its new winner
         m = db.get(Member, winner.member_id)
@@ -317,7 +326,6 @@ def judge(body: JudgeIn, v: Viewer = Depends(require_admin), db: Session = Depen
             if (old.data or {}).get("day") == ev.day.isoformat():
                 db.delete(old)
     db.commit()
-    return events(v, db)
 
 
 class EffortIn(BaseModel):
@@ -398,14 +406,60 @@ def close_vote(body: DayIn, v: Viewer = Depends(require_admin), db: Session = De
     ev = db.scalar(select(Event).where(Event.day == body.day))
     if not ev or not ev.finalists:
         raise HTTPException(400, "There is no vote to close")
-    votes = list(db.scalars(select(EventVote).where(EventVote.event_day == body.day)))
+    _close(db, ev)
+    return events(v, db)
+
+
+def _close(db: Session, ev: Event) -> None:
+    """Count the votes: most votes 1st, then 2nd, then 3rd (a tie: the earlier entry)."""
+    from app.models import EventVote
+    votes = list(db.scalars(select(EventVote).where(EventVote.event_day == ev.day)))
     pts = _tally(db, ev, votes)
-    made = {e.id: e.created_at for e in db.scalars(select(EventEntry).where(EventEntry.event_day == body.day))}
+    made = {e.id: e.created_at for e in db.scalars(select(EventEntry).where(EventEntry.event_day == ev.day))}
     order = sorted(ev.finalists, key=lambda f: (-pts.get(f, 0), made.get(f)))
     ev.vote_open = False
-    db.commit()
-    return judge(JudgeIn(day=body.day, first=order[0], second=order[1] if len(order) > 1 else None,
-                         third=order[2] if len(order) > 2 else None), v, db)
+    _award(db, ev, {1: order[0], 2: order[1] if len(order) > 1 else None, 3: order[2] if len(order) > 2 else None})
+
+
+def results_day(ev: Event) -> date:
+    """Voting runs until the Monday after the tournament; the results come out that Monday."""
+    d = ev.day + timedelta(days=1)
+    while d.weekday() != 0:
+        d += timedelta(days=1)
+    return d
+
+
+def auto_close(db: Session, today: date) -> None:
+    """On results day, count the votes of any family vote still open."""
+    for ev in list(db.scalars(select(Event).where(Event.vote_open.is_(True)))):
+        if today >= results_day(ev):
+            _close(db, ev)
+
+
+def results_for(db: Session, member_id: str) -> dict | None:
+    """The newest tournament results this member hasn't watched yet (the 3rd → 2nd → 1st show)."""
+    for ev in db.scalars(select(Event).where(Event.results_ready.is_(True)).order_by(Event.day.desc()).limit(3)):
+        if member_id in (ev.results_seen or []):
+            continue
+        top = sorted([e for e in db.scalars(select(EventEntry).where(EventEntry.event_day == ev.day)) if e.place], key=lambda e: e.place)
+        if not top:
+            continue
+        who = {m.id: m for m in db.scalars(select(Member))}
+        return {"id": ev.id, "title": ev.title, "day": ev.day.isoformat(),
+                "places": [{"place": e.place, "entry_id": e.id, "art": e.title, "gems": e.gems, "member_id": e.member_id,
+                            "name": who[e.member_id].name if e.member_id in who else "?",
+                            "avatar": who[e.member_id].avatar if e.member_id in who else "",
+                            "frame": who[e.member_id].frame if e.member_id in who else ""} for e in top]}
+    return None
+
+
+@router.post("/{event_id}/results-seen")
+def results_seen(event_id: str, v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
+    ev = db.get(Event, event_id)
+    if ev and v.kind == "member" and v.id not in (ev.results_seen or []):
+        ev.results_seen = [*(ev.results_seen or []), v.id]
+        db.commit()
+    return {"ok": True}
 
 
 def unseen_win(db: Session, member_id: str) -> dict | None:

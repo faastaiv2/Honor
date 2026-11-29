@@ -1,3 +1,4 @@
+import ArtResults from "../lib/ArtResults";
 import { PopupCard } from "../lib/CustomPopup";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -89,6 +90,7 @@ export default function FirstRun() {
   if (p.resolved?.length) return <ResolvedPop item={p.resolved[0]} onDone={() => { const r = p.resolved![0]; setP({ ...p, resolved: p.resolved!.slice(1) }); api.feedbackSeen(r.id).catch(() => undefined); }} />;
   if (p.new_likes) return <LikesPop likes={p.new_likes} onDone={() => { setP({ ...p, new_likes: null }); api.likesSeen().catch(() => undefined); }} />;
   if (p.friend_intro) { const fi = p.friend_intro; return <FriendIntroPop data={fi} onDone={() => { setP({ ...p, friend_intro: null }); api.friendIntroSeen(fi.id).catch(() => undefined); }} />; }
+  if (p.art_results) { const ar = p.art_results; return <ArtResults show={ar} onDone={() => { setP({ ...p, art_results: null }); api.artResultsSeen(ar.id).catch(() => undefined); }} />; }
   if (p.event_news) { const ev = p.event_news; return <EventPop ev={ev} onDone={() => { setP({ ...p, event_news: null }); api.eventNewsSeen(ev.id).catch(() => undefined); }} />; }
   if (p.popup) { const cp = p.popup; return <CustomPop p={cp} onDone={() => { setP({ ...p, popup: null }); api.popupSeen(cp.id).catch(() => undefined); }} />; }
   if (p.sale_news) { const sl = p.sale_news; return <SalePop sale={sl} onDone={() => { setP({ ...p, sale_news: null }); api.saleSeen(sl.id).catch(() => undefined); }} />; }

@@ -59,6 +59,9 @@ KEYS = {
     "friends-roll",    # New Friends quest: the faces roll
     "friends-match",   # New Friends quest: it stops on your friend
     "saver-buy",       # a Task Saver is bought: the clock rewinds
+    "results-drum",    # the art results show: the drumroll
+    "results-reveal",  # 3rd and 2nd place are revealed
+    "results-first",   # 1st place is revealed
     "goal-pick",       # the goal picker opens (pick a goal for each rarity)
     "freeze-buy",      # a Streak Freeze is bought: ice freezes around the flame
     "cheer-laugh",     # "Good job!" (fell into Low Honor): his laugh after it

@@ -16,6 +16,7 @@ import KittenScene from "../lib/Kitten";
 import GobiSplat from "../lib/GobiSplat";
 import RankIcon from "../lib/RankIcon";
 import SaverBuy from "../lib/SaverBuy";
+import ArtResults from "../lib/ArtResults";
 import FreezeBuy from "../lib/FreezeBuy";
 import { playMusic, playSound, resetSounds, seedSound, stopMusic, warmSounds } from "../lib/sounds";
 import { useToast } from "../lib/events";
@@ -46,7 +47,7 @@ const MOMENT: Partial<Record<SoundKey, string>> = {
   achievement: "the reward appears", "event-win": "the prize chest appears",
 };
 
-type Preview = { kind: "goblins" } | { kind: "quest" } | { kind: "rank"; tier: Tier } | { kind: "chest" } | { kind: "gems" } | { kind: "achievement" } | { kind: "win" } | { kind: "godfather" } | { kind: "shaytan" } | { kind: "splat" } | { kind: "cheer" } | { kind: "charity" } | { kind: "pigeon" } | { kind: "bully" } | { kind: "quiz" } | { kind: "kitten" } | { kind: "buy"; rarity: Rarity } | { kind: "streak"; days: number } | { kind: "friends" } | { kind: "saver" } | { kind: "freeze" };
+type Preview = { kind: "goblins" } | { kind: "quest" } | { kind: "rank"; tier: Tier } | { kind: "chest" } | { kind: "gems" } | { kind: "achievement" } | { kind: "win" } | { kind: "godfather" } | { kind: "shaytan" } | { kind: "splat" } | { kind: "cheer" } | { kind: "charity" } | { kind: "pigeon" } | { kind: "bully" } | { kind: "quiz" } | { kind: "kitten" } | { kind: "buy"; rarity: Rarity } | { kind: "streak"; days: number } | { kind: "friends" } | { kind: "saver" } | { kind: "freeze" } | { kind: "results" };
 
 /** One sound slot: upload, test, start point, volume, remove. */
 function SoundSlot({ k, label, when, info, onChange, onError, onDone }: {
@@ -293,6 +294,12 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
         () => setPreview({ kind: "freeze" }),
         slot("freeze-buy", "Freeze bought", "Plays as the show starts"))}
 
+      {card("🏆", "Art tournament results", "Results day (the Monday after a tournament): everyone watches the podium. A drumroll, then 3rd place rises, then 2nd, then 1st with a flash and confetti — each winner's art, picture and prize.",
+        () => setPreview({ kind: "results" }),
+        <>{slot("results-drum", "Drumroll", "Plays as the show starts")}
+          {slot("results-reveal", "3rd and 2nd", "Plays as 3rd, then 2nd place rise")}
+          {slot("results-first", "1st place", "Plays when 1st place is revealed")}</>)}
+
       {card("🏅", "Achievement collected", "Collecting an achievement's gems in the Achievements tab.", () => setPreview({ kind: "achievement" }),
         slot("achievement", "New achievement", "Plays only when a new achievement pops up, not when its gems are collected"))}
 
@@ -302,6 +309,10 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
       {preview?.kind === "buy" && <PurchaseShow rarity={preview.rarity} name={{ common: "Otter", rare: "Red Panda", epic: "Moon Rabbit", legendary: "Golden Pegasus" }[preview.rarity]}
         art={<RarityBadge pic={{ common: "otter", rare: "redpanda", epic: "moonrabbit", legendary: "pegasus" }[preview.rarity]} rarity={preview.rarity} size={96} />}
         onClose={() => setPreview(null)} />}
+      {preview?.kind === "results" && <ArtResults preview onDone={() => setPreview(null)} show={{ id: "p", title: "Art Tournament", day: "", places: [
+        { place: 1, entry_id: "", art: "", gems: 100, member_id: "a", name: "Aisha", avatar: "unicorn", frame: "gold" },
+        { place: 2, entry_id: "", art: "", gems: 50, member_id: "b", name: "Bilal", avatar: "lion", frame: "silver" },
+        { place: 3, entry_id: "", art: "", gems: 25, member_id: "c", name: "Sara", avatar: "bunny", frame: "bronze" }] }} />}
       {preview?.kind === "freeze" && <FreezeBuy have={1} max={2} streak={12} onDone={() => setPreview(null)} />}
       {preview?.kind === "saver" && <SaverBuy have={2} max={3} onDone={() => setPreview(null)} />}
       {preview?.kind === "kitten" && <KittenScene name="Preview" balance={120} preview onDone={() => setPreview(null)} />}

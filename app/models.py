@@ -152,6 +152,8 @@ class Event(Base):
     announce_seen: Mapped[list] = mapped_column(JSON, default=list)  # members who have seen that pop-up
     finalists: Mapped[list] = mapped_column(JSON, default=list)  # the admin's top 3 (entry ids) for a family vote
     vote_open: Mapped[bool] = mapped_column(Boolean, default=False)  # the family is voting on the finalists' places
+    results_ready: Mapped[bool] = mapped_column(Boolean, default=False)  # places are in: everyone gets the results show
+    results_seen: Mapped[list] = mapped_column(JSON, default=list)  # members who have watched it
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 

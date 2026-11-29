@@ -605,6 +605,9 @@ def _profile(db: Session, m: Member) -> dict:
     out["goal"] = _goal_of(m, out)
     out["goals"] = _goals_of(m, out)
     out["goal_pick"] = bool(m.goal_pick)
+    from app.routers.events import auto_close, results_for
+    auto_close(db, today_for(get_settings_row(db), m))
+    out["art_results"] = results_for(db, m.id)
     return out
 
 
