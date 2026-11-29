@@ -56,6 +56,8 @@ KEYS = {
     "buy-epic",        # Epic: the golden chest bursts open
     "buy-legendary",   # Legendary: the beam of light and the crown
     "gobi-splat",      # a cauliflower splats on the screen of the person it hit
+    "friends-roll",    # New Friends quest: the faces roll
+    "friends-match",   # New Friends quest: it stops on your friend
 } | {f"rankup-music-{r}" for r in ("bronze", "silver", "gold", "platinum", "emerald", "sapphire", "ruby", "diamond",
                                    "obsidian", "legendary")} | {f"streak-{d}" for d in (7, 30, 50, 100)}  # a rank's music; a streak milestone's sound
 MAX_BYTES = 4_300_000  # the host accepts uploads up to about 4.5 MB

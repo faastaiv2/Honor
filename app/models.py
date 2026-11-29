@@ -143,6 +143,8 @@ class Event(Base):
     banner: Mapped[str] = mapped_column(String(16), default="sunset")  # a preset, or "custom" with banner_image
     banner_image: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
     banner_mime: Mapped[str] = mapped_column(String(20), default="")
+    announced: Mapped[bool] = mapped_column(Boolean, default=False)  # the admin sent "a new event is here" to everyone
+    announce_seen: Mapped[list] = mapped_column(JSON, default=list)  # members who have seen that pop-up
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
@@ -440,6 +442,7 @@ class FriendTeam(Base):
     place: Mapped[int | None] = mapped_column(Integer, nullable=True)
     gems: Mapped[int] = mapped_column(Integer, default=0)
     seen_by: Mapped[list] = mapped_column(JSON, default=list)  # members who have watched the results
+    intro_seen: Mapped[list] = mapped_column(JSON, default=list)  # members who have watched "New Friends quest!" (who their friend is)
 
 
 class StreakMilestone(Base):

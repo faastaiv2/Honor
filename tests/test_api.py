@@ -1467,6 +1467,10 @@ def test_friends_quest_sealed_bids_and_prizes(client, family):
     assert client.get("/api/friends", headers=hb).json()["items"] == []  # not launched: hidden from members
     assert client.post(f"/api/friends/{qid}/bid", headers=ha_, json={"count": 1}).status_code == 400
     assert client.post(f"/api/friends/{qid}/launch", headers=ha, json={}).json()["open"]
+    intro = client.get("/api/board/profile", headers=ha_).json()["friend_intro"]
+    assert intro["friends"][0]["name"] == "Bravo" and len(intro["everyone"]) == 2
+    client.post(f"/api/friends/{qid}/intro-seen", headers=ha_)
+    assert client.get("/api/board/profile", headers=ha_).json()["friend_intro"] is None
     client.post(f"/api/friends/{qid}/bid", headers=ha_, json={"count": 300})
     seen_by_s = client.post(f"/api/friends/{qid}/bid", headers=hs, json={"count": 500}).json()
     assert all(t["count"] is None for t in seen_by_s["teams"])  # sealed
@@ -1499,3 +1503,21 @@ def test_pledge_first_from_the_30th(client, family):
         assert r.status_code == 403 and "first" in r.json()["detail"]
         assert client.put("/api/board/day", headers=h, json={"member_id": family["A"].id, "date": mon.isoformat(), "tasks": ["gate"]}).status_code == 200
         assert client.put("/api/board/day", headers=h, json={"member_id": family["A"].id, "date": mon.isoformat(), "tasks": ["gate", "fajr"]}).status_code == 200
+
+
+def test_admin_sends_new_event_popup(client, family):
+    ha, h = auth(client, admin=True), auth(client, family["A"])
+    a, b = at_today()
+    with a, b, patch("app.routers.events.today_for", return_value=TODAY):
+        r = client.post("/api/events/create", headers=ha, json={"day": "2026-11-28", "open_day": "2026-11-28", "title": "Art Tournament",
+                                                                "prompt": "A lion", "utensil": "Crayons", "opens": "00:00", "closes": "23:59",
+                                                                "prize1": 100, "prize2": 50, "prize3": 25, "fee": 0, "banner": "sunset"})
+        assert r.status_code == 200, r.text
+        ev = next(e for e in r.json()["upcoming"] if e["title"] == "Art Tournament") if r.json().get("upcoming") else None
+        eid = ev["id"] if ev else r.json()["next"]["id"]
+        assert client.get("/api/board/profile", headers=h).json()["event_news"] is None
+        client.post(f"/api/events/{eid}/announce", headers=ha)
+        news = client.get("/api/board/profile", headers=h).json()["event_news"]
+        assert news["prompt"] == "A lion" and news["utensil"] == "Crayons"
+        client.post(f"/api/events/{eid}/announce-seen", headers=h)
+        assert client.get("/api/board/profile", headers=h).json()["event_news"] is None

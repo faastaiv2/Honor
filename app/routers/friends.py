@@ -193,3 +193,28 @@ def delete(qid: str, v: Viewer = Depends(require_admin), db: Session = Depends(g
         db.delete(q)
         db.commit()
     return list_quests(v, db)
+
+
+def intro_for(db: Session, member_id: str) -> dict | None:
+    """A Friends quest that has started and this member hasn't watched the pairing show for: everyone in the family
+    (to roll through) and who their friend is."""
+    for q in db.scalars(select(FriendQuest).where(FriendQuest.closed.is_(False)).order_by(FriendQuest.created_at.desc())):
+        if not _is_open(q):
+            continue
+        team = next((t for t in db.scalars(select(FriendTeam).where(FriendTeam.quest_id == q.id)) if member_id in t.members), None)
+        if not team or member_id in (team.intro_seen or []):
+            continue
+        people = {m.id: m for m in active_members(db)}
+        look = lambda i: {"id": i, "name": people[i].name, "avatar": people[i].avatar} if i in people else None  # noqa: E731
+        return {"id": q.id, "title": q.title, "dhikr": q.dhikr, "prizes": q.prizes, "me": look(member_id),
+                "friends": [x for x in (look(i) for i in team.members if i != member_id) if x],
+                "everyone": [x for x in (look(i) for i in people if i != member_id) if x]}
+    return None
+
+
+@router.post("/{qid}/intro-seen", status_code=204)
+def intro_seen(qid: str, v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> None:
+    for t in db.scalars(select(FriendTeam).where(FriendTeam.quest_id == qid)):
+        if v.id in t.members and v.id not in (t.intro_seen or []):
+            t.intro_seen = [*(t.intro_seen or []), v.id]
+    db.commit()

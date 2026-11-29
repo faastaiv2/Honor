@@ -530,6 +530,16 @@ def _charity_for(db: Session, member_id: str):
     return charity_for(db, member_id)
 
 
+def _friend_intro(db: Session, member_id: str):
+    from app.routers.friends import intro_for
+    return intro_for(db, member_id)
+
+
+def _event_news(db: Session, member_id: str):
+    from app.routers.events import news_for
+    return news_for(db, member_id)
+
+
 def _shaytan_for(db: Session, member_id: str):
     from app.routers.tests import for_member
     return for_member(db, member_id)
@@ -575,7 +585,7 @@ def _profile(db: Session, m: Member) -> dict:
             "daily": daily,
             "streak_info": _streak_info(db, m, p, today),
             "week_days": _week_days(db, cfg, m, today, p),
-            "event_win": unseen_win(db, m.id),
+            "event_win": unseen_win(db, m.id), "event_news": _event_news(db, m.id), "friend_intro": _friend_intro(db, m.id),
             "godfather": {"is": bool(m.godfather), "seen": bool(m.godfather_seen)},
             "shaytan": _shaytan_for(db, m.id), "charity": _charity_for(db, m.id), "pigeon": _pigeon_for(db, m.id), "bully": _test_for("bully_for", db, m.id), "quiz": _test_for("quiz_for", db, m.id), "kitten": _test_for("kitten_for", db, m.id), "resolved": _resolved(db, m.id),
             "oath": m.oath_at is not None, "oath_note": m.oath_note or "", "toured": bool(m.toured),

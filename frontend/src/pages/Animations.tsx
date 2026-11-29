@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { StreakMilestone } from "../lib/Streak";
+import FriendIntro from "../lib/FriendIntro";
 import { api, ApiError, type MusicInfo, type SoundKey, type Tier, type TodayInfo } from "../api";
 import GemReward from "../lib/GemReward";
 import GoblinRaid from "../lib/GoblinRaid";
@@ -43,7 +44,7 @@ const MOMENT: Partial<Record<SoundKey, string>> = {
   achievement: "the reward appears", "event-win": "the prize chest appears",
 };
 
-type Preview = { kind: "goblins" } | { kind: "quest" } | { kind: "rank"; tier: Tier } | { kind: "chest" } | { kind: "gems" } | { kind: "achievement" } | { kind: "win" } | { kind: "godfather" } | { kind: "shaytan" } | { kind: "splat" } | { kind: "cheer" } | { kind: "charity" } | { kind: "pigeon" } | { kind: "bully" } | { kind: "quiz" } | { kind: "kitten" } | { kind: "buy"; rarity: Rarity } | { kind: "streak"; days: number };
+type Preview = { kind: "goblins" } | { kind: "quest" } | { kind: "rank"; tier: Tier } | { kind: "chest" } | { kind: "gems" } | { kind: "achievement" } | { kind: "win" } | { kind: "godfather" } | { kind: "shaytan" } | { kind: "splat" } | { kind: "cheer" } | { kind: "charity" } | { kind: "pigeon" } | { kind: "bully" } | { kind: "quiz" } | { kind: "kitten" } | { kind: "buy"; rarity: Rarity } | { kind: "streak"; days: number } | { kind: "friends" };
 
 /** One sound slot: upload, test, start point, volume, remove. */
 function SoundSlot({ k, label, when, info, onChange, onError, onDone }: {
@@ -275,6 +276,11 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
           {slot("streak-50", "50 days", "Plays as the 50-day show starts")}
           {slot("streak-100", "100 days", "Plays as the 100-day show starts")}</>)}
 
+      {card("🤝", "New Friends quest", "When a Friends quest starts: “New Friends quest started!”, your picture on one side, and a reel rolls through everyone in the family until it stops on your friend.",
+        () => setPreview({ kind: "friends" }),
+        <>{slot("friends-roll", "The roll", "Plays as the show starts and the faces roll")}
+          {slot("friends-match", "It's your friend!", "Plays when the reel stops on your friend")}</>)}
+
       {card("🏅", "Achievement collected", "Collecting an achievement's gems in the Achievements tab.", () => setPreview({ kind: "achievement" }),
         slot("achievement", "New achievement", "Plays only when a new achievement pops up, not when its gems are collected"))}
 
@@ -300,6 +306,9 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
       {preview?.kind === "quest" && <QuestFilm name="Preview" preview onClose={() => setPreview(null)} />}
       {preview?.kind === "rank" && <RankUp tier={preview.tier} name="Preview" profile={null}
         reward={(info?.gems.per_rank[preview.tier.key] ?? 0) + (preview.tier.key === "legendary" ? 0 : info?.gems.per_level ?? 10)} onClose={() => setPreview(null)} />}
+      {preview?.kind === "friends" && <FriendIntro preview onDone={() => setPreview(null)} data={{ id: "p", title: "Darood together", dhikr: "Darood Sharif", prizes: [100, 60, 30],
+        me: { id: "me", name: "You", avatar: "lion" }, friends: [{ id: "f", name: "Your friend", avatar: "fox" }],
+        everyone: ["tiger", "cat", "fox", "panda", "bunny", "owl"].map((a, i) => ({ id: String(i), name: a, avatar: a })) }} />}
       {preview?.kind === "streak" && <StreakMilestone days={preview.days} name="Preview" onDone={() => setPreview(null)} />}
       {preview?.kind === "chest" && <GemReward amount={45} chest jewel="#e3214a" title="Daily streak chest · preview" onDone={() => setPreview(null)} />}
       {preview?.kind === "gems" && <GemReward amount={20} title="Day complete! · preview" onDone={() => setPreview(null)} />}

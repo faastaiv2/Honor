@@ -7,6 +7,7 @@ import RankIcon from "../lib/RankIcon";
 import { confetti } from "../lib/confetti";
 import { notifyChanged, useChangeCounter } from "../lib/events";
 import { Bars, MemberPoll } from "./Polls";
+import FriendIntro, { type FriendIntroData } from "../lib/FriendIntro";
 import GuidedTour from "../lib/GuidedTour";
 
 /**
@@ -86,6 +87,8 @@ export default function FirstRun() {
   if (!p.toured && !p.oath_note) return <GuidedTour onDone={() => { setP({ ...p, toured: true }); api.toured().catch(() => undefined); }} />;
   if (p.resolved?.length) return <ResolvedPop item={p.resolved[0]} onDone={() => { const r = p.resolved![0]; setP({ ...p, resolved: p.resolved!.slice(1) }); api.feedbackSeen(r.id).catch(() => undefined); }} />;
   if (p.new_likes) return <LikesPop likes={p.new_likes} onDone={() => { setP({ ...p, new_likes: null }); api.likesSeen().catch(() => undefined); }} />;
+  if (p.friend_intro) { const fi = p.friend_intro; return <FriendIntroPop data={fi} onDone={() => { setP({ ...p, friend_intro: null }); api.friendIntroSeen(fi.id).catch(() => undefined); }} />; }
+  if (p.event_news) { const ev = p.event_news; return <EventPop ev={ev} onDone={() => { setP({ ...p, event_news: null }); api.eventNewsSeen(ev.id).catch(() => undefined); }} />; }
   if (poll) return <PollPop poll={poll} onDone={() => { try { sessionStorage.setItem(`honor.poll.${poll.id}`, "1"); } catch { /* private mode */ } setPoll(null); }} />;
   if (p.avatar_nudge && !p.member.shamed) return <AvatarNudge name={p.member.name} onDone={() => { setP({ ...p, avatar_nudge: false }); api.avatarNudgeSeen().catch(() => undefined); }} />;
   return null;
@@ -219,4 +222,38 @@ function PollPop({ poll, onDone }: { poll: PollItem; onDone: () => void }) {
     </div>,
     document.body,
   );
+}
+
+
+/** The admin sent everyone the new event: what to make, with what, and when sending opens. */
+function EventPop({ ev, onDone }: { ev: NonNullable<Profile["event_news"]>; onDone: () => void }) {
+  const nav = useNavigate();
+  const calm = useCalm(true);
+  useEffect(() => { if (calm) confetti(["#ff7aa8", "#ffd24a", "#4aa8ff", "#7ad86a"]); }, [calm]);
+  if (!calm) return null;
+  return createPortal(
+    <div className="avn" role="dialog" aria-modal="true" aria-labelledby="evp-h">
+      <div className="avn-card evp-card">
+        <div className="evp-ico" aria-hidden="true">🎨</div>
+        <p className="pp-kicker">A new event started!</p>
+        <h2 id="evp-h">{ev.title}</h2>
+        {ev.prompt && <p className="evp-line">Make: <b>{ev.prompt}</b></p>}
+        {ev.utensil && <p className="evp-line">Utensil: <b>{ev.utensil}</b></p>}
+        <p className="evp-when">Start preparing now. Sending opens {new Date(`${ev.open_day}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" })}.</p>
+        <div className="avn-btns">
+          <button className="primary" autoFocus onClick={() => { onDone(); nav("/events"); }}>👉 Go check it out</button>
+          <button onClick={onDone}>Later</button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+
+function FriendIntroPop({ data, onDone }: { data: FriendIntroData; onDone: () => void }) {
+  const nav = useNavigate();
+  const calm = useCalm(true);
+  if (!calm) return null;
+  return <FriendIntro data={data} onDone={(go) => { onDone(); if (go) nav("/events?tab=friends"); }} />;
 }

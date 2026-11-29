@@ -4109,3 +4109,48 @@ nav.tabs .who .help-btn { font-weight: 700; }
 .an-fold > .an-slots { padding: 0 10px 10px; }
 .sk-day.empty { background: none; }
 .p-name .lb-streak { display: inline-flex; width: fit-content; background: #fff0dc; color: #c2410c; padding: 1px 7px 1px 4px; border-radius: 99px; opacity: 1; font-size: .78rem; }
+.ev-send-card, .evp-card { text-align: center; }
+.ev-send-ico, .evp-ico { font-size: 56px; animation: pp-bob 1.6s ease-in-out infinite; }
+.evp-line { margin: 2px 0; font-size: 1.05rem; }
+.evp-when { color: var(--mute); margin: 8px 0 4px; }
+.ev-sent { font-weight: 800; color: var(--good); padding: 0 6px; align-self: center; }
+
+/* ===== 🤝 New Friends quest: the pairing show (fi-) ===== */
+.fi { position: fixed; inset: 0; z-index: 86; display: grid; align-content: center; justify-items: center; gap: 18px; padding: 20px; text-align: center; color: #fff; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 20%, #8b7bff 0%, #5b3fd6 40%, #241470 100%); animation: gx-fade .3s ease both; }
+.fi-stars i { position: absolute; left: calc(var(--i) * 4.6%); top: calc(6% + var(--i) * 4%); width: 4px; height: 4px; border-radius: 50%; background: #fff;
+  animation: fq-twinkle calc(1.4s + var(--i) * .11s) ease-in-out infinite alternate; }
+.fi-head { animation: fi-drop .7s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes fi-drop { from { opacity: 0; transform: translateY(-40px) scale(.9); } }
+.fi-kicker { margin: 0; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: #ffe27a; font-size: .95rem; }
+.fi-head h2 { margin: 4px 0; font-size: 2rem; }
+.fi-dhikr { margin: 0; opacity: .92; }
+.fi-match { display: flex; align-items: center; gap: 14px; }
+.fi-card { display: grid; justify-items: center; gap: 8px; padding: 14px; border-radius: 22px; background: #ffffff1c; box-shadow: inset 0 0 0 2px #ffffff33; min-width: 132px;
+  animation: fi-in .6s .3s cubic-bezier(.2, 1.3, .4, 1) both; }
+.fi-card.reel { animation-delay: .5s; }
+@keyframes fi-in { from { opacity: 0; transform: scale(.6); } }
+.fi-card b { font-size: 1.1rem; min-height: 1.5em; }
+.fi-window { position: relative; width: 112px; height: 132px; overflow: hidden; border-radius: 16px; background: #00000022;
+  -webkit-mask: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+.fi-strip { will-change: transform; }
+.fi-face { height: 132px; display: grid; place-items: center; }
+.fi-st-roll .fi-strip { filter: blur(.6px); }
+.fi-card.won { animation: fi-won .7s cubic-bezier(.2, 1.6, .4, 1) both; box-shadow: inset 0 0 0 3px #ffe27a, 0 0 40px #ffe27a88; }
+.fi-card.won .fi-window { -webkit-mask: none; mask: none; }
+@keyframes fi-won { 40% { transform: scale(1.12); } }
+.fi-plus { font-size: 2.4rem; font-weight: 900; color: #ffe27a; animation: fi-pulse 1.2s ease-in-out infinite; }
+.fi-match .fi-plus:not(:empty) { min-width: 44px; }
+@keyframes fi-pulse { 50% { transform: scale(1.18); } }
+.fi-extra { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; animation: fi-in .5s both; }
+.fi-extra span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; border-radius: 99px; background: #ffffff22; font-weight: 800; }
+.fi-foot { min-height: 150px; display: grid; align-content: start; justify-items: center; gap: 8px; }
+.fi-team { margin: 0; font-size: 1.3rem; animation: avn-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.fi-prize { margin: 0; display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center; opacity: .95; }
+.fi-rolling { margin: 0; font-weight: 800; opacity: .9; animation: gx-hint 1s ease-in-out infinite; }
+.fi-btns { display: grid; gap: 6px; justify-items: center; margin-top: 6px; }
+.fi-go { min-height: 54px; padding: 0 30px; border: 0; border-radius: 16px; font-size: 18px; font-weight: 900; color: #2a1a00; cursor: pointer;
+  background: linear-gradient(180deg, #fff3b8, #f0c040 55%, #c99a1e); box-shadow: 0 5px 0 #8a6400; animation: avn-pop .5s .2s cubic-bezier(.3, 1.6, .5, 1) both; }
+.fi-later { background: none; border: 0; color: #fff; opacity: .8; text-decoration: underline; cursor: pointer; }
+@media (max-width: 420px) { .fi-card { min-width: 118px; padding: 10px; } .fi-head h2 { font-size: 1.6rem; } }
+@media (prefers-reduced-motion: reduce) { .fi *, .fi { animation: none !important; } .fi-strip { transition: none !important; } }

@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, type ArtEvent, type ArtEventIn, type EventEntry, type EventsInfo } from "../api";
 import { useAuth } from "../auth";
@@ -283,9 +284,33 @@ function EventsAdmin({ data, editing, setEditing, onDone, onError }: {
   data: EventsInfo; editing: string | null; setEditing: (id: string | null) => void;
   onDone: (d: EventsInfo, msg: string) => void; onError: (s: string) => void;
 }) {
-  const saved = (d: EventsInfo, m: string) => { setEditing(null); onDone(d, m); };
+  const [askSend, setAskSend] = useState<ArtEvent | null>(null);
+  const saved = (d: EventsInfo, m: string) => {
+    const wasNew = editing === "new";
+    setEditing(null); onDone(d, m);
+    if (wasNew) { // the one just made: the newest not yet sent
+      const fresh = [...d.upcoming].filter((u) => !u.announced).pop();
+      if (fresh) setAskSend(fresh);
+    }
+  };
+  const send = async (u: ArtEvent) => {
+    try { onDone(await api.announceEvent(u.id), "📣 Sent! Everyone will see it when they open the app"); setAskSend(null); }
+    catch (err) { onError(err instanceof ApiError ? err.message : "Could not send"); }
+  };
   return (
     <section className="card ev-admin">
+      {askSend && createPortal(
+        <div className="avn" role="dialog" aria-modal="true" aria-labelledby="ev-send-h">
+          <div className="avn-card ev-send-card">
+            <div className="ev-send-ico" aria-hidden="true">📣</div>
+            <h2 id="ev-send-h">“{askSend.title}” is ready!</h2>
+            <p>Send everyone a pop-up: <b>“A new event started! Go check it out”</b>{askSend.prompt ? <> · Make: <b>{askSend.prompt}</b></> : null}{askSend.utensil ? <> · Utensil: <b>{askSend.utensil}</b></> : null}. It's posted in Community too.</p>
+            <div className="avn-btns">
+              <button className="primary" autoFocus onClick={() => void send(askSend)}>📣 Send to everyone</button>
+              <button onClick={() => setAskSend(null)}>Not now</button>
+            </div>
+          </div>
+        </div>, document.body)}
       <div className="ev-head"><h2>Tournaments</h2>{editing !== "new" && <button className="primary" onClick={() => setEditing("new")}>＋ Create event</button>}</div>
       {editing === "new" && <EventEditor data={data} onSaved={saved} onCancel={() => setEditing(null)} onError={onError} />}
       {data.upcoming.length > 0 ? (
@@ -301,6 +326,7 @@ function EventsAdmin({ data, editing, setEditing, onDone, onError }: {
                 <small>🥇{u.prizes["1"]} 🥈{u.prizes["2"]} 🥉{u.prizes["3"]} · {u.fee ? `Fee ${u.fee}` : "Free"}{u.prompt ? ` · Make: ${u.prompt}` : ""}{u.utensil ? ` · Utensil: ${u.utensil}` : ""}</small>
               </span>
               <span className="ev-up-btns">
+                {u.announced ? <span className="ev-sent">✓ Sent</span> : <button className="primary" onClick={() => setAskSend(u)}>📣 Send</button>}
                 <button onClick={() => setEditing(u.id)}>Edit</button>
                 <button className="danger" onClick={() => removeEvent(u, u.state === "open" ? data.current.length : 0, onDone, onError)}>Delete</button>
               </span>

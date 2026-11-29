@@ -64,7 +64,7 @@ def _event_out(ev: Event, today: date, clock: str) -> dict:
     return {"id": ev.id, "day": ev.day.isoformat(), "open_day": (ev.open_day or ev.day).isoformat(), "title": ev.title, "prompt": ev.prompt, "utensil": ev.utensil or "", "opens": ev.opens,
             "closes": ev.closes, "prizes": {"1": ev.prize1, "2": ev.prize2, "3": ev.prize3}, "fee": ev.fee,
             "banner": ev.banner, "banner_image": ev.banner == "custom" and ev.banner_image is not None,
-            "state": _state(ev, today, clock)}
+            "state": _state(ev, today, clock), "announced": bool(ev.announced)}
 
 
 @router.get("")
@@ -316,5 +316,41 @@ def seen(entry_id: str, v: Viewer = Depends(current_viewer), db: Session = Depen
     e = db.get(EventEntry, entry_id)
     if e and e.member_id == v.id:
         e.win_seen = True
+        db.commit()
+    return {"ok": True}
+
+
+@router.post("/{event_id}/announce")
+def announce(event_id: str, v: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    """Tell everyone: a pop-up for each member ("A new event! Go check it out") and a post in Community."""
+    from app.routers.news import system_post  # noqa: F401
+    from app.models import Announcement
+    ev = db.get(Event, event_id)
+    if not ev:
+        raise HTTPException(404, "No such event")
+    if not ev.announced:
+        ev.announced, ev.announce_seen = True, []
+        what = f"Make: {ev.prompt}" + (f" · Utensil: {ev.utensil}" if ev.utensil else "") if ev.prompt else ""
+        db.add(Announcement(kind="post", title=f"New event: {ev.title}! Go check it out 🎨", body=what, emoji="🎨", author=v.name))
+    db.commit()
+    return events(v, db)
+
+
+def news_for(db: Session, member_id: str) -> dict | None:
+    """The newest announced event this member hasn't seen the pop-up for (only while it's still coming or open)."""
+    cfg = get_settings_row(db)
+    today = today_for(cfg)
+    for ev in db.scalars(select(Event).where(Event.announced.is_(True), Event.day >= today).order_by(Event.created_at.desc())):
+        if member_id not in (ev.announce_seen or []):
+            return {"id": ev.id, "title": ev.title, "prompt": ev.prompt, "utensil": ev.utensil or "",
+                    "open_day": (ev.open_day or ev.day).isoformat(), "opens": ev.opens, "banner": ev.banner}
+    return None
+
+
+@router.post("/{event_id}/announce-seen")
+def announce_seen(event_id: str, v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
+    ev = db.get(Event, event_id)
+    if ev and v.kind == "member" and v.id not in (ev.announce_seen or []):
+        ev.announce_seen = [*(ev.announce_seen or []), v.id]
         db.commit()
     return {"ok": True}

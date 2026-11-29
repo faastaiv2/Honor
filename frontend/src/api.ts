@@ -47,6 +47,8 @@ export interface Profile extends Status {
   celebrate: { tier: string; reward: number } | null; // a rank-up show not watched yet
   daily: { gems: number; claimed_today: boolean; available: boolean; step: number; resets: string; map: { day: number; gems: number; done: boolean; on: string | null }[] }; // the weekly treasure map
   streak_info: StreakInfo;
+  friend_intro?: import("./lib/FriendIntro").FriendIntroData | null;
+  event_news?: { id: string; title: string; prompt: string; utensil: string; open_day: string; opens: string; banner: string } | null;
   achievements_ready: number; event_win: { id: string; place: number; gems: number; day: string; title: string } | null; oath: boolean; oath_note: string; toured: boolean;
   week_days: { date: string; state: "done" | "open" | "missed" | "rest" | "excused" | "future" | "pre"; today: boolean }[];
 }
@@ -72,7 +74,7 @@ export interface Achievements { member: { id: string; name: string }; items: Ach
 export interface EventEntry { id: string; member: { id: string; name: string; avatar: string }; title: string; place: number | null; gems: number; day: string }
 export interface ArtEvent {
   id: string; day: string; open_day: string; title: string; prompt: string; utensil?: string; opens: string; closes: string; prizes: Record<string, number>;
-  fee: number; banner: string; banner_image: boolean; state: "upcoming" | "open" | "closed";
+  fee: number; banner: string; banner_image: boolean; state: "upcoming" | "open" | "closed"; announced?: boolean;
 }
 export interface ArtEventIn {
   day: string; open_day: string; title: string; prompt: string; utensil: string; opens: string; closes: string; prize1: number; prize2: number; prize3: number;
@@ -133,7 +135,7 @@ export class ApiError extends Error {
 
 export type RankSoundKey = `rankup-music-${"bronze" | "silver" | "gold" | "platinum" | "emerald" | "sapphire" | "ruby" | "diamond" | "obsidian" | "legendary"}`;
 export type SoundKey = RankSoundKey | "quest-music" | "quest-thunder" | "quest-crack" | "rankup-music" | "chest" | "gems" | "gems-crack" | "collect" | "achievement" | "event-win" | "goblins" | "godfather"
-  | "shaytan-arrive" | "shaytan-offer1" | "shaytan-offer2" | "shaytan-offer3" | "shaytan-grumble" | "shaytan-laugh" | "shaytan-goodjob" | "shaytan-flee" | "shaytan-cut" | "gobi-splat" | "charity-ask" | "charity-thanks" | "charity-reveal" | "pigeon-coo" | "pigeon-scroll" | "bully-taunt" | "bully-sorry" | "bully-cry" | "owl-hoot" | "quiz-right" | "quiz-wrong" | "kitten-meow" | "kitten-drink" | "kitten-pharaoh" | "tell-thunder" | "tell-zap" | "buy-common" | "buy-rare" | "buy-epic" | "buy-legendary" | "streak-7" | "streak-30" | "streak-50" | "streak-100";
+  | "shaytan-arrive" | "shaytan-offer1" | "shaytan-offer2" | "shaytan-offer3" | "shaytan-grumble" | "shaytan-laugh" | "shaytan-goodjob" | "shaytan-flee" | "shaytan-cut" | "gobi-splat" | "charity-ask" | "charity-thanks" | "charity-reveal" | "pigeon-coo" | "pigeon-scroll" | "bully-taunt" | "bully-sorry" | "bully-cry" | "owl-hoot" | "quiz-right" | "quiz-wrong" | "kitten-meow" | "kitten-drink" | "kitten-pharaoh" | "tell-thunder" | "tell-zap" | "buy-common" | "buy-rare" | "buy-epic" | "buy-legendary" | "streak-7" | "streak-30" | "streak-50" | "streak-100" | "friends-roll" | "friends-match";
 export interface MusicInfo { has: boolean; start: number; end: number; offset_ms: number; volume: number; size: number; updated: string | null }
 
 export const token = {
@@ -290,6 +292,7 @@ export const api = {
   launchFriends: (id: string, at: string | null) => request<FriendQuest>(`/friends/${id}/launch`, send("POST", { at })),
   friendBid: (id: string, count: number) => request<FriendQuest>(`/friends/${id}/bid`, send("POST", { count })),
   closeFriends: (id: string) => request<FriendQuest>(`/friends/${id}/close`, send("POST", {})),
+  friendIntroSeen: (id: string) => request<void>(`/friends/${id}/intro-seen`, send("POST", {})),
   friendsSeen: (id: string) => request<void>(`/friends/${id}/seen`, send("POST", {})),
   deleteFriends: (id: string) => request<{ items: FriendQuest[] }>(`/friends/${id}`, { method: "DELETE" }),
   questInfo: () => request<QuestInfo>("/board/quest-info"),
@@ -298,6 +301,8 @@ export const api = {
   votePoll: (id: string, choices: number[]) => request<Polls>(`/polls/${id}/vote`, send("POST", { choices })),
   closePoll: (id: string, closed: boolean) => request<Polls>(`/polls/${id}`, send("PATCH", { closed })),
   deletePoll: (id: string) => request<Polls>(`/polls/${id}`, { method: "DELETE" }),
+  announceEvent: (id: string) => request<EventsInfo>(`/events/${id}/announce`, send("POST", {})),
+  eventNewsSeen: (id: string) => request<{ ok: boolean }>(`/events/${id}/announce-seen`, send("POST", {})),
   buyFreeze: () => request<Profile>("/board/streak/freeze", send("POST", {})),
   openStreakChest: (id: string) => request<Profile>(`/board/streak/chest/${id}`, send("POST", {})),
   startQuest: (member_id: string) => request<Status>("/board/quest", send("POST", { member_id })),
