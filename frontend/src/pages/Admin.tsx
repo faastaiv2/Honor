@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import OnlineAvatar from "../lib/OnlineAvatar";
-import { Link } from "react-router-dom";
 import RankIcon from "../lib/RankIcon";
 import { api, ApiError, type AdminMember, type BoardRow, type Settings } from "../api";
 import Gem from "../lib/Gem";
@@ -278,6 +277,7 @@ export default function Admin(_props: { info?: TodayInfo | null }) {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [error, setError] = useState("");
   const [toast, setToast] = useToast();
+  const [pwOpen, setPwOpen] = useState(false);
   const [pw, setPw] = useState({ current: "", next: "" });
 
   const reload = useCallback(() => {
@@ -322,42 +322,35 @@ export default function Admin(_props: { info?: TodayInfo | null }) {
           </div>
         </section>
 
-        <aside className="ad-side">
-          <section className="card">
-            <h2>Settings</h2>
-            {settings ? (
-              <form className="ad-form" onSubmit={run(() => api.saveSettings(settings), "Settings saved")}>
-                <Field label="Family time zone" hint="A new day starts at midnight here. Members living elsewhere can have their own (edit the member)">
-                  <select value={settings.timezone} onChange={(e) => setSettings({ ...settings, timezone: e.target.value })}>
-                    {zones.map((z) => <option key={z} value={z}>{z.replace("_", " ")}</option>)}
-                  </select>
-                </Field>
-                <button className="primary">Save settings</button>
-              </form>
-            ) : <p className="note">Loading…</p>}
-          </section>
-
-
-          <section className="card"><h2>🛍️ Shop</h2><p className="note">Item prices and sales are on the Items tab.</p><Link className="an-link" to="/items">Open Items →</Link></section>
-
-          <section className="card">
-            <h2>🔊 Audio</h2>
-            <p className="note">Preview the rank-up films, chests and rewards, and upload their sounds, on the Audio tab.</p>
-            <Link className="an-link" to="/animations">Open Audio →</Link>
-          </section>
-
-          <section className="card">
-            <details className="ad-details">
-              <summary><h2>Your password</h2><span className="note">Change</span></summary>
-              <form className="ad-form" onSubmit={run(async () => { await api.changePassword(pw.current, pw.next); setPw({ current: "", next: "" }); }, "Password changed")}>
-                <Field label="Current password"><input type="password" autoComplete="current-password" required value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} /></Field>
-                <Field label="New password" hint="At least 10 characters"><input type="password" autoComplete="new-password" minLength={10} required value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} /></Field>
-                <button className="primary">Change password</button>
-              </form>
-            </details>
-          </section>
-        </aside>
       </div>
+
+      <section className="ad-set" aria-labelledby="ad-set-h">
+        <h2 id="ad-set-h">⚙️ Settings</h2>
+        <div className="ad-set-row">
+          <span className="ad-set-ico" aria-hidden="true">🌍</span>
+          <div className="ad-set-txt"><b>Family time zone</b><small>A new day starts at midnight here. Members living elsewhere can have their own (Edit on their card).</small></div>
+          {settings ? (
+            <form className="ad-set-ctl" onSubmit={run(() => api.saveSettings(settings), "Time zone saved")}>
+              <select aria-label="Family time zone" value={settings.timezone} onChange={(e) => setSettings({ ...settings, timezone: e.target.value })}>
+                {zones.map((z) => <option key={z} value={z}>{z.replace("_", " ")}</option>)}
+              </select>
+              <button className="primary">Save</button>
+            </form>
+          ) : <span className="note">Loading…</span>}
+        </div>
+        <div className={`ad-set-row${pwOpen ? " open" : ""}`}>
+          <span className="ad-set-ico" aria-hidden="true">🔒</span>
+          <div className="ad-set-txt"><b>Your password</b><small>The password you sign in to the admin side with.</small></div>
+          <div className="ad-set-ctl"><button onClick={() => setPwOpen((x) => !x)} aria-expanded={pwOpen}>{pwOpen ? "Cancel" : "Change"}</button></div>
+          {pwOpen && (
+            <form className="ad-set-pw" onSubmit={run(async () => { await api.changePassword(pw.current, pw.next); setPw({ current: "", next: "" }); setPwOpen(false); }, "Password changed")}>
+              <label>Current password<input type="password" autoComplete="current-password" required value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} /></label>
+              <label><span>New password <small>· at least 10 characters</small></span><input type="password" autoComplete="new-password" minLength={10} required value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} /></label>
+              <button className="primary">Change password</button>
+            </form>
+          )}
+        </div>
+      </section>
 
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>

@@ -4492,3 +4492,23 @@ nav.tabs .who .help-btn { font-weight: 700; }
 .cp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .cp-head h2 { margin: 0; } .cp-head .note { margin: 4px 0 0; } .cp-head > button { flex: none; white-space: nowrap; }
 .cp-admin .cp-form { margin-top: 12px; }
+
+/* Members page: everything full width, settings neatly at the bottom */
+.ad .ad-cols { display: block; }
+.ad-set { margin: 22px 0 8px; padding: 6px 0 0; }
+.ad-set > h2 { margin: 0 0 10px; }
+.ad-set-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 14px 16px; background: var(--paper); border: 1px solid var(--line); }
+.ad-set-row:first-of-type { border-radius: 18px 18px 0 0; }
+.ad-set-row:last-of-type { border-radius: 0 0 18px 18px; }
+.ad-set-row + .ad-set-row { border-top: 0; }
+.ad-set-ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: var(--soft); }
+.ad-set-txt { display: grid; gap: 2px; min-width: 0; } .ad-set-txt small { color: var(--mute); line-height: 1.35; }
+.ad-set-ctl { display: flex; gap: 8px; align-items: center; }
+.ad-set-ctl select { max-width: 200px; }
+.ad-set-pw { grid-column: 1 / -1; display: grid; gap: 10px; padding-top: 6px; }
+.ad-set-pw label { display: grid; gap: 4px; font-weight: 700; } .ad-set-pw small { color: var(--mute); font-weight: 600; }
+.ad-set-pw > button { justify-self: start; }
+@media (max-width: 560px) {
+  .ad-set-row { grid-template-columns: auto 1fr; }
+  .ad-set-ctl { grid-column: 1 / -1; } .ad-set-ctl select { flex: 1; max-width: none; }
+}
