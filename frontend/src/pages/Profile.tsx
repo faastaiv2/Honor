@@ -10,6 +10,7 @@ import RarityBadge from "../lib/RarityBadge";
 import ThemePreview from "../lib/ThemePreview";
 import PurchaseShow, { rarityOf } from "../lib/PurchaseShow";
 import SaverBuy from "../lib/SaverBuy";
+import FreezeBuy from "../lib/FreezeBuy";
 import SaverIcon from "../lib/SaverIcon";
 import NameStudio from "../lib/NameStudio";
 import { notifyChanged, useToast } from "../lib/events";
@@ -39,6 +40,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
   const [toast, setToast] = useToast();
   const [sel, setSel] = useState<{ kind: Kind; item: ShopItem } | null>(null);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
+  const [freezeShow, setFreezeShow] = useState<{ have: number; max: number } | null>(null);
   const [saverShow, setSaverShow] = useState<{ have: number; max: number } | null>(null);
   const [bought, setBought] = useState<{ kind: Kind; item: ShopItem } | null>(null);
   // Opened from the "set your avatar" reminder: point at the pictures until one is on.
@@ -166,7 +168,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
                   <small>{si.freezes}/{si.freeze_max}</small>
                 </span>
                 <button className="pu-buy" disabled={full || p.gems.balance < si.freeze_price}
-                  onClick={async () => { try { setP(await api.buyFreeze()); setToast("❄️ Streak freeze ready"); notifyChanged(); } catch (e) { setError(e instanceof Error ? e.message : "Could not buy it"); } }}>
+                  onClick={async () => { try { const np = await api.buyFreeze(); setP(np); setFreezeShow({ have: np.streak_info?.freezes ?? 1, max: np.streak_info?.freeze_max ?? 2 }); notifyChanged(); } catch (e) { setError(e instanceof Error ? e.message : "Could not buy it"); } }}>
                   {full ? "Full" : <>{si.freeze_was && si.freeze_was > si.freeze_price && <s className="sale-was">{si.freeze_was}</s>}{si.freeze_price} <Gem /></>}</button>
               </div>); })()}
             {p.saver_price !== undefined && (() => { const have = p.savers ?? 0, max = p.saver_max ?? 3, full = have >= max; return (
@@ -278,6 +280,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
           onWear={lockedLook ? undefined : () => { setBought(null); void use(kind, item.key, item.name); }}
           onClose={() => { setBought(null); setToast(`${item.name} is yours! −${item.price} gems`); }} />;
       })()}
+      {freezeShow && <FreezeBuy have={freezeShow.have} max={freezeShow.max} streak={p.streak_info?.current ?? p.streak ?? 0} onDone={() => { setFreezeShow(null); setToast("❄️ Streak Freeze ready"); }} />}
       {saverShow && <SaverBuy have={saverShow.have} max={saverShow.max} onDone={() => { setSaverShow(null); setToast("⏰ Task Saver ready"); }} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>

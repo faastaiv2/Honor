@@ -6,8 +6,8 @@ import { playSound } from "./sounds";
 /**
  * The show after buying a Task Saver (~3.7 s, then a card) — "turn back time":
  *  - the screen goes deep indigo; a big clock spins its hands backwards ("Rewinding…") inside swirling time rings;
- *  - the clock shrinks away and a missed task drops in with a red ✗;
- *  - a gold SAVED stamp slams down on it (the screen shakes), the ✗ becomes a ✓, gold sparks fly;
+ *  - the clock shrinks away and a greyed-out calendar page for the missed day drops in;
+ *  - a gold SAVED stamp slams down on it (the screen shakes), the page lights up in colour, gold sparks fly;
  *  - a spinning gold Saver coin flips in and drops into your slots, which fill to the new count.
  */
 const STEPS: [number, string][] = [[0, "rewind"], [1500, "task"], [2050, "stamp"], [2900, "coin"], [3700, "done"]];
@@ -32,6 +32,7 @@ function Coin({ size }: { size: number }) {
 
 export default function SaverBuy({ have, max, onDone }: { have: number; max: number; onDone: () => void }) {
   const [step, setStep] = useState("rewind");
+  const [day] = useState(() => new Date(Date.now() - 864e5));  // the missed day (yesterday)
   useEffect(() => {
     void playSound("saver-buy");
     const ts = STEPS.map(([at, s]) => window.setTimeout(() => setStep(s), at));
@@ -58,8 +59,8 @@ export default function SaverBuy({ have, max, onDone }: { have: number; max: num
         </div>
 
         <div className="svb-task">
-          <span className="svb-box"><b className="svb-x">✗</b><b className="svb-tick">✓</b></span>
-          <span className="svb-lines"><i /><i /></span>
+          <span className="svb-cal"><i className="svb-cal-top"><em /><em /></i><b>{day.getDate()}</b><small>{day.toLocaleDateString(undefined, { weekday: "long" })}</small></span>
+          <span className="svb-missed">Missed</span>
           <span className="svb-stamp">SAVED</span>
           <div className="svb-sparks">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}</div>
         </div>

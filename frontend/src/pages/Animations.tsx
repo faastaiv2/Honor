@@ -16,6 +16,7 @@ import KittenScene from "../lib/Kitten";
 import GobiSplat from "../lib/GobiSplat";
 import RankIcon from "../lib/RankIcon";
 import SaverBuy from "../lib/SaverBuy";
+import FreezeBuy from "../lib/FreezeBuy";
 import { playMusic, playSound, resetSounds, seedSound, stopMusic, warmSounds } from "../lib/sounds";
 import { useToast } from "../lib/events";
 import QuestFilm from "./QuestFilm";
@@ -45,7 +46,7 @@ const MOMENT: Partial<Record<SoundKey, string>> = {
   achievement: "the reward appears", "event-win": "the prize chest appears",
 };
 
-type Preview = { kind: "goblins" } | { kind: "quest" } | { kind: "rank"; tier: Tier } | { kind: "chest" } | { kind: "gems" } | { kind: "achievement" } | { kind: "win" } | { kind: "godfather" } | { kind: "shaytan" } | { kind: "splat" } | { kind: "cheer" } | { kind: "charity" } | { kind: "pigeon" } | { kind: "bully" } | { kind: "quiz" } | { kind: "kitten" } | { kind: "buy"; rarity: Rarity } | { kind: "streak"; days: number } | { kind: "friends" } | { kind: "saver" };
+type Preview = { kind: "goblins" } | { kind: "quest" } | { kind: "rank"; tier: Tier } | { kind: "chest" } | { kind: "gems" } | { kind: "achievement" } | { kind: "win" } | { kind: "godfather" } | { kind: "shaytan" } | { kind: "splat" } | { kind: "cheer" } | { kind: "charity" } | { kind: "pigeon" } | { kind: "bully" } | { kind: "quiz" } | { kind: "kitten" } | { kind: "buy"; rarity: Rarity } | { kind: "streak"; days: number } | { kind: "friends" } | { kind: "saver" } | { kind: "freeze" };
 
 /** One sound slot: upload, test, start point, volume, remove. */
 function SoundSlot({ k, label, when, info, onChange, onError, onDone }: {
@@ -284,9 +285,13 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
         <>{slot("friends-roll", "The roll", "Plays as the show starts and the faces roll")}
           {slot("friends-match", "It's your friend!", "Plays when the reel stops on your friend")}</>)}
 
-      {card("⏰", "Task Saver bought", "Buying a Task Saver in the shop: a clock spins backwards (“Rewinding…”), a missed task drops in, a gold SAVED stamp slams onto it and turns the ✗ into a ✓, then a gold Saver coin flips in and drops into your slots.",
+      {card("⏰", "Task Saver bought", "Buying a Task Saver in the shop: a clock spins backwards (“Rewinding…”), the missed day’s calendar page drops in greyed out, a gold SAVED stamp slams onto it and it lights up in colour, then a gold Saver coin flips in and drops into your slots.",
         () => setPreview({ kind: "saver" }),
         slot("saver-buy", "Saver bought", "Plays as the show starts"))}
+
+      {card("❄️", "Streak Freeze bought", "Buying a Streak Freeze in the shop: snow falls, your streak flame flickers with its day count, frost creeps in from every side and a block of ice freezes around the flame to keep it safe, then a snowflake burst and your freeze slots fill.",
+        () => setPreview({ kind: "freeze" }),
+        slot("freeze-buy", "Freeze bought", "Plays as the show starts"))}
 
       {card("🏅", "Achievement collected", "Collecting an achievement's gems in the Achievements tab.", () => setPreview({ kind: "achievement" }),
         slot("achievement", "New achievement", "Plays only when a new achievement pops up, not when its gems are collected"))}
@@ -297,6 +302,7 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
       {preview?.kind === "buy" && <PurchaseShow rarity={preview.rarity} name={{ common: "Otter", rare: "Red Panda", epic: "Moon Rabbit", legendary: "Celestial Lion" }[preview.rarity]}
         art={<RarityBadge pic={{ common: "otter", rare: "redpanda", epic: "moonrabbit", legendary: "celestiallion" }[preview.rarity]} rarity={preview.rarity} size={96} />}
         onClose={() => setPreview(null)} />}
+      {preview?.kind === "freeze" && <FreezeBuy have={1} max={2} streak={12} onDone={() => setPreview(null)} />}
       {preview?.kind === "saver" && <SaverBuy have={2} max={3} onDone={() => setPreview(null)} />}
       {preview?.kind === "kitten" && <KittenScene name="Preview" balance={120} preview onDone={() => setPreview(null)} />}
       {preview?.kind === "bully" && <BullyScene name="Preview" balance={100} preview onDone={() => setPreview(null)} />}
