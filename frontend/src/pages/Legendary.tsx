@@ -183,7 +183,7 @@ function QuestAdmin({ info, reload }: { info: QuestInfo; reload: () => void }) {
 }
 
 /** 👑 The Legendary quest: what it is, the prize, the tasks on the quest, and who is on it. */
-export default function Legendary() {
+export default function Legendary({ embedded = false }: { embedded?: boolean }) {
   const { viewer } = useAuth();
   const admin = !!viewer?.is_admin;
   const [info, setInfo] = useState<QuestInfo | null>(null);
@@ -203,7 +203,7 @@ export default function Legendary() {
 
   return (
     <section className="lq">
-      <div className="lq-hero">
+      {!embedded && <div className="lq-hero">
         <div className="lq-rays" aria-hidden="true" />
         <RankIcon rank="legendary" size={84} className="lq-crest" />
         <h2>The Legendary Quest</h2>
@@ -214,7 +214,13 @@ export default function Legendary() {
             {info.day_gems > 0 && <span><b>+{info.day_gems}</b> <Gem /> every perfect quest day</span>}
           </div>
         )}
-      </div>
+      </div>}
+      {embedded && info && (
+        <div className="lq-prizes lq-prizes-flat">
+          <span><b>+{info.prize}</b> <Gem /> for reaching Legendary</span>
+          {info.day_gems > 0 && <span><b>+{info.day_gems}</b> <Gem /> every perfect quest day</span>}
+        </div>
+      )}
       {error && <p className="err">{error}</p>}
       {!info ? <p className="note">Loading…</p> : (
         <>

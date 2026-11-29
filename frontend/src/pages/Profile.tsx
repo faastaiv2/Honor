@@ -31,6 +31,7 @@ const RARITY = [
 export default function ProfilePage({ info }: { info: TodayInfo | null }) {
   const [p, setP] = useState<Profile | null>(null);
   const [tab, setTab] = useState<Kind>("avatar");
+  const [nameTab, setNameTab] = useState(false);
   const [error, setError] = useState("");
   const [toast, setToast] = useToast();
   const [sel, setSel] = useState<{ kind: Kind; item: ShopItem } | null>(null);
@@ -163,7 +164,35 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
         </div>
       )}
 
-      {p.name_styles && (
+
+      {/* the shop */}
+      <div className="av-tabs" role="tablist" aria-label="Shop">
+        {TABS.map((x) => (
+          <button key={x.kind} role="tab" aria-selected={!nameTab && tab === x.kind} className={`av-tab${!nameTab && tab === x.kind ? " on" : ""}`} onClick={() => { setTab(x.kind); setNameTab(false); setSel(null); }}>
+            <span className="av-tab-ico" aria-hidden="true">{x.icon}</span>
+            <b>{x.label}</b>
+            <small>{owned(x.kind)}/{sorted[x.kind].length}</small>
+            {newIn(x.kind) > 0 && <i className="red-dot" aria-label={`${newIn(x.kind)} new`} />}
+          </button>
+        ))}
+        {p.name_styles && (
+          <button role="tab" aria-selected={nameTab} className={`av-tab${nameTab ? " on" : ""}`} onClick={() => { setNameTab(true); setSel(null); }}>
+            <span className="av-tab-ico" aria-hidden="true">✨</span>
+            <b>Name style</b>
+            <small>{p.name_styles.filter((x) => x.owned).length}/{p.name_styles.length}</small>
+          </button>
+        )}
+      </div>
+
+      {guide && tab === "avatar" && (
+        <div className="av-guide" role="status">
+          <span className="av-guide-hand" aria-hidden="true">👇</span>
+          <p>{sel?.kind === "avatar" && sel.item.available ? <>Nice pick! Now press <b>Wear it</b> ✨</>
+            : <>Tap a picture with <b>Yours</b> on it to try it on, then press <b>Wear it</b>. Others you can buy with gems.</>}</p>
+          <button aria-label="Close" onClick={() => setGuide(false)}>✕</button>
+        </div>
+      )}
+      {nameTab && p.name_styles && (
         <section className="ns-shop" aria-label="Name style">
           <h3>✨ Name style <small>How your name looks on the leaderboard and home page</small></h3>
           <div className="ns-grid">
@@ -184,28 +213,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
           </div>
         </section>
       )}
-
-      {/* the shop */}
-      <div className="av-tabs" role="tablist" aria-label="Shop">
-        {TABS.map((x) => (
-          <button key={x.kind} role="tab" aria-selected={tab === x.kind} className={`av-tab${tab === x.kind ? " on" : ""}`} onClick={() => { setTab(x.kind); setSel(null); }}>
-            <span className="av-tab-ico" aria-hidden="true">{x.icon}</span>
-            <b>{x.label}</b>
-            <small>{owned(x.kind)}/{sorted[x.kind].length}</small>
-            {newIn(x.kind) > 0 && <i className="red-dot" aria-label={`${newIn(x.kind)} new`} />}
-          </button>
-        ))}
-      </div>
-
-      {guide && tab === "avatar" && (
-        <div className="av-guide" role="status">
-          <span className="av-guide-hand" aria-hidden="true">👇</span>
-          <p>{sel?.kind === "avatar" && sel.item.available ? <>Nice pick! Now press <b>Wear it</b> ✨</>
-            : <>Tap a picture with <b>Yours</b> on it to try it on, then press <b>Wear it</b>. Others you can buy with gems.</>}</p>
-          <button aria-label="Close" onClick={() => setGuide(false)}>✕</button>
-        </div>
-      )}
-      <section className={`av-shelf ${tab}${guide && tab === "avatar" ? " guiding" : ""}`}>
+      {!nameTab && <section className={`av-shelf ${tab}${guide && tab === "avatar" ? " guiding" : ""}`}>
         {tab === "avatar" && (
           <button className={`av-item plain${!mine.avatar ? " on" : ""}`} disabled={shamed} onClick={() => use("avatar", "", "Plain picture")}>
             <span className="av-face">👤</span><span className="av-name">Plain</span>
@@ -244,7 +252,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
             </Fragment>
           );
         })}
-      </section>
+      </section>}
 
       {/* the try-on bar */}
       {sel && (

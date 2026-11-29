@@ -45,7 +45,7 @@ function Perks({ view, canAct }: { view: DayView; canAct: boolean }) {
       {st.quest.broken_on && !st.quest.active && st.tier.key !== "bronze" && <p className="note">The last Legendary quest ended on {fmt(st.quest.broken_on, { day: "numeric", month: "short" })}.</p>}
       {st.banned && <p className="note">Legendary Honor was lost and cannot be received again.</p>}
       {(st.can_start_quest || st.quest.active) && canAct && (
-        <Link to="/legendary" className="quest lq-link"><RankIcon rank="legendary" /> {st.quest.active ? "Your Legendary quest" : <><b>The Legendary quest is open to you.</b> See the rules and start</>} →</Link>
+        <Link to="/ranks?rank=legendary" className="quest lq-link"><RankIcon rank="legendary" /> {st.quest.active ? "Your Legendary quest" : <><b>The Legendary quest is open to you.</b> See the rules and start</>} →</Link>
       )}
     </div>
   );

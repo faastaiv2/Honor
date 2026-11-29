@@ -5,6 +5,8 @@ import Gem from "../lib/Gem";
 import Avatar from "../lib/Avatar";
 import ThemePreview from "../lib/ThemePreview";
 import { api, type Profile, type Tier, type TodayInfo } from "../api";
+import { useSearchParams } from "react-router-dom";
+import Legendary from "./Legendary";
 import { useAuth } from "../auth";
 
 /**
@@ -92,7 +94,8 @@ export default function Benefits({ info }: { info: TodayInfo | null }) {
   const tiers = (info?.tiers ?? []).filter((t) => t.key !== "low");
   const current = p?.tier;
   const curIdx = current ? tiers.findIndex((t) => t.key === current.key) : -1;
-  const [pick, setPick] = useState<string | null>(null);
+  const [params] = useSearchParams();
+  const [pick, setPick] = useState<string | null>(() => params.get("rank"));
   const shown = tiers.find((t) => t.key === pick) ?? (curIdx >= 0 ? tiers[curIdx] : tiers[0]);
   const shownIdx = shown ? tiers.indexOf(shown) : -1;
   const stateOf = (i: number): "done" | "here" | "ahead" | "" => (curIdx < 0 ? "" : i < curIdx ? "done" : i === curIdx ? "here" : "ahead");
@@ -152,20 +155,28 @@ export default function Benefits({ info }: { info: TodayInfo | null }) {
             <button aria-label="Next rank" disabled={shownIdx >= tiers.length - 1} onClick={() => setPick(tiers[shownIdx + 1].key)}>›</button>
           </div>
         </div>
+        {(() => { const lt = tiers.find((t) => t.key === "legendary"); if (!lt) return null; const i = tiers.indexOf(lt); return (
+          <button role="tab" aria-selected={shown.key === "legendary"} className={`bx-legend${shown.key === "legendary" ? " on" : ""} ${stateOf(i)}`} onClick={() => setPick("legendary")}>
+            <span className="bx-legend-rays" aria-hidden="true" />
+            <RankIcon rank="legendary" size={54} />
+            <span className="bx-legend-txt"><b>Legendary</b><small>{stateOf(i) === "here" ? "You are Legendary 👑" : "The highest honor · the Legendary quest"}</small></span>
+            <span className="bx-legend-go" aria-hidden="true">›</span>
+          </button>); })()}
         <div className="bx-strip" ref={strip} role="tablist" aria-label="Ranks">
-          {tiers.map((t, i) => (
+          {tiers.filter((t) => t.key !== "legendary").map((t) => { const i = tiers.indexOf(t); return (
             <button key={t.key} role="tab" aria-selected={t.key === shown.key} className={`bx-chip ${stateOf(i)}${t.key === shown.key ? " on" : ""}`}
               style={{ ["--tc" as string]: t.color }} onClick={() => setPick(t.key)}>
               <RankIcon rank={t.key} size={40} />
               <small>{t.name}</small>
               {stateOf(i) === "here" && <em>You</em>}
             </button>
-          ))}
+          ); })}
         </div>
         <RankDetail t={shown} state={stateOf(shownIdx)} needed={shown.min ? shown.min - level : undefined} avatar={avatar} />
       </section>
 
-      <section className="card bx-tasks" style={{ ["--tc" as string]: shown.color }}>
+      {shown.key === "legendary" && <section className="bx-quest"><Legendary embedded /></section>}
+      {shown.key !== "legendary" && <section className="card bx-tasks" style={{ ["--tc" as string]: shown.color }}>
         <h2><RankIcon rank={shown.key} size={30} /> Daily tasks at {shown.name}</h2>
         {!rankTasks ? <p className="note">Loading…</p> : (() => {
           const key = shown.key === "member" || shown.key === "low" ? "bronze" : shown.key;
@@ -192,7 +203,7 @@ export default function Benefits({ info }: { info: TodayInfo | null }) {
             </>
           );
         })()}
-      </section>
+      </section>}
 
       <section className="card bx-earn">
         <h2>Ways to earn gems</h2>

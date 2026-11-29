@@ -38,11 +38,10 @@ const Benefits = lazyPage(() => import("./pages/Benefits"));
 const Tasks = lazyPage(() => import("./pages/Tasks"));
 const NewsPage = lazyPage(() => import("./pages/News"));
 const TestsPage = lazyPage(() => import("./pages/Tests"));
-const LegendaryPage = lazyPage(() => import("./pages/Legendary"));
 
 
 const PAGE_NAMES: Record<string, string> = { "/": "Today", "/leaderboard": "Leaderboard", "/achievements": "Achievements", "/news": "Community",
-  "/events": "Events", "/profile": "Avatar shop", "/ranks": "Ranks", "/legendary": "Legendary" };
+  "/events": "Events", "/profile": "Avatar shop", "/ranks": "Ranks" };
 
 export default function App() {
   const { viewer, loading, signOut } = useAuth();
@@ -135,7 +134,6 @@ export default function App() {
             {!viewer.is_admin && <NavLink to="/achievements">Achievements{achReady > 0 && <i className="red-dot" aria-label={`${achReady} ready to collect`} />}</NavLink>}
             <NavLink to="/news">Community{unread > 0 && <span className="nbadge" aria-label={`${unread} new`}>{unread}</span>}</NavLink>
             <NavLink to="/events">Events{friendsNew > 0 && <i className="red-dot" aria-label="Friends quest: something new" />}</NavLink>
-            <NavLink to="/legendary">👑 Legendary</NavLink>
             {viewer.is_admin ? <NavLink to="/history">History</NavLink> : <NavLink to="/profile">Avatar{shopNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>}
             <NavLink to="/ranks">Ranks</NavLink>
             {viewer.is_admin && <NavLink to="/tasks">Tasks</NavLink>}
@@ -196,7 +194,7 @@ export default function App() {
             <Route path="/events" element={<Events />} />
             <Route path="/friends" element={<Navigate to="/events?tab=friends" />} />
             <Route path="/polls" element={<Navigate to="/news" />} />
-            <Route path="/legendary" element={<LegendaryPage />} />
+            <Route path="/legendary" element={<Navigate to="/ranks?rank=legendary" />} />
             <Route path="/news" element={<NewsPage admin={viewer.is_admin} />} />
             <Route path="/achievements" element={viewer.is_admin ? <Navigate to="/" /> : <Achievements />} />
             <Route path="/rules" element={<Navigate to="/ranks" />} />
