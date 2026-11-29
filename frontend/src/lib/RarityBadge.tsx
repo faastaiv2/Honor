@@ -36,6 +36,8 @@ export default function RarityBadge({ pic, rarity = "common", locked = false, si
   const crystal = r === "legendary";
   return (
     <span className={`rb rb-${r}${locked ? " locked" : ""}`} style={{ width: size, height: size }} aria-hidden="true">
+      {/* The picture is HTML under the ring (not an SVG foreignObject: iPhones draw those in the wrong place). */}
+      <span className="rb-pic" style={{ left: `${((60 - (R - W / 2)) / 120) * 100}%`, top: `${((60 - (R - W / 2)) / 120) * 100}%`, width: `${((R - W / 2) * 2 / 120) * 100}%`, height: `${((R - W / 2) * 2 / 120) * 100}%` }}><Picture name={pic} /></span>
       <svg viewBox="-60 -60 120 120" width="100%" height="100%">
         <defs>
           <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
@@ -64,9 +66,6 @@ export default function RarityBadge({ pic, rarity = "common", locked = false, si
         </g>}
         {/* the picture */}
         <g clipPath={`url(#${id}-clip)`}>
-          <foreignObject x={-(R - W / 2)} y={-(R - W / 2)} width={(R - W / 2) * 2} height={(R - W / 2) * 2}>
-            <div className="rb-pic"><Picture name={pic} /></div>
-          </foreignObject>
           {locked && <circle r={R} fill={m.inner} opacity=".45" />}
           <circle r={R - W / 2} fill="none" stroke="#0006" strokeWidth="3" />
         </g>

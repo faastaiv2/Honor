@@ -151,13 +151,12 @@ function EventEditor({ data, ev, onSaved, onCancel, onError }: {
     day: ev.day, open_day: ev.open_day || ev.day, title: ev.title, prompt: ev.prompt, opens: ev.opens, closes: ev.closes,
     prize1: ev.prizes["1"], prize2: ev.prizes["2"], prize3: ev.prizes["3"], fee: ev.fee, banner: ev.banner,
   } : (() => {
-    // Post it now; by default art can be sent all of Friday and Saturday (the Friday before the suggested Saturday).
-    const fri = new Date(`${data.suggested_day}T12:00:00`); fri.setDate(fri.getDate() - 1);
-    const friIso = `${fri.getFullYear()}-${String(fri.getMonth() + 1).padStart(2, "0")}-${String(fri.getDate()).padStart(2, "0")}`;
-    return { day: data.suggested_day, open_day: friIso < data.today ? data.today : friIso, title: "Art Tournament", prompt: "", opens: "00:00", closes: "23:59",
+    // Post it now (the theme shows straight away, so the kids can prepare all week); art can be sent on Saturday only.
+    return { day: data.suggested_day, open_day: data.suggested_day, title: "Art Tournament", prompt: "", opens: "00:00", closes: "23:59",
       prize1: 100, prize2: 50, prize3: 25, fee: 0, banner: "sunset" };
   })());
   const [upload, setUpload] = useState<string | null>(null);
+  const [severalDays, setSeveralDays] = useState(() => !!ev && !!ev.open_day && ev.open_day !== ev.day);
   const [busy, setBusy] = useState(false);
   const upFile = useRef<HTMLInputElement>(null);
   const set = <K extends keyof ArtEventIn>(k: K, v: ArtEventIn[K]) => setF((o) => ({ ...o, [k]: v }));
@@ -191,25 +190,33 @@ function EventEditor({ data, ev, onSaved, onCancel, onError }: {
       <div className="ad-two">
         <label className="field"><span className="field-label">Name</span><input required maxLength={80} value={f.title} onChange={(e) => set("title", e.target.value)} /></label>
       </div>
-      <p className="field-hint ev-post-note">📣 The kids see the theme as soon as you create it, so post it early in the week. Art can only be sent between the times below: Friday to Saturday unless you change it.</p>
-      <div className="field">
-        <span className="field-label">📬 Submissions open · {fmt(f.open_day, { weekday: "long", day: "numeric", month: "long" })}</span>
-        <DayPick value={f.open_day} today={data.today} label="Day submissions open" min={ev ? undefined : data.today}
-          onChange={(d) => setF((o) => ({ ...o, open_day: d, day: o.day < d ? d : o.day }))} />
-        <label className="field ev-time"><span className="field-label">at</span><input type="time" required value={f.opens} onChange={(e) => set("opens", e.target.value)} aria-label="Opens at" /></label>
+      <div className="ev-steps">
+        <div className="ev-step"><span>1</span><div><b>📣 The theme shows now</b><small>As soon as you post it, the kids see the name and theme so they can prepare all week.</small></div></div>
+        <div className="ev-step"><span>2</span><div><b>📬 Sending art opens on {fmt(f.open_day, { weekday: "long", day: "numeric", month: "short" })}</b><small>Only then can they send their picture. Usually Saturday.</small></div></div>
       </div>
+      <label className="field"><span className="field-label">Theme for the kids (what to make)</span>
+        <input maxLength={200} placeholder="e.g. Draw your favourite animal" value={f.prompt} onChange={(e) => set("prompt", e.target.value)} /></label>
       <div className="field">
-        <span className="field-label">🏁 Submissions close · {fmt(f.day, { weekday: "long", day: "numeric", month: "long" })}</span>
-        <DayPick value={f.day} today={data.today} label="Day submissions close" min={f.open_day} onChange={(d) => set("day", d)} />
-        <label className="field ev-time"><span className="field-label">at</span><input type="time" required value={f.closes} onChange={(e) => set("closes", e.target.value)} aria-label="Closes at" /></label>
+        <span className="field-label">📬 Day they can send their art</span>
+        <DayPick value={f.open_day} today={data.today} label="Submission day" min={ev ? undefined : data.today}
+          onChange={(d) => setF((o) => ({ ...o, open_day: d, day: severalDays ? (o.day < d ? d : o.day) : d }))} />
+        <div className="ev-times">
+          <label className="field ev-time"><span className="field-label">from</span><input type="time" required value={f.opens} onChange={(e) => set("opens", e.target.value)} aria-label="Opens at" /></label>
+          {!severalDays && <label className="field ev-time"><span className="field-label">until</span><input type="time" required value={f.closes} onChange={(e) => set("closes", e.target.value)} aria-label="Closes at" /></label>}
+        </div>
+        {!severalDays && <button type="button" className="link ev-more" onClick={() => setSeveralDays(true)}>Let them send over more than one day…</button>}
       </div>
+      {severalDays && <div className="field">
+        <span className="field-label">🏁 Last day to send · {fmt(f.day, { weekday: "long", day: "numeric", month: "long" })}</span>
+        <DayPick value={f.day} today={data.today} label="Last day to send" min={f.open_day} onChange={(d) => set("day", d)} />
+        <label className="field ev-time"><span className="field-label">until</span><input type="time" required value={f.closes} onChange={(e) => set("closes", e.target.value)} aria-label="Closes at" /></label>
+        <button type="button" className="link ev-more" onClick={() => { setSeveralDays(false); setF((o) => ({ ...o, day: o.open_day })); }}>Just one day</button>
+      </div>}
       <p className={`ev-tz${f.day === data.today && f.closes <= data.clock ? " over" : ""}`}>
         {f.day === data.today && f.closes <= data.clock
           ? <>⚠️ It's already {ampm(data.clock)} now ({data.timezone} time), so this would close straight away. Pick a later closing time or another day. If {ampm(data.clock)} is the wrong time, change the time zone in Admin → Settings.</>
           : <>🕐 Times are in {data.timezone} time · it's {ampm(data.clock)} now</>}
       </p>
-      <label className="field"><span className="field-label">Theme for the kids (optional)</span>
-        <input maxLength={200} placeholder="e.g. Draw your favourite animal" value={f.prompt} onChange={(e) => set("prompt", e.target.value)} /></label>
 
       <fieldset className="ev-fs">
         <legend>Prizes</legend>
@@ -386,7 +393,8 @@ function ArtEvents() {
           <p className="ev-kicker">{data.open ? `Open now · until ${closesWhen(data.event!, data.today)}` : `Opens ${opensWhen(hero, data.today)}${oneDay(hero) && !allDay(hero) ? ` · until ${ampm(hero.closes)}` : !oneDay(hero) ? ` · closes ${closesWhen(hero, data.today)}` : ""}`}</p>
           <h1>{hero.title}</h1>
           {hero.prompt ? <p className="ev-theme">Theme: <b>{hero.prompt}</b></p> : null}
-          <p className="ev-sub">Make something beautiful, take a photo and send it in. The best three win gems!</p>
+          <p className="ev-sub">{data.open ? "Make something beautiful, take a photo and send it in. The best three win gems!"
+            : <>Start making it now: you have until it opens to prepare. Then send a photo of it on {opensWhen(hero, data.today)}. The best three win gems!</>}</p>
           <div className="ev-prizes">
             <span className="gold">🥇 1st <b>{prizes["1"]}</b> <Gem /></span>
             <span className="silver">🥈 2nd <b>{prizes["2"]}</b> <Gem /></span>
@@ -404,7 +412,7 @@ function ArtEvents() {
       {!data.open ? (
         <section className="card ev-closed">
           {data.next ? <>
-            <h2>🔒 Opens {opensWhen(data.next, data.today)}</h2>
+            <h2>🎨 Prepare now · sending opens {opensWhen(data.next, data.today)}</h2>
             <Countdown day={data.next.open_day} at={data.next.opens} skew={boardSkew(data.today, data.clock)} onEnd={load} />
             {!isAdmin && <button className="ev-enter" disabled>📷 Enter the tournament<small>Opens {opensWhen(data.next, data.today)}</small></button>}
             <p className="note">{data.next.prompt ? <>Get ready now: <b>{data.next.prompt}</b></> : <>Get your entry for {data.next.title} ready now.</>}</p>

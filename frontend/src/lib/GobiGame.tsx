@@ -152,11 +152,9 @@ export default function GobiGame({ name, avatar, frame, color, onHit, onClose, t
   return createPortal(
     <div className="gobi" role="dialog" aria-modal="true" aria-label={`Launch a gobi at ${name}`}>
       <div className="gobi-box">
-      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className="gobi-stage" onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="gobi-stage" aria-hidden="true">
         <defs>
-          <linearGradient id="gobi-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff0a0" /><stop offset=".5" stopColor="#e8a317" /><stop offset="1" stopColor="#a86a00" /></linearGradient>
           <linearGradient id="gobi-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7ec8ff" /><stop offset=".7" stopColor="#d8f0ff" /><stop offset="1" stopColor="#f4fbff" /></linearGradient>
-          <clipPath id="gobi-target"><circle r={TARGET_R} /></clipPath>
         </defs>
         <rect width={W} height={H} fill="url(#gobi-sky)" />
         {[[60, 70, 1], [280, 50, .8], [200, 230, .7]].map(([x, y, s], i) => (
@@ -175,12 +173,24 @@ export default function GobiGame({ name, avatar, frame, color, onHit, onClose, t
             return <path key={i} d={`M${W / 2 - hw} ${y} h${hw * 2}`} stroke="#8a6a3a" strokeWidth="1.5" opacity=".35" />; })}
           <ellipse cx={target.x} cy={LANE_END + 40} rx="34" ry="7" fill="#0003" />
         </g>}
+      </svg>
+      {/* The target's face is HTML between the two drawings (iPhones put SVG foreignObject content in the wrong place). */}
+      {lane && targetArt ? (
+        <div className="gobi-face-layer" style={{ left: `${((target.x - 58) / W) * 100}%`, top: `${((target.y - 82) / H) * 100}%`, width: `${(116 / W) * 100}%`, height: `${(140 / H) * 100}%` }}>
+          <div className="gobi-standing">{targetArt}</div>
+        </div>
+      ) : (
+        <div className="gobi-face-layer" style={{ left: `${((target.x - TARGET_R - 12) / W) * 100}%`, top: `${((target.y - TARGET_R - 12) / H) * 100}%`, width: `${((TARGET_R + 12) * 2 / W) * 100}%`, height: `${((TARGET_R + 12) * 2 / H) * 100}%` }}>
+          <div className="gobi-face">{targetArt ?? <Avatar avatar={avatar} color={color} frame={frame} size={TARGET_R * 2} />}</div>
+        </div>
+      )}
+      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className="gobi-stage gobi-top" onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+        <defs>
+          <linearGradient id="gobi-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff0a0" /><stop offset=".5" stopColor="#e8a317" /><stop offset="1" stopColor="#a86a00" /></linearGradient>
+        </defs>
         {/* the target: the person on the Pillar of Shame (or whoever stands at the end of the lane) */}
         {lane && targetArt ? (
           <g transform={`translate(${target.x} ${target.y})`}>
-            <foreignObject x={-58} y={-82} width={116} height={140}>
-              <div className="gobi-standing">{targetArt}</div>
-            </foreignObject>
             <text y={TARGET_R + 34} textAnchor="middle" className="gobi-name">{name}</text>
             {splat && <g className="gobi-splat" transform="translate(0 -24)">
               {Array.from({ length: 12 }, (_, i) => {
@@ -194,9 +204,6 @@ export default function GobiGame({ name, avatar, frame, color, onHit, onClose, t
         ) : (
         <g transform={`translate(${target.x} ${target.y})`}>
           <circle r={TARGET_R + 8} fill="#ff4a4a22" stroke="#ff4a4a" strokeWidth="2" strokeDasharray="4 5" className="gobi-aim" />
-          <foreignObject x={-TARGET_R - 12} y={-TARGET_R - 12} width={(TARGET_R + 12) * 2} height={(TARGET_R + 12) * 2}>
-            <div className="gobi-face">{targetArt ?? <Avatar avatar={avatar} color={color} frame={frame} size={TARGET_R * 2} />}</div>
-          </foreignObject>
           <text y={TARGET_R + 30} textAnchor="middle" className="gobi-name">{targetArt ? name : `⛓️ ${name}`}</text>
           {splat && <g className="gobi-splat">
             {Array.from({ length: 12 }, (_, i) => {

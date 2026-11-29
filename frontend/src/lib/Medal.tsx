@@ -34,10 +34,11 @@ const GLYPHS: Record<string, ReactNode> = {
 export default function Medal({ icon, tier, locked = false, size = 72 }: { icon: string; tier: string; locked?: boolean; size?: number }) {
   const id = useId().replace(/:/g, "");
   const m = METAL[tier] ?? METAL.bronze, r = RIBBON[tier] ?? RIBBON.bronze;
-  let glyph: ReactNode = GLYPHS[icon];
-  if (icon.startsWith("crest:")) glyph = <foreignObject x="24" y="34" width="32" height="32"><RankIcon rank={icon.slice(6)} size={32} /></foreignObject>;
-  if (icon === "gem") glyph = <foreignObject x="26" y="37" width="28" height="26"><Gem size={28} /></foreignObject>;
-  return (
+  const glyph: ReactNode = GLYPHS[icon];
+  // Crests and gems are drawn as HTML on top of the medal (not inside the SVG: iPhones put foreignObject content in the wrong place).
+  const overlay = icon.startsWith("crest:") ? <span className="medal-glyph crest"><RankIcon rank={icon.slice(6)} size={Math.round(size * 0.4)} /></span>
+    : icon === "gem" ? <span className="medal-glyph gem"><Gem size={Math.round(size * 0.35)} /></span> : null;
+  const svg = (
     <svg className={`medal${locked ? " locked" : ""} t-${tier}`} viewBox="0 0 80 96" style={{ width: size, height: size * 1.2 }} aria-hidden="true">
       <defs>
         <linearGradient id={`${id}m`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={m[0]} /><stop offset=".5" stopColor={m[1]} /><stop offset="1" stopColor={m[2]} /></linearGradient>
@@ -54,4 +55,6 @@ export default function Medal({ icon, tier, locked = false, size = 72 }: { icon:
         <path d="M55.5 69 V67 A2.5 2.5 0 0 1 60.5 67 V69" fill="none" stroke="#fff" strokeWidth="1.4" /></g>}
     </svg>
   );
+  if (!overlay) return svg;
+  return <span className="medal-wrap" style={{ width: size, height: size * 1.2 }}>{svg}{overlay}</span>;
 }

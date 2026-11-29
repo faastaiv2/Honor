@@ -2054,7 +2054,8 @@ label.task.done .task-tags, label.task.done .task-tags span { text-decoration: n
 /* Shop pictures in rarity badges (wood / icy silver / gold / crystal) */
 .rb { position: relative; display: inline-block; filter: drop-shadow(0 3px 0 #0002); }
 .rb svg { overflow: visible; display: block; }
-.rb-pic { width: 100%; height: 100%; }
+.rb-pic { position: absolute; z-index: 0; display: block; border-radius: 50%; overflow: hidden; }
+.rb > svg { position: relative; z-index: 1; }
 .rb-pic .pic { display: block; width: 100%; height: 100%; }
 .rb.locked .rb-pic { filter: grayscale(.55) brightness(.85); opacity: .75; }
 .shop-item.locked .shop-face:has(.rb), .shop-item .shop-face:has(.rb) { filter: none; opacity: 1; }
@@ -3993,3 +3994,19 @@ nav.tabs .who .help-btn { font-weight: 700; }
 .gx-gold .gx-rim { fill: #b98a3a; }
 .gx-crack.gx-floor, .gx-floor.cracked { animation: gx-thud .45s ease-out; }
 .pledge-first { margin: 4px 0 10px; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, #ffd24a 22%, var(--paper)); color: #6a4a00; font-weight: 700; font-size: .92rem; }
+
+/* medal crest/gem glyphs drawn as HTML over the medal */
+.medal-wrap { position: relative; display: inline-block; flex: none; }
+.medal-wrap > .medal { display: block; width: 100% !important; height: 100% !important; }
+.medal-glyph { position: absolute; display: grid; place-items: center; pointer-events: none; }
+.medal-glyph.crest { left: 30%; top: 35.4%; width: 40%; height: 33.3%; }
+.medal-glyph.gem { left: 32.5%; top: 38.5%; width: 35%; height: 27%; }
+.medal.locked + .medal-glyph { opacity: .6; filter: grayscale(.6); }
+.gobi-box > .gobi-top { position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-shadow: none; background: transparent; }
+.gobi-face-layer { position: absolute; pointer-events: none; }
+.ev-steps { display: grid; gap: 8px; margin: 4px 0 8px; }
+.ev-step { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--soft); }
+.ev-step > span { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--paper); font-weight: 900; font-size: .85rem; }
+.ev-step b { display: block; } .ev-step small { color: var(--mute); }
+.ev-times { display: flex; gap: 10px; flex-wrap: wrap; }
+.ev-more { justify-self: start; margin-top: 4px; }
