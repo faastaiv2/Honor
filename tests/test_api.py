@@ -1567,3 +1567,17 @@ def test_shop_sale_lowers_prices_and_can_be_announced(client, family, db):
     assert client.get("/api/board/profile", headers=h).json()["sale_news"] is None
     client.delete(f"/api/sales/{s['id']}", headers=ha)
     assert client.get("/api/board/profile", headers=h).json()["streak_info"]["freeze_price"] == 30
+
+
+def test_admin_gives_and_takes_freezes_and_savers(client, family):
+    m = family["A"]
+    ha, h = auth(client, admin=True), auth(client, m)
+    url = f"/api/admin/members/{m.id}/powerups"
+    assert client.post(url, headers=h, json={"kind": "freeze", "delta": 1}).status_code == 403
+    assert client.post(url, headers=ha, json={"kind": "freeze", "delta": 2}).json()["freezes"] == 2
+    assert client.post(url, headers=ha, json={"kind": "freeze", "delta": -1}).json()["freezes"] == 1
+    assert client.post(url, headers=ha, json={"kind": "saver", "delta": 3}).json()["savers"] == 3
+    r = client.post(url, headers=ha, json={"kind": "saver", "delta": -5}).json()
+    assert r["savers"] == 0 and r["freezes"] == 1
+    prof = client.get("/api/board/profile", headers=h).json()
+    assert prof["streak_info"]["freezes"] == 1 and prof["savers"] == 0

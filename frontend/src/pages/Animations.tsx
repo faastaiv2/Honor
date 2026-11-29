@@ -282,7 +282,7 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
         <>{slot("friends-roll", "The roll", "Plays as the show starts and the faces roll")}
           {slot("friends-match", "It's your friend!", "Plays when the reel stops on your friend")}</>)}
 
-      {card("🛟", "Task Saver bought", "Buying a Task Saver in the shop: a missed task with a red ✗, a life ring drops in and lands on it with a splash, the ✗ turns into a ✓, and the ring flies into your saver slots.",
+      {card("🛟", "Task Saver bought", "Buying a Task Saver in the shop: a clock spins backwards (“Rewinding…”), a missed task drops in, a gold SAVED stamp slams onto it and turns the ✗ into a ✓, then a gold Saver coin flips in and drops into your slots.",
         () => setPreview({ kind: "saver" }),
         slot("saver-buy", "Saver bought", "Plays as the show starts"))}
 

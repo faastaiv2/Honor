@@ -203,6 +203,43 @@ def change_gems(member_id: str, body: GemsIn, v: Viewer = Depends(require_admin)
     return {"balance": now + delta, "delta": delta}
 
 
+class PowerUpIn(BaseModel):
+    kind: str = Field(pattern="^(freeze|saver)$")
+    delta: int = Field(ge=-10, le=10)
+
+
+def _powerups(db: Session, m: Member) -> dict:
+    from app.routers.board import savers_left
+    from app.services import progress_for, today_for
+    cfg = get_settings_row(db)
+    p = progress_for(db, cfg, [m], today_for(cfg))[m.id]
+    return {"freezes": p.freezes_left, "savers": savers_left(db, m.id)}
+
+
+@router.get("/members/{member_id}/powerups")
+def get_powerups(member_id: str, _: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    m = db.get(Member, member_id)
+    if not m:
+        raise HTTPException(404, "Member not found")
+    return _powerups(db, m)
+
+
+@router.post("/members/{member_id}/powerups")
+def change_powerups(member_id: str, body: PowerUpIn, _: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    """Give (+) or take (−) Streak Freezes or Task Savers. Free; taking never goes below 0."""
+    import secrets
+    from app.models import Purchase
+    m = db.get(Member, member_id)
+    if not m:
+        raise HTTPException(404, "Member not found")
+    have = _powerups(db, m)["freezes" if body.kind == "freeze" else "savers"]
+    n = body.delta if body.delta > 0 else -min(-body.delta, have)
+    for _ in range(abs(n)):
+        db.add(Purchase(member_id=m.id, item=f"{body.kind}:{'gift' if n > 0 else 'take'}-{secrets.token_hex(6)}", price=0))
+    db.commit()
+    return _powerups(db, m)
+
+
 @router.delete("/members/{member_id}", status_code=204)
 def delete_member(member_id: str, _: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> None:
     m = db.get(Member, member_id)

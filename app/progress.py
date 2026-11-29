@@ -76,7 +76,8 @@ def simulate(base: int, logs: dict[date, tuple[list, str]], adjustments: dict[da
     """logs: day -> (tasks, excuse). adjustments: day -> total change that day.
     freezes: the days streak freezes were bought (a freeze saves the streak on a missed weekday, once)."""
     p = Progress(level=base)
-    freeze_days = sorted(freezes or [])
+    # each entry is a day a freeze was bought/given, or (day, -1) for one the admin took away
+    freeze_days = sorted((((x, 1) if isinstance(x, date) else (x[0], x[1])) for x in (freezes or [])), key=lambda e: e[0])  # stable: same-day order kept
     fz_i = 0
     starts = set(quest_starts)
     p.level += sum(v for d, v in adjustments.items() if d < score_from)
@@ -159,8 +160,8 @@ def simulate(base: int, logs: dict[date, tuple[list, str]], adjustments: dict[da
                     reached.add(rank)
                     p.gems_levels += RANK_GEMS[rank]
             best = p.level
-        while fz_i < len(freeze_days) and freeze_days[fz_i] <= d:  # freezes bought by this day can save it
-            p.freezes_left += 1
+        while fz_i < len(freeze_days) and freeze_days[fz_i][0] <= d:  # freezes bought by this day can save it
+            p.freezes_left = max(0, p.freezes_left + freeze_days[fz_i][1])
             fz_i += 1
         grew = False
         if finished:

@@ -819,7 +819,7 @@ def _kind_replies(db: Session, member_id: str) -> int:
 
 def _achievements(db: Session, m: Member, p: Progress) -> list[dict]:
     _, got = achievement_gems(db, m.id)
-    purchases = len([i for i in owned_items(db, m.id) if not i.startswith("freeze:")])
+    purchases = len([i for i in owned_items(db, m.id) if not i.startswith(("freeze:", "saver:"))])
     facts = Facts(p=p, gems_earned=gems_earned(p) + gems_claimed(db, m.id), purchases=purchases, chests=chests_opened(db, m.id),
                   quests=len(m.quest_starts or []), oath=1 if m.oath_at else 0, godfather=1 if m.godfather else 0,
                   shaytan=_shaytan_beaten(db, m.id), sadaqah=_sadaqah_given(db, m.id), kindness=_kind_replies(db, m.id), mercy=_kitten_watered(db, m.id), **dict(zip(("first", "second", "third"), placings(db, m.id).values())))
@@ -1185,7 +1185,10 @@ SAVER_PRICE, SAVER_MAX, SAVER_DAYS = 100, 3, 7  # a Task Saver: gems, most held 
 def savers_left(db: Session, member_id: str) -> int:
     from sqlalchemy import func
     from app.models import TaskSaverUse
-    bought = db.scalar(select(func.count()).select_from(Purchase).where(Purchase.member_id == member_id, Purchase.item.like("saver:%"))) or 0
+    bought = db.scalar(select(func.count()).select_from(Purchase).where(Purchase.member_id == member_id, Purchase.item.like("saver:%"),
+                                                                     Purchase.item.not_like("saver:take-%"))) or 0
+    taken = db.scalar(select(func.count()).select_from(Purchase).where(Purchase.member_id == member_id, Purchase.item.like("saver:take-%"))) or 0
+    bought -= taken
     used = db.scalar(select(func.count()).select_from(TaskSaverUse).where(TaskSaverUse.member_id == member_id)) or 0
     return max(0, int(bought) - int(used))
 

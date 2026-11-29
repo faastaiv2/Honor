@@ -142,8 +142,8 @@ def progress_for(db: Session, cfg: AppSettings, members: list[Member], today: da
     periods = load_periods(db)
     from app.models import Purchase
     freezes: dict[str, list] = {}
-    for pr in db.scalars(select(Purchase).where(Purchase.item.like("freeze:%"))):
-        freezes.setdefault(pr.member_id, []).append(pr.created_at)
+    for pr in db.scalars(select(Purchase).where(Purchase.item.like("freeze:%")).order_by(Purchase.created_at)):
+        freezes.setdefault(pr.member_id, []).append((pr.created_at, -1 if pr.item.startswith("freeze:take-") else 1))
     out = {}
     for m in members:
         # "Now" is each member's own today (their time zone); a day asked about on purpose is kept as asked.
@@ -162,7 +162,7 @@ def progress_for(db: Session, cfg: AppSettings, members: list[Member], today: da
                              grace_day=start if start > cfg.score_from else None,
                              legendary_gems=cfg.legendary_gems if cfg.legendary_gems is not None else 1000,
                              quest_day_gems=cfg.quest_day_gems or 0,
-                             freezes=[(t if t.tzinfo else t.replace(tzinfo=ZoneInfo("UTC"))).astimezone(zone_for(cfg, m)).date() for t in freezes.get(m.id, [])])
+                             freezes=[((t if t.tzinfo else t.replace(tzinfo=ZoneInfo("UTC"))).astimezone(zone_for(cfg, m)).date(), sign) for t, sign in freezes.get(m.id, [])])
     return out
 
 

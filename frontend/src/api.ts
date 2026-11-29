@@ -281,6 +281,8 @@ export const api = {
   postTest: (id: string) => request<ShaytanTest>(`/tests/${id}/post`, send("POST", {})),
   answerShaytan: (id: string, accept: boolean, refusals = 0) => request<{ answer: string }>(`/tests/${id}/answer`, send("POST", { accept, refusals })),
   shaytanSeen: (id: string, what: "cut" | "reward") => request<{ ok: boolean }>(`/tests/${id}/seen`, send("POST", { what })),
+  powerups: (id: string) => request<{ freezes: number; savers: number }>(`/admin/members/${id}/powerups`),
+  changePowerups: (id: string, kind: "freeze" | "saver", delta: number) => request<{ freezes: number; savers: number }>(`/admin/members/${id}/powerups`, send("POST", { kind, delta })),
   adminGems: () => request<Record<string, number>>("/admin/gems"),
   changeGems: (id: string, body: { delta?: number; balance?: number; note?: string }) =>
     request<{ balance: number; delta: number }>(`/admin/members/${id}/gems`, send("POST", body)),

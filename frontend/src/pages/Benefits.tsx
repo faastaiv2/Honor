@@ -163,7 +163,7 @@ export default function Benefits({ info }: { info: TodayInfo | null }) {
             <span className="bx-legend-go" aria-hidden="true">›</span>
           </button>); })()}
         <div className="bx-strip" ref={strip} role="tablist" aria-label="Ranks">
-          {tiers.filter((t) => t.key !== "legendary").map((t) => { const i = tiers.indexOf(t); return (
+          {tiers.map((t) => { const i = tiers.indexOf(t); return (
             <button key={t.key} role="tab" aria-selected={t.key === shown.key} className={`bx-chip ${stateOf(i)}${t.key === shown.key ? " on" : ""}`}
               style={{ ["--tc" as string]: t.color }} onClick={() => setPick(t.key)}>
               <RankIcon rank={t.key} size={40} />

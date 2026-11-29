@@ -110,6 +110,30 @@ function GemEditor({ m, gems, onDone, onError }: { m: AdminMember; gems?: number
   );
 }
 
+/** Streak Freezes and Task Savers a member holds, with give (+) and take (−). */
+function PowerUps({ m, onDone, onError }: { m: AdminMember; onDone: (s: string) => void; onError: (s: string) => void }) {
+  const [n, setN] = useState<{ freezes: number; savers: number } | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { api.powerups(m.id).then(setN).catch(() => undefined); }, [m.id]);
+  const go = async (kind: "freeze" | "saver", delta: number) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const r = await api.changePowerups(m.id, kind, delta); setN(r);
+      const what = kind === "freeze" ? "Streak Freeze" : "Task Saver";
+      onDone(`${delta > 0 ? "Gave" : "Took"} a ${what} ${delta > 0 ? "to" : "from"} ${m.name} · now ${kind === "freeze" ? r.freezes : r.savers}`);
+    } catch (err) { onError(msg(err)); } finally { setBusy(false); }
+  };
+  const row = (kind: "freeze" | "saver", ico: string, label: string, have?: number) => (
+    <div className="ad-pu">
+      <span aria-hidden="true">{ico}</span><b>{label}</b><em>{have ?? "…"}</em>
+      <button type="button" className="take" aria-label={`Take a ${label}`} disabled={busy || !have} onClick={() => go(kind, -1)}>−</button>
+      <button type="button" className="give" aria-label={`Give a ${label}`} disabled={busy || have === undefined} onClick={() => go(kind, 1)}>+</button>
+    </div>
+  );
+  return <div className="ad-pus">{row("freeze", "❄️", "Streak Freeze", n?.freezes)}{row("saver", "🛟", "Task Saver", n?.savers)}</div>;
+}
+
 function MemberCard({ m, row, gems, onDone, onChanged, onError }: { m: AdminMember; row?: BoardRow; gems?: number; onDone: (s: string) => void; onChanged: () => void; onError: (s: string) => void }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(m.name);
@@ -152,6 +176,7 @@ function MemberCard({ m, row, gems, onDone, onChanged, onError }: { m: AdminMemb
       {!editing && <>
         <LevelControl m={m} row={row} onChanged={onChanged} onError={onError} />
         <GemEditor m={m} gems={gems} onDone={onDone} onError={onError} />
+        <PowerUps m={m} onDone={onDone} onError={onError} />
         <div className="ad-today">
           <div className="ad-today-top">
             <span>Today</span>
