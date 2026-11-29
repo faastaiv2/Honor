@@ -98,7 +98,17 @@ def _member_out(m: Member) -> dict:
 
 @router.get("/members")
 def list_members(_: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> list[dict]:
-    return [_member_out(m) for m in db.scalars(select(Member).order_by(Member.sort_order, Member.name))]
+    from app.routers.sales import base_price
+    from app.services import owned_items
+    from app.tiers import _PICTURE_NAMES, price_of
+    out = []
+    for m in db.scalars(select(Member).order_by(Member.sort_order, Member.name)):
+        row = _member_out(m)
+        owned = owned_items(db, m.id) if m.goals else set()
+        row["goals"] = [{"rarity": r, "key": k, "name": _PICTURE_NAMES.get(k, k), "price": base_price(db, "avatar", k, price_of("avatar", k) or 0),
+                         "owned": f"avatar:{k}" in owned} for r, k in (m.goals or {}).items() if k]
+        out.append(row)
+    return out
 
 
 @router.post("/members", status_code=201)

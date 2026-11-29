@@ -7,6 +7,7 @@ import Avatar from "../lib/Avatar";
 import type { TodayInfo } from "../api";
 import { notifyChanged, useToast } from "../lib/events";
 import Guard from "../lib/Guard";
+import RarityBadge from "../lib/RarityBadge";
 
 const msg = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong");
 
@@ -177,6 +178,16 @@ function MemberCard({ m, row, gems, onDone, onChanged, onError }: { m: AdminMemb
         <LevelControl m={m} row={row} onChanged={onChanged} onError={onError} />
         <GemEditor m={m} gems={gems} onDone={onDone} onError={onError} />
         <PowerUps m={m} onDone={onDone} onError={onError} />
+        {(m.goals?.length ?? 0) > 0 && (
+          <div className="ad-goals" aria-label={`${m.name}'s goals`}>
+            <small>🎯 Goals</small>
+            {["common", "rare", "epic", "legendary"].map((r) => { const g = m.goals!.find((x) => x.rarity === r); if (!g) return null; const left = Math.max(0, g.price - (gems ?? 0)); return (
+              <span key={r} className={`ad-goal${g.owned ? " owned" : left === 0 ? " ready" : ""}`} title={`${g.name} (${r})`}>
+                <RarityBadge pic={g.key} rarity={r} size={34} />
+                <em>{g.owned ? "✓" : left === 0 ? "Ready" : left.toLocaleString()}</em>
+              </span>); })}
+          </div>
+        )}
         <div className="ad-today">
           <div className="ad-today-top">
             <span>Today</span>

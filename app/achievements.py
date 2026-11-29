@@ -28,6 +28,7 @@ class Facts:
     mercy: int = 0  # times they gave their gems for water for the thirsty kitten
     pictures: int = 0  # shop pictures they own
     rarities: int = 0  # how many rarities (common, rare, epic, legendary) they own a picture of
+    name_styles: int = 0  # name styles bought in the Name Studio
 
 
 @dataclass(frozen=True)
@@ -116,6 +117,8 @@ ACHIEVEMENTS: list[Achievement] = [
                 lambda f: f.rarities, reward=100),
     Achievement("allpics", "Grand Collector", "Own every picture in the shop", "Treasure", "bag", "legend", _ALL_PICTURES,
                 lambda f: f.pictures, reward=1000),
+    Achievement("namestyle", "Name in Lights", "Buy a name style in the Name Studio", "Treasure", "star", "gold", 1,
+                lambda f: f.name_styles, reward=150),
     Achievement("chest7", "Chest Collector", "Open 7 streak chests", "Treasure", "chest", "silver", 7, lambda f: f.chests),
 ]
 BY_KEY = {a.key: a for a in ACHIEVEMENTS}

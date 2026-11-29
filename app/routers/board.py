@@ -892,7 +892,7 @@ def _achievements(db: Session, m: Member, p: Progress) -> list[dict]:
     facts = Facts(p=p, gems_earned=gems_earned(p) + gems_claimed(db, m.id), purchases=purchases, chests=chests_opened(db, m.id),
                   quests=len(m.quest_starts or []), oath=1 if m.oath_at else 0, godfather=1 if m.godfather else 0,
                   shaytan=_shaytan_beaten(db, m.id), sadaqah=_sadaqah_given(db, m.id), kindness=_kind_replies(db, m.id), mercy=_kitten_watered(db, m.id),
-                  pictures=len(mine), rarities=len(set(mine)), **dict(zip(("first", "second", "third"), placings(db, m.id).values())))
+                  pictures=len(mine), rarities=len(set(mine)), name_styles=sum(1 for i in owned if i.startswith("name:")), **dict(zip(("first", "second", "third"), placings(db, m.id).values())))
     return evaluate_achievements(facts, got)
 
 

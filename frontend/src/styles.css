@@ -4718,3 +4718,8 @@ nav.tabs a .red-dot { vertical-align: 1px; margin-inline-start: 5px; }
 .gld-goal.ready { box-shadow: inset 0 0 0 2px #2ec878; } .gld-goal.ready em { color: #1a8a4e; }
 .gld-goal.owned { opacity: .7; } .gld-goal.empty { opacity: .6; }
 button.gl-hint { display: block; width: 100%; text-align: left; border: 1px dashed #f2dc9a; background: #fff8e4; color: #6a4a00; cursor: pointer; }
+.ad-goals { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 10px; border-radius: 12px; background: #fff8e4; box-shadow: inset 0 0 0 1px #f2dc9a; flex-wrap: wrap; }
+.ad-goals > small { font-weight: 800; color: #8a5a00; margin-right: 2px; }
+.ad-goal { display: inline-grid; justify-items: center; gap: 1px; }
+.ad-goal em { font-style: normal; font-size: .68rem; font-weight: 800; color: var(--mute); }
+.ad-goal.ready em { color: #1a8a4e; } .ad-goal.owned { opacity: .55; }
