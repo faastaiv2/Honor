@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Gem from "./Gem";
-import { playSound } from "./sounds";
+import { playSound, playSoundOr } from "./sounds";
 import type { SoundKey } from "../api";
 
 /**
@@ -222,7 +222,7 @@ export function ShaytanCheer({ name, onDone, preview = false }: { name: string; 
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (stage === "offer") void playSound("shaytan-goodjob");
-    if (stage === "grow") void playSound("shaytan-laugh");
+    if (stage === "grow") void playSoundOr("cheer-laugh", "shaytan-laugh");
   }, [stage]);
   return createPortal(
     <div className={`sh sh-${stage} sh-cheer`} role="dialog" aria-modal="true" aria-label="Shaytan is happy you fell into Low Honor">

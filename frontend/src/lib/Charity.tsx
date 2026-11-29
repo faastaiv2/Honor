@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Gem from "./Gem";
 import { Devil } from "./Shaytan";
-import { playSound } from "./sounds";
+import { playSound, playSoundOr } from "./sounds";
 
 /**
  * The man in the cloak (a test from the Tests tab). A poor man in a hooded cloak shuffles in and begs for gems.
@@ -56,9 +56,10 @@ export default function CharityScene({ name, ask, balance, onAnswer, onDone, pre
     return () => clearTimeout(t);
   }, []);
   useEffect(() => {
-    const say: Partial<Record<Stage, Parameters<typeof playSound>[0]>> = { ask: "charity-ask", thanks: "charity-thanks", reveal: "charity-reveal", laugh: "shaytan-laugh" };
+    const say: Partial<Record<Stage, Parameters<typeof playSound>[0]>> = { ask: "charity-ask", thanks: "charity-thanks", reveal: "charity-reveal" };
     const k = say[stage];
     if (k) void playSound(k);
+    if (stage === "laugh") void playSoundOr("charity-laugh", "shaytan-laugh");
   }, [stage]);
 
   async function choose(give: boolean) {

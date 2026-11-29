@@ -164,6 +164,11 @@ export async function playSound(key: SoundKey, delayed = true, always = false): 
   return !!start(m, m.info.volume / 100);
 }
 
+/** Play `key`, or `fallback` if nothing was uploaded for `key` yet (a scene's own sound, else the shared one). */
+export async function playSoundOr(key: SoundKey, fallback: SoundKey): Promise<boolean> {
+  return (await preloadSound(key)) ? playSound(key) : playSound(fallback);
+}
+
 /** Play music for a film: fades in, and out over the end of its section. Resolves false if not set. */
 export async function playMusic(key: SoundKey, delayed = true, late = 0, fromStart = false): Promise<boolean> {
   const t0 = performance.now();

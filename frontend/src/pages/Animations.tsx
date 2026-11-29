@@ -204,13 +204,14 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
           {slot("shaytan-offer2", "Offer 2 (voice)", "“Hmm… you're tough. Fine! 100 gems…”")}
           {slot("shaytan-offer3", "Final offer (voice)", "“Okay, okay! My FINAL offer… 500 gems!”")}
           {slot("shaytan-grumble", "Grumble (voice)", "“Grrr… we'll see about that!” as he sinks back after a no")}
-          {slot("shaytan-laugh", "Evil laugh (voice)", "They said yes: “HA HA HA! There are no gems!” in the fire")}
+          {slot("shaytan-laugh", "Evil laugh (voice)", "Only for this scene: they said yes, “HA HA HA! There are no gems!” in the fire")}
           {slot("shaytan-flee", "Blown away", "The third no: he spins away in smoke")}
           {slot("shaytan-cut", "Honor cut", "The Honor-cut screen after a deal")}</>)}
 
       {card("😈", "Shaytan cheers a fall", "When a member falls into Low Honor: Shaytan rises out of his storm, claps and says “Good job!”, then laughs in the fire. The goblin raid comes after.",
         () => setPreview({ kind: "cheer" }),
         <>{slot("shaytan-goodjob", "Good job (voice)", "“Good job! You fell into Low Honor… just where I want you!”")}
+          {slot("cheer-laugh", "His laugh (voice)", "Plays after “Good job!”. Until you upload one, the Deploy Shaytan evil laugh is used")}
           <p className="note">His laugh uses the “Evil laugh” sound from Deploy Shaytan.</p></>)}
 
       {card("🛍️", "Buying in the shop", "Every purchase in the Avatar shop gets a show for its rarity: Common pops out of a wooden crate, Rare breaks out of ice, Epic bursts from a golden chest, Legendary is a 6-second golden show: a jewelled chest rumbles, light leaks out, the lid blasts off and the prize rises under a crown.",
@@ -250,7 +251,8 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
         () => setPreview({ kind: "charity" }),
         <>{slot("charity-ask", "Begging (voice)", "“Please… could you spare me some gems? I haven't eaten all day…”")}
           {slot("charity-thanks", "Thank you (voice)", "“JazākAllāhu khayran! Sadaqah never makes you poorer. Here, take some back!”")}
-          {slot("charity-reveal", "Reveal (voice)", "Cloak off: “Good job! Turning away someone in need… just what I wanted!” (then the Evil laugh plays)")}</>)}
+          {slot("charity-reveal", "Reveal (voice)", "Cloak off: “Good job! Turning away someone in need… just what I wanted!” ")}
+          {slot("charity-laugh", "His laugh (voice)", "Plays after the reveal. Until you upload one, the Deploy Shaytan evil laugh is used")}</>)}
 
       {card("🥦", "Gobi splat", "When someone hits a member on the Pillar of Shame with a cauliflower: it splats across their screen for 10 seconds.",
         () => setPreview({ kind: "splat" }),
