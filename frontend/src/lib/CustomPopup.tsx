@@ -39,6 +39,7 @@ export default function PopupsAdmin({ members, onDone, onError }: { members: Adm
   const [to, setTo] = useState<string[]>([]);
   const [sent, setSent] = useState<Sent[]>([]);
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
   const load = () => api.popups().then(setSent).catch(() => undefined);
   useEffect(() => { void load(); }, []);
   const err = (e: unknown, s: string) => onError(e instanceof ApiError ? e.message : s);
@@ -49,15 +50,17 @@ export default function PopupsAdmin({ members, onDone, onError }: { members: Adm
     const who = to.length ? members.filter((m) => to.includes(m.id)).map((m) => m.name).join(", ") : "everyone";
     if (!confirm(`Send this pop-up to ${who}?`)) return;
     setBusy(true);
-    try { await api.sendPopup({ ...p, to }); setP(blank); setTo([]); await load(); onDone(`📣 Sent to ${who}! They'll see it when they open the app`); }
+    try { await api.sendPopup({ ...p, to }); setP(blank); setTo([]); setOpen(false); await load(); onDone(`📣 Sent to ${who}! They'll see it when they open the app`); }
     catch (x) { err(x, "Could not send it"); } finally { setBusy(false); }
   }
 
   return (
-    <section className="card cp-admin">
-      <h2>📣 Pop-ups</h2>
-      <p className="note">Write any message and send it as a pop-up. The button can open a page in the app.</p>
-      <form className="cp-form" onSubmit={submit}>
+    <div className="card cp-admin">
+      <div className="cp-head">
+        <div><h2>📣 Pop-ups</h2><p className="note">Write any message and send it as a pop-up. The button can open a page in the app.</p></div>
+        <button className={open ? "" : "primary"} onClick={() => setOpen((x) => !x)}>{open ? "Close" : "＋ New pop-up"}</button>
+      </div>
+      {open && <form className="cp-form" onSubmit={submit}>
         <div className="cp-emojis" role="group" aria-label="Emoji">
           {EMOJIS.map((x) => <button key={x} type="button" className={p.emoji === x ? "on" : ""} onClick={() => setP({ ...p, emoji: x })}>{x}</button>)}
           <input aria-label="Your own emoji" placeholder="or type" maxLength={8} value={EMOJIS.includes(p.emoji) ? "" : p.emoji} onChange={(e) => setP({ ...p, emoji: e.target.value })} />
@@ -83,7 +86,7 @@ export default function PopupsAdmin({ members, onDone, onError }: { members: Adm
         </div>
         <div className="cp-preview" aria-label="Preview"><small>Preview</small><PopupCard p={p} /></div>
         <button className="primary" disabled={busy || !p.title.trim()}>📣 Send pop-up</button>
-      </form>
+      </form>}
       {sent.length > 0 && <>
         <h3 className="cp-sent-h">Sent</h3>
         <ul className="cp-sent">
@@ -96,6 +99,6 @@ export default function PopupsAdmin({ members, onDone, onError }: { members: Adm
           ))}
         </ul>
       </>}
-    </section>
+    </div>
   );
 }

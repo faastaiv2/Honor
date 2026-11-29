@@ -10,6 +10,7 @@ import Gem from "../lib/Gem";
 import { fmt } from "../lib/dates";
 import { useToast } from "../lib/events";
 import ShaytanScene from "../lib/Shaytan";
+import PopupsAdmin from "../lib/CustomPopup";
 
 /** Tests the admin sends to members. Deploy Shaytan: he appears to a member and offers gems to skip the day's tasks. */
 export default function Tests() {
@@ -96,6 +97,8 @@ export default function Tests() {
 
   return (
     <section className="tests">
+      <PopupsAdmin members={members} onDone={setToast} onError={setError} />
+
       <div className="card">
         <h2>📋 What they chose</h2>
         <p className="note">Every answer to every test, newest first.</p>

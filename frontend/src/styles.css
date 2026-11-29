@@ -4488,3 +4488,6 @@ nav.tabs .who .help-btn { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .nst-dust > i { animation: none; } .nst-stage { animation: none; } }
 .nst-name .ns-galaxy, .nst-card-name.ns-galaxy, .nst-name .ns-royal, .nst-card-name.ns-royal { filter: drop-shadow(0 0 1px #ffffffcc) drop-shadow(0 0 8px #ffffff66); }
 .nst-name .ns-royal, .nst-card-name.ns-royal { color: #a07aff; }
+.cp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.cp-head h2 { margin: 0; } .cp-head .note { margin: 4px 0 0; } .cp-head > button { flex: none; white-space: nowrap; }
+.cp-admin .cp-form { margin-top: 12px; }
