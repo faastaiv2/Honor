@@ -581,9 +581,30 @@ def _goal_of(m: Member, out: dict) -> dict | None:
     return {"target": m.goal, "kind": kind, "key": key, "name": name, "price": price, "remaining": max(0, price - bal), **extra}
 
 
+RARITY_ORDER = ["common", "rare", "epic", "legendary"]
+
+
+def _goals_of(m: Member, out: dict) -> list[dict]:
+    """The four goals (a picture per rarity): each with its price, how many gems are left, and whether it's theirs."""
+    pics = {x["key"]: x for x in out.get("avatars") or []}
+    bal = out["gems"]["balance"]
+    res = []
+    for r in RARITY_ORDER:
+        key = (m.goals or {}).get(r)
+        it = pics.get(key) if key else None
+        if not it:
+            res.append({"rarity": r, "key": None})
+            continue
+        res.append({"rarity": r, "key": key, "name": it["name"], "price": it["price"], "owned": bool(it["available"]),
+                    "remaining": 0 if it["available"] else max(0, it["price"] - bal)})
+    return res
+
+
 def _profile(db: Session, m: Member) -> dict:
     out = _profile_inner(db, m)
     out["goal"] = _goal_of(m, out)
+    out["goals"] = _goals_of(m, out)
+    out["goal_pick"] = bool(m.goal_pick)
     return out
 
 
@@ -1316,6 +1337,36 @@ def set_goal(body: GoalIn, v: Viewer = Depends(current_viewer), db: Session = De
         db.commit()
         raise HTTPException(400, "That can't be a goal (it's already yours, or it isn't sold)")
     return out
+
+
+class GoalsIn(BaseModel):
+    goals: dict[str, str] = Field(default_factory=dict)  # rarity -> picture key ("" to clear that one)
+    done: bool = False  # the goal picker finished
+
+
+@router.post("/goals")
+def set_goals(body: GoalsIn, v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
+    """Set a goal picture for one or more rarities (each must be a picture of that rarity sold in the shop)."""
+    from app.tiers import _PICTURE_RARITY, PICTURE_UNLOCKS, SHOP_PICTURES
+    if v.kind != "member":
+        raise HTTPException(400, "Goals are for members")
+    m = db.get(Member, v.id)
+    sold = {k for k, _, c, _ in SHOP_PICTURES if c > 0 and k not in PICTURE_UNLOCKS}
+    goals = dict(m.goals or {})
+    for r, key in body.goals.items():
+        if r not in RARITY_ORDER:
+            raise HTTPException(400, "No such rarity")
+        if key and (key not in sold or _PICTURE_RARITY.get(key) != r):
+            raise HTTPException(400, f"Pick a {r} picture from the shop")
+        if key:
+            goals[r] = key
+        else:
+            goals.pop(r, None)
+    m.goals = goals
+    if body.done:
+        m.goal_pick = False
+    db.commit()
+    return _profile(db, m)
 
 
 @router.post("/saver/buy")

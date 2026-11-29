@@ -633,3 +633,22 @@ def log_dismiss(body: LogKeyIn, _: Viewer = Depends(require_admin), db: Session 
     _mark(db, body.key, "hidden")
     db.commit()
     return {"ok": True}
+
+
+# ---------- The goal picker: next Shop visit, members pick a goal picture for each rarity ----------
+class GoalPickIn(BaseModel):
+    member_ids: list[str] = Field(default_factory=list)  # empty: everyone
+
+
+@router.post("/goal-pick")
+def send_goal_pick(body: GoalPickIn, _: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    ms = [m for m in db.scalars(select(Member)) if not body.member_ids or m.id in body.member_ids]
+    for m in ms:
+        m.goal_pick = True
+    db.commit()
+    return {"sent": len(ms), "waiting": [m.name for m in db.scalars(select(Member)) if m.goal_pick]}
+
+
+@router.get("/goal-pick")
+def goal_pick_status(_: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    return {"waiting": [m.name for m in db.scalars(select(Member)) if m.goal_pick]}

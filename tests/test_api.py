@@ -1701,3 +1701,14 @@ def test_effort_badge_and_family_vote(client, family, db):
     assert past["vote_open"] and past["votes"] == 3 and past["tally"] == {e1: 0, e2: 1, e3: 2}
     out = client.post("/api/events/close-vote", headers=ha, json={"day": day}).json()["past"][0]
     assert {e["id"]: e["place"] for e in out["entries"]} == {e1: 3, e2: 2, e3: 1} and not out["vote_open"]
+
+
+def test_goals_by_rarity_and_goal_picker(client, family):
+    m = family["A"]
+    h, ha = auth(client, m), auth(client, admin=True)
+    assert client.post("/api/tests/goal-pick", headers=ha, json={"member_ids": [m.id]}).json()["waiting"] == [m.name]
+    assert client.get("/api/board/profile", headers=h).json()["goal_pick"] is True
+    assert client.post("/api/board/goals", headers=h, json={"goals": {"common": "viking"}}).status_code == 400  # viking is rare
+    p = client.post("/api/board/goals", headers=h, json={"goals": {"common": "otter", "rare": "viking", "epic": "moonrabbit", "legendary": "pegasus"}, "done": True}).json()
+    assert [g["key"] for g in p["goals"]] == ["otter", "viking", "moonrabbit", "pegasus"] and p["goal_pick"] is False
+    assert all(g["remaining"] >= 0 and g["price"] > 0 for g in p["goals"])

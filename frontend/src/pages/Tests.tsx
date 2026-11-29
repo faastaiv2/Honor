@@ -11,6 +11,7 @@ import { fmt } from "../lib/dates";
 import { useToast } from "../lib/events";
 import ShaytanScene from "../lib/Shaytan";
 import PopupsAdmin from "../lib/CustomPopup";
+import GoalPicker, { type PickPic, type Rarity } from "../lib/GoalPicker";
 
 /** One card that folds into a single bar: tap the bar to open or close it. */
 function Fold({ title, note, open: start = false, children }: { title: React.ReactNode; note?: string; open?: boolean; children: React.ReactNode }) {
@@ -108,6 +109,10 @@ export default function Tests() {
       choice: `Opened the note from ${t.sender}`, good: null })),
   ].sort((a, b) => b.when.localeCompare(a.when));
   const [logAll, setLogAll] = useState(false);
+  const [gWho, setGWho] = useState("");
+  const [gWaiting, setGWaiting] = useState<string[]>([]);
+  const [gPreview, setGPreview] = useState<PickPic[] | null>(null);
+  useEffect(() => { api.goalPickStatus().then((r) => setGWaiting(r.waiting)).catch(() => undefined); }, []);
   const [marks, setMarks] = useState<Record<string, string>>({});
   useEffect(() => { api.choiceMarks().then(setMarks).catch(() => undefined); }, []);
   const shownLog = log.filter((r) => marks[r.key] !== "hidden");
@@ -125,6 +130,21 @@ export default function Tests() {
   return (
     <section className="tests">
       <PopupsAdmin members={members} onDone={setToast} onError={setError} />
+
+      <Fold title={<>🎯 Goal picker</>} note="Next time they open the Shop, they pick a goal picture for each rarity: Common, Rare, Epic and Legendary.">
+        <div className="ts-row">
+          <select value={gWho} onChange={(e) => setGWho(e.target.value)} aria-label="Who">
+            <option value="">Everyone</option>
+            {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </select>
+          <button className="ts-go" onClick={() => void act(async () => { const r = await api.sendGoalPick(gWho ? [gWho] : []); setGWaiting(r.waiting); },
+            gWho ? `🎯 Sent to ${members.find((m) => m.id === gWho)?.name}` : "🎯 Sent to everyone")}>Send it</button>
+          <button onClick={() => void api.shopItems().then((items) => setGPreview(items.filter((x) => x.kind === "avatar" && x.rarity)
+            .map((x) => ({ key: x.key, name: x.label, price: x.price, rarity: x.rarity as Rarity, owned: false })))).catch(() => setError("Could not load the pictures"))}>👁 Preview</button>
+        </div>
+        {gWaiting.length > 0 && <p className="note">Waiting to see it: {gWaiting.join(", ")}</p>}
+      </Fold>
+      {gPreview && <GoalPicker pics={gPreview} preview onClose={() => setGPreview(null)} onFinish={() => setGPreview(null)} />}
 
       <Fold title={<>📋 What they chose</>} note="Every answer to every test, newest first. Post one to Community, or dismiss it.">
         {shownLog.length === 0 ? <p className="note">No answers yet.</p> : <>

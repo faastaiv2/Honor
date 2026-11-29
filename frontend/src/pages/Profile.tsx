@@ -13,7 +13,8 @@ import SaverBuy from "../lib/SaverBuy";
 import FreezeBuy from "../lib/FreezeBuy";
 import SaverIcon from "../lib/SaverIcon";
 import NameStudio from "../lib/NameStudio";
-import GoalCard from "../lib/GoalCard";
+import GoalLadder from "../lib/GoalLadder";
+import GoalPicker, { type PickPic, type Rarity } from "../lib/GoalPicker";
 import { notifyChanged, useToast } from "../lib/events";
 import { markSeen, newItems, type ShopKind } from "../lib/shopNew";
 
@@ -24,7 +25,7 @@ import { markSeen, newItems, type ShopKind } from "../lib/shopNew";
  */
 type Kind = Exclude<ShopKind, "name">;
 const TABS: { kind: Kind; label: string; icon: string }[] = [
-  { kind: "avatar", label: "Pictures", icon: "🖼️" }, { kind: "frame", label: "Frames", icon: "💍" }, { kind: "theme", label: "Themes", icon: "🎨" },
+  { kind: "avatar", label: "Pictures", icon: "🖼️" }, { kind: "frame", label: "Frames", icon: "🏵️" }, { kind: "theme", label: "Themes", icon: "🎨" },
 ];
 const RARITY = [
   { key: "common", name: "Common", icon: "⚪" },
@@ -41,6 +42,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
   const [toast, setToast] = useToast();
   const [sel, setSel] = useState<{ kind: Kind; item: ShopItem } | null>(null);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
+  const [picking, setPicking] = useState(false);
   const [freezeShow, setFreezeShow] = useState<{ have: number; max: number } | null>(null);
   const [saverShow, setSaverShow] = useState<{ have: number; max: number } | null>(null);
   const [bought, setBought] = useState<{ kind: Kind; item: ShopItem } | null>(null);
@@ -105,10 +107,9 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
   const pct = p.legendary || !p.next || nextMin === null || t.min === null ? 100 : Math.max(6, Math.min(100, ((p.level - t.min) / (nextMin - t.min)) * 100));
   const owned = (kind: Kind) => sorted[kind].filter((x) => x.available).length;
 
-  const setGoal = async (target: string, name = "") => {
-    try { const np = await api.setGoal(target); setP(np); setToast(target ? `🎯 ${name} is your goal` : "Goal removed"); }
-    catch (e) { setError(e instanceof Error ? e.message : "Could not set the goal"); }
-  };
+  const pickPics: PickPic[] = (p?.avatars ?? []).filter((x) => x.price > 0 && !x.unlock && x.rarity).map((x) => ({ key: x.key, name: x.name, price: x.price, rarity: x.rarity as Rarity, owned: x.available }));
+  const goalMap: Partial<Record<Rarity, string>> = Object.fromEntries((p?.goals ?? []).filter((g) => g.key).map((g) => [g.rarity, g.key!]));
+
 
   /** What the selected item lets you do. */
   const action = (kind: Kind, it: ShopItem) => {
@@ -156,8 +157,11 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
         </div>
       )}
 
-      {p.goal ? <GoalCard g={p.goal} balance={p.gems.balance} name={p.member.name} link={false} onClear={() => void setGoal("")} />
-        : <p className="gl-hint">🎯 Saving up for something? Tap an item, then <b>🎯 Goal</b> to see how many gems are left.</p>}
+      {p.goals?.some((g) => g.key) ? <GoalLadder goals={p.goals} balance={p.gems.balance} onChange={() => setPicking(true)} />
+        : <button className="gl-hint" onClick={() => setPicking(true)}>🎯 <b>Pick your goals</b>: a picture to save for in each rarity</button>}
+      {(picking || p.goal_pick) && <GoalPicker pics={pickPics} start={goalMap}
+        onClose={() => { setPicking(false); if (p.goal_pick) void api.setGoals({}, true).then(setP).catch(() => undefined); }}
+        onFinish={async (g) => { try { setP(await api.setGoals(g as Record<string, string>, true)); setPicking(false); setToast("🎯 Your goals are set!"); } catch (e) { setError(e instanceof Error ? e.message : "Could not save your goals"); } }} />}
       {(p.sales_on ?? 0) > 0 && (
         <div className="sale-banner" role="status"><span aria-hidden="true">🏷️</span><b>Sale on now!</b><small>Look for the red tags</small></div>
       )}
@@ -225,7 +229,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
           <button aria-label="Close" onClick={() => setGuide(false)}>✕</button>
         </div>
       )}
-      {nameTab && p.name_styles && <NameStudio p={p} setP={setP} setToast={setToast} setError={setError} fresh={fresh} setGoal={setGoal} />}
+      {nameTab && p.name_styles && <NameStudio p={p} setP={setP} setToast={setToast} setError={setError} fresh={fresh} />}
       {!nameTab && <section className={`av-shelf ${tab}${guide && tab === "avatar" ? " guiding" : ""}`}>
         {tab === "avatar" && (
           <button className={`av-item plain${!mine.avatar ? " on" : ""}`} disabled={shamed} onClick={() => use("avatar", "", "Plain picture")}>
@@ -276,9 +280,9 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
           </span>
           <span className="av-try-name"><b>{sel.item.name}</b><small>{sel.kind === "avatar" ? (sel.item.rarity ?? "picture") : sel.kind}</small></span>
           {action(sel.kind, sel.item)}
-          {!sel.item.available && !sel.item.unlock && sel.item.price > 0 && (p.goal?.target === `${sel.kind}:${sel.item.key}`
+          {sel.kind === "avatar" && sel.item.rarity && !sel.item.available && !sel.item.unlock && sel.item.price > 0 && (goalMap[sel.item.rarity as Rarity] === sel.item.key
             ? <span className="av-goal on">🎯 Goal</span>
-            : <button className="av-goal" onClick={() => void setGoal(`${sel.kind}:${sel.item.key}`, sel.item.name)}>🎯 Goal</button>)}
+            : <button className="av-goal" onClick={async () => { try { setP(await api.setGoals({ [sel.item.rarity!]: sel.item.key })); setToast(`🎯 ${sel.item.name} is your ${sel.item.rarity} goal`); } catch (e) { setError(e instanceof Error ? e.message : "Could not set the goal"); } }}>🎯 Goal</button>)}
           <button className="av-try-x" aria-label="Stop trying on" onClick={() => setSel(null)}>×</button>
         </div>
       )}
