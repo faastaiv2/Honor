@@ -9,6 +9,7 @@ import Brazier from "../lib/Brazier";
 import RarityBadge from "../lib/RarityBadge";
 import ThemePreview from "../lib/ThemePreview";
 import PurchaseShow, { rarityOf } from "../lib/PurchaseShow";
+import SaverBuy from "../lib/SaverBuy";
 import { notifyChanged, useToast } from "../lib/events";
 import { markSeen, newItems, type ShopKind } from "../lib/shopNew";
 
@@ -36,6 +37,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
   const [toast, setToast] = useToast();
   const [sel, setSel] = useState<{ kind: Kind; item: ShopItem } | null>(null);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
+  const [saverShow, setSaverShow] = useState<{ have: number; max: number } | null>(null);
   const [bought, setBought] = useState<{ kind: Kind; item: ShopItem } | null>(null);
   // Opened from the "set your avatar" reminder: point at the pictures until one is on.
   const [guide, setGuide] = useState(() => new URLSearchParams(window.location.search).has("pick"));
@@ -159,7 +161,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
           <span className="av-freeze-ico" aria-hidden="true">🛟</span>
           <div><b>Task Saver</b><small>Missed a task? Count it as done, up to {p.saver_days} days back. On that day, tap ⋯ next to the task. You have {p.savers}/{p.saver_max}.</small></div>
           <button className="primary" disabled={(p.savers ?? 0) >= (p.saver_max ?? 3) || p.gems.balance < (p.saver_price ?? 0)}
-            onClick={async () => { try { setP(await api.buySaver()); setToast("🛟 Task Saver ready"); notifyChanged(); } catch (e) { setError(e instanceof Error ? e.message : "Could not buy it"); } }}>
+            onClick={async () => { try { const np = await api.buySaver(); setP(np); setSaverShow({ have: np.savers ?? 1, max: np.saver_max ?? 3 }); notifyChanged(); } catch (e) { setError(e instanceof Error ? e.message : "Could not buy it"); } }}>
             {(p.savers ?? 0) >= (p.saver_max ?? 3) ? "Full" : <>{p.saver_price} <Gem /></>}</button>
         </div>
       )}
@@ -275,6 +277,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
           onWear={lockedLook ? undefined : () => { setBought(null); void use(kind, item.key, item.name); }}
           onClose={() => { setBought(null); setToast(`${item.name} is yours! −${item.price} gems`); }} />;
       })()}
+      {saverShow && <SaverBuy have={saverShow.have} max={saverShow.max} onDone={() => { setSaverShow(null); setToast("🛟 Task Saver ready"); }} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );

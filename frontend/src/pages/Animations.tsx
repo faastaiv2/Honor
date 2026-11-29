@@ -15,6 +15,7 @@ import QuizScene from "../lib/Quiz";
 import KittenScene from "../lib/Kitten";
 import GobiSplat from "../lib/GobiSplat";
 import RankIcon from "../lib/RankIcon";
+import SaverBuy from "../lib/SaverBuy";
 import { playMusic, playSound, resetSounds, seedSound, stopMusic, warmSounds } from "../lib/sounds";
 import { useToast } from "../lib/events";
 import QuestFilm from "./QuestFilm";
@@ -44,7 +45,7 @@ const MOMENT: Partial<Record<SoundKey, string>> = {
   achievement: "the reward appears", "event-win": "the prize chest appears",
 };
 
-type Preview = { kind: "goblins" } | { kind: "quest" } | { kind: "rank"; tier: Tier } | { kind: "chest" } | { kind: "gems" } | { kind: "achievement" } | { kind: "win" } | { kind: "godfather" } | { kind: "shaytan" } | { kind: "splat" } | { kind: "cheer" } | { kind: "charity" } | { kind: "pigeon" } | { kind: "bully" } | { kind: "quiz" } | { kind: "kitten" } | { kind: "buy"; rarity: Rarity } | { kind: "streak"; days: number } | { kind: "friends" };
+type Preview = { kind: "goblins" } | { kind: "quest" } | { kind: "rank"; tier: Tier } | { kind: "chest" } | { kind: "gems" } | { kind: "achievement" } | { kind: "win" } | { kind: "godfather" } | { kind: "shaytan" } | { kind: "splat" } | { kind: "cheer" } | { kind: "charity" } | { kind: "pigeon" } | { kind: "bully" } | { kind: "quiz" } | { kind: "kitten" } | { kind: "buy"; rarity: Rarity } | { kind: "streak"; days: number } | { kind: "friends" } | { kind: "saver" };
 
 /** One sound slot: upload, test, start point, volume, remove. */
 function SoundSlot({ k, label, when, info, onChange, onError, onDone }: {
@@ -281,6 +282,10 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
         <>{slot("friends-roll", "The roll", "Plays as the show starts and the faces roll")}
           {slot("friends-match", "It's your friend!", "Plays when the reel stops on your friend")}</>)}
 
+      {card("🛟", "Task Saver bought", "Buying a Task Saver in the shop: a missed task with a red ✗, a life ring drops in and lands on it with a splash, the ✗ turns into a ✓, and the ring flies into your saver slots.",
+        () => setPreview({ kind: "saver" }),
+        slot("saver-buy", "Saver bought", "Plays as the show starts"))}
+
       {card("🏅", "Achievement collected", "Collecting an achievement's gems in the Achievements tab.", () => setPreview({ kind: "achievement" }),
         slot("achievement", "New achievement", "Plays only when a new achievement pops up, not when its gems are collected"))}
 
@@ -290,6 +295,7 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
       {preview?.kind === "buy" && <PurchaseShow rarity={preview.rarity} name={{ common: "Otter", rare: "Red Panda", epic: "Moon Rabbit", legendary: "Celestial Lion" }[preview.rarity]}
         art={<RarityBadge pic={{ common: "otter", rare: "redpanda", epic: "moonrabbit", legendary: "celestiallion" }[preview.rarity]} rarity={preview.rarity} size={96} />}
         onClose={() => setPreview(null)} />}
+      {preview?.kind === "saver" && <SaverBuy have={2} max={3} onDone={() => setPreview(null)} />}
       {preview?.kind === "kitten" && <KittenScene name="Preview" balance={120} preview onDone={() => setPreview(null)} />}
       {preview?.kind === "bully" && <BullyScene name="Preview" balance={100} preview onDone={() => setPreview(null)} />}
       {preview?.kind === "quiz" && <QuizScene name="Preview" preview onDone={() => setPreview(null)} quiz={{ id: "p", gems_each: 10, answers: [-1, -1, -1], questions: [

@@ -4225,3 +4225,64 @@ nav.tabs .who .help-btn { font-weight: 700; }
 .lq-prizes-flat > span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 99px; background: color-mix(in srgb, #ffd76a 25%, var(--paper)); border: 1px solid #e8c25a; color: #5a3b00; }
 @media (prefers-reduced-motion: reduce) { .bx-legend-rays { animation: none; } }
 .ax-secret { font-style: italic; letter-spacing: .12em; opacity: .85; }
+
+/* ---- Task Saver bought (sv-) ---- */
+.sv { position: fixed; inset: 0; z-index: 3000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 20px;
+  background: radial-gradient(120% 80% at 50% 35%, #1f6f8b 0%, #0f3f5a 55%, #0a2638 100%); color: #fff; overflow: hidden; animation: sv-fade .3s ease both; }
+@keyframes sv-fade { from { opacity: 0 } }
+.sv-waves { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; pointer-events: none; }
+.sv-waves > i { position: absolute; left: -10%; width: 120%; height: 100%; border-radius: 45% 45% 0 0; background: #2a9bc4; opacity: .28; animation: sv-wave 3.4s ease-in-out infinite alternate; }
+.sv-waves > i:nth-child(2) { top: 22%; background: #36b6d9; opacity: .22; animation-duration: 4.2s; animation-delay: -1s; }
+.sv-waves > i:nth-child(3) { top: 46%; background: #0b6a8f; opacity: .45; animation-duration: 5s; animation-delay: -2s; }
+@keyframes sv-wave { from { transform: translateX(-4%) rotate(-1.2deg) } to { transform: translateX(4%) rotate(1.2deg) } }
+
+.sv-card { position: relative; width: 230px; padding: 22px 18px 16px; border-radius: 22px; background: #fff; color: #17324a; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  box-shadow: 0 18px 40px #0007; animation: sv-bob 2.6s ease-in-out infinite alternate, sv-pop .45s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes sv-pop { from { transform: scale(.6); opacity: 0 } }
+@keyframes sv-bob { from { translate: 0 -3px; rotate: -1deg } to { translate: 0 4px; rotate: 1deg } }
+.sv-box { position: relative; width: 80px; height: 80px; border-radius: 18px; border: 4px solid #e8433a; background: #fff1ef; display: grid; place-items: center; transition: border-color .3s, background .3s; }
+.sv-box > b { grid-area: 1 / 1; font-size: 50px; line-height: 1; transition: transform .35s cubic-bezier(.3,1.6,.5,1), opacity .25s; }
+.sv-x { color: #e8433a; }
+.sv-tick { color: #1fae5b; transform: scale(0) rotate(-30deg); opacity: 0; }
+.sv-line { display: flex; flex-direction: column; gap: 7px; width: 100%; align-items: center; }
+.sv-line > i { display: block; height: 9px; width: 80%; border-radius: 5px; background: #dde6ee; }
+.sv-line > i + i { width: 55%; }
+.sv-saved { position: absolute; top: -16px; right: -14px; background: #1fae5b; color: #fff; font-style: normal; font-weight: 800; padding: 5px 12px; border-radius: 99px; rotate: 10deg;
+  transform: scale(0); transition: transform .35s cubic-bezier(.3,1.7,.5,1); box-shadow: 0 6px 14px #0004; }
+
+.sv-ring { position: absolute; left: calc(50% - 60px); top: 2px; width: 120px; height: 120px; pointer-events: none; transform: translateY(-120vh) rotate(-540deg); opacity: 0; }
+.sv-ring > svg { display: block; filter: drop-shadow(0 6px 10px #0005); }
+.sv-st-fall .sv-ring { animation: sv-drop .8s cubic-bezier(.45,.05,.6,1.25) forwards; }
+@keyframes sv-drop { 0% { transform: translateY(-110vh) rotate(-540deg) scale(1.1); opacity: 1 } 80% { transform: translateY(6px) rotate(-8deg) scale(1); opacity: 1 } 100% { transform: none; opacity: 1 } }
+.sv-st-save .sv-ring { transform: none; opacity: 1; animation: sv-squash .5s ease; }
+@keyframes sv-squash { 0% { transform: scale(1.12, .86) } 50% { transform: scale(.95, 1.06) } 100% { transform: none } }
+.sv-st-fly .sv-ring, .sv-st-done .sv-ring { animation: sv-away .75s cubic-bezier(.5,0,.6,1) forwards; }
+@keyframes sv-away { 0% { transform: none; opacity: 1 } 35% { transform: translateY(-26px) scale(1.08) rotate(30deg); opacity: 1 } 100% { transform: translateY(190px) scale(.35) rotate(320deg); opacity: 0 } }
+
+.sv-st-save .sv-x, .sv-st-fly .sv-x, .sv-st-done .sv-x { transform: scale(0) rotate(40deg); opacity: 0; }
+.sv-st-save .sv-tick, .sv-st-fly .sv-tick, .sv-st-done .sv-tick { transform: none; opacity: 1; }
+.sv-st-save .sv-box, .sv-st-fly .sv-box, .sv-st-done .sv-box { border-color: #1fae5b; background: #e9fbef; }
+.sv-st-save .sv-saved, .sv-st-fly .sv-saved, .sv-st-done .sv-saved { transform: scale(1); }
+.sv-st-save .sv-card { box-shadow: 0 0 0 6px #3ccf7a66, 0 18px 40px #0007; }
+
+.sv-splash { position: absolute; left: 50%; top: 62px; width: 0; height: 0; pointer-events: none; }
+.sv-splash > i { position: absolute; width: 10px; height: 14px; margin: -7px 0 0 -5px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #8ad8ff; opacity: 0;
+  --a: calc(var(--i) * 36deg); }
+.sv-st-save .sv-splash > i { animation: sv-drip .7s ease-out forwards; }
+@keyframes sv-drip { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-40px) scale(.6) } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-110px) scale(1) } }
+
+.sv-slots { display: flex; gap: 14px; opacity: 0; transform: translateY(14px); transition: opacity .35s, transform .35s; }
+.sv-st-fly .sv-slots, .sv-st-done .sv-slots { opacity: 1; transform: none; }
+.sv-slot { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: #ffffff14; border: 2px dashed #ffffff40; }
+.sv-slot > svg { opacity: .18; filter: grayscale(1); transition: opacity .3s, filter .3s; }
+.sv-slot.on > svg { opacity: 1; filter: none; }
+.sv-slot.new > svg { opacity: 0; transform: scale(0); }
+.sv-st-done .sv-slot.new > svg { opacity: 1; animation: sv-in .5s cubic-bezier(.3,1.7,.5,1) both; }
+.sv-st-done .sv-slot.new { border-color: #3ccf7a; box-shadow: 0 0 18px #3ccf7aaa; }
+@keyframes sv-in { from { transform: scale(0) rotate(-120deg) } to { transform: none } }
+
+.sv-end { text-align: center; max-width: 300px; opacity: 0; transform: translateY(12px); transition: opacity .4s .15s, transform .4s .15s; pointer-events: none; position: relative; z-index: 1; }
+.sv-end > b { font-size: 24px; display: block; margin-bottom: 6px; }
+.sv-end > p { margin: 0 0 14px; color: #d7eef8; line-height: 1.4; }
+.sv-end > button { min-width: 140px; }
+.sv-st-done .sv-end { opacity: 1; transform: none; pointer-events: auto; }
