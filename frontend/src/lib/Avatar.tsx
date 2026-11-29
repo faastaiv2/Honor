@@ -322,7 +322,6 @@ const ART: Record<string, Art> = {
     ring: ["#000", "#2a2622", "#050505", "#1c1a18", "#000"], glow: "#d4a017",
     back: () => <>
       <circle r={R + 7} fill="none" stroke="#c9962b" strokeWidth=".8" opacity=".7" />
-      <Twinkles pts={[[-44, -40, 3], [46, -34, 2.6], [44, 40, 2.8], [-46, 36, 2.4]]} fill="#fff4c8" />
     </>,
     ringNode: <g>
       <circle r={R} fill="none" stroke="#0a0a0a" strokeWidth={W + 2} />
