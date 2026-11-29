@@ -211,7 +211,9 @@ SHOP_PICTURES: list[tuple[str, str, int, str]] = [
     ("hedgehog", "Hedgehog", 100, "common"), ("lamb", "Lamb", 0, "common"), ("raccoon", "Raccoon", 100, "common"),
     ("doctor", "Little Doctor", 100, "common"), ("builder", "Builder", 100, "common"),
     ("otter", "Otter", 100, "common"), ("bee", "Bumblebee", 100, "common"), ("sloth", "Sloth", 100, "common"),
+    ("lopbunny", "Lop Bunny", 100, "common"), ("carrotbunny", "Carrot Bunny", 100, "common"),
     # Rare
+    ("snowbunny", "Snow Bunny", 300, "rare"), ("ninjabunny", "Ninja Bunny", 350, "rare"),
     ("viking", "Viking", 250, "rare"), ("samurai", "Samurai", 250, "rare"), ("shieldmaiden", "Shieldmaiden", 250, "rare"),
     ("fairy", "Fairy", 0, "rare"), ("swordsman", "Swordsman", 300, "rare"), ("chef", "Chef", 250, "rare"), ("pirate", "Pirate", 300, "rare"),
     ("firefighter", "Firefighter", 300, "rare"), ("snowleopard", "Snow Leopard", 350, "rare"), ("unicorn", "Unicorn", 300, "rare"),
@@ -226,7 +228,7 @@ SHOP_PICTURES: list[tuple[str, str, int, str]] = [
     ("thundertiger", "Thunder Tiger", 650, "epic"), ("pharaohcat", "Pharaoh Cat", 750, "epic"),
     ("phoenix", "Phoenix", 0, "epic"), ("dragon", "Dragon", 0, "epic"), ("kinglion", "Lion King", 800, "epic"),
     ("cosmiccat", "Cosmic cat", 900, "epic"), ("knightepic", "Epic Knight", 800, "epic"), ("unicornepic", "Epic Unicorn", 750, "epic"),
-    ("moonrabbit", "Moon Rabbit", 650, "epic"), ("frostastro", "Frost Astronaut", 700, "epic"), ("crystalowl", "Crystal Owl", 700, "epic"), ("jellyfish", "Galaxy Jellyfish", 750, "epic"),
+    ("moonrabbit", "Moon Rabbit", 650, "epic"), ("knightbunny", "Knight Bunny", 700, "epic"), ("magicbunny", "Magician's Bunny", 750, "epic"), ("frostastro", "Frost Astronaut", 700, "epic"), ("crystalowl", "Crystal Owl", 700, "epic"), ("jellyfish", "Galaxy Jellyfish", 750, "epic"),
     # Legendary
     ("dragonknight", "Dragon Knight", 1000, "legendary"), ("crystalqueen", "Crystal Queen", 1000, "legendary"),
     ("astrolegend", "Legendary Astronaut", 1500, "legendary"),
@@ -234,6 +236,7 @@ SHOP_PICTURES: list[tuple[str, str, int, str]] = [
     ("catlegend", "Legendary Cat", 1200, "legendary"), ("spartanlegend", "Legendary Spartan", 1500, "legendary"),
     ("knightlegend", "Legendary Knight", 1500, "legendary"), ("auroracat", "Northern Lights Cat", 1500, "legendary"), ("nightpanther", "Legendary Night Panther", 1500, "legendary"),
     ("celestiallion", "Celestial Lion", 1500, "legendary"), ("frostlegend", "Legendary Frost Knight", 1500, "legendary"), ("pegasus", "Golden Pegasus", 1500, "legendary"),
+    ("kingbunny", "Golden Rabbit King", 1500, "legendary"),
 ]
 FREE_AVATARS = [k for k, _ in FREE_PICTURES]
 SHOP_AVATARS: list[tuple[str, int]] = [(k, c) for k, _, c, _ in SHOP_PICTURES]

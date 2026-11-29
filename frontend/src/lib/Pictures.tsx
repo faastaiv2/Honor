@@ -24,6 +24,32 @@ const Smile = ({ y, w = 6, color = "#2a1a10" }: { y: number; w?: number; color?:
 );
 const Body = ({ fill, y = 86 }: { fill: string; y?: number }) => <ellipse cx="50" cy={y + 18} rx="34" ry="24" fill={fill} />;
 
+/** A bunny in the shared style: head, ears (standing up or floppy), face; `under` draws behind, `extra` on top. */
+type BunnyLook = { fur: string; edge: string; inner: string; muzzle?: string; eye?: string; body?: string; lop?: boolean; noBody?: boolean;
+  under?: Draw; extra?: Draw; face?: Draw };
+const bunnyPic = (o: BunnyLook): Draw => (id) => <>
+    {o.under?.(id)}
+    {!o.noBody && <Body fill={o.body ?? o.fur} />}
+    {!o.lop && <>
+      <path d="M34 34 C26 10 30 0 38 2 C46 6 46 22 44 34Z M66 34 C74 10 70 0 62 2 C54 6 54 22 56 34Z" fill={o.fur} stroke={o.edge} strokeWidth="1.4" />
+      <path d="M37 30 C33 14 35 7 39 8 C43 10 43 20 42 30Z M63 30 C67 14 65 7 61 8 C57 10 57 20 58 30Z" fill={o.inner} />
+    </>}
+    <ellipse cx="50" cy="54" rx="26" ry="24" fill={o.fur} stroke={o.edge} strokeWidth="1.4" />
+    {o.lop && <>
+      <path d="M32 36 C16 38 12 66 20 80 C28 82 32 66 36 44Z M68 36 C84 38 88 66 80 80 C72 82 68 66 64 44Z" fill={o.fur} stroke={o.edge} strokeWidth="1.4" />
+      <path d="M31 42 C21 46 19 66 23 75 C27 74 30 62 33 48Z M69 42 C79 46 81 66 77 75 C73 74 70 62 67 48Z" fill={o.inner} />
+    </>}
+    <ellipse cx="50" cy="62" rx="11" ry="8" fill={o.muzzle ?? "#ffffff"} opacity=".9" />
+    {o.face ? o.face(id) : <Eyes y={50} dx={10} r={4.4} color={o.eye ?? "#5a2a40"} />}
+    <path d="M47 58 h6 l-3 3z" fill="#ff7aa8" />
+    <path d="M50 61 v3 M50 64 q-3 2 -5 0 M50 64 q3 2 5 0" stroke="#b06a86" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+    <path d="M46.5 66 h3 v3.6 h-3z M50.5 66 h3 v3.6 h-3z" fill="#fff" stroke="#e0c8d4" strokeWidth=".7" />
+    <Cheeks y={60} dx={17} color="#ff8ab8" />
+    {o.extra?.(id)}
+  </>;
+const Twinkle = ({ x, y, r, d = 0, fill = "#fff" }: { x: number; y: number; r: number; d?: number; fill?: string }) =>
+  <path className="fx-twinkle" style={{ animationDelay: `${d}s` }} d={`M${x} ${y - r} L${x + r * .3} ${y - r * .3} L${x + r} ${y} L${x + r * .3} ${y + r * .3} L${x} ${y + r} L${x - r * .3} ${y + r * .3} L${x - r} ${y} L${x - r * .3} ${y - r * .3}Z`} fill={fill} />;
+
 /** A macaw on a branch, in its own colours (body, wing top, wing bottom, tail, face lines). */
 type MacawColors = { body: [string, string]; wingTop: string; wingBottom: string; tail: string; tailMid: string; crest: string; lines: string };
 const macaw = (c: MacawColors): Draw => (id) => <>
@@ -459,6 +485,68 @@ const PICS: Record<string, Pic> = {
     <path className="pa-glow" d="M50 22 L53 27 L50 32 L47 27 Z" fill="#ff5ab0" stroke="#fff" strokeWidth=".8" />
     <circle cx="38" cy="29" r="1.8" fill="#7ad8ff" /><circle cx="62" cy="29" r="1.8" fill="#7ad8ff" />
     {[[14, 24, 4], [86, 56, 3.4], [16, 66, 2.6], [84, 18, 3]].map(([x, y, r]) => <path key={`${x}`} d={`M${x} ${y - r} L${x + r * .3} ${y - r * .3} L${x + r} ${y} L${x + r * .3} ${y + r * .3} L${x} ${y + r} L${x - r * .3} ${y + r * .3} L${x - r} ${y} L${x - r * .3} ${y - r * .3} Z`} fill="#fff" className="fx-twinkle" />)}
+  </> },
+  // ---------- Bunnies and rabbits ----------
+  lopbunny: { bg: ["#fff6ea", "#f0c890"], draw: bunnyPic({ fur: "#c8956a", edge: "#a87850", inner: "#f2b8a8", muzzle: "#f4e2cc", eye: "#3a2210", lop: true,
+    extra: () => <path d="M44 32 q6 -6 12 0" stroke="#a87850" strokeWidth="2" fill="none" strokeLinecap="round" opacity=".6" /> }) },
+  carrotbunny: { bg: ["#f0fbe8", "#a8dc8a"], draw: bunnyPic({ fur: "#b8bcc8", edge: "#8e94a2", inner: "#ffc2d6", muzzle: "#eceef4", eye: "#2a2a3a",
+    extra: () => <g>
+      <path d="M58 100 L84 72 Q90 68 92 74 Q92 78 88 80 Z" fill="#ff8a2a" stroke="#d8641a" strokeWidth="1" />
+      <path d="M72 88 l4 2 M78 82 l4 2 M66 94 l3 2" stroke="#d8641a" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M90 74 q4 -10 0 -16 q-2 8 -3 12 Q86 62 80 60 q4 8 7 12" fill="#3aae4a" />
+      <ellipse cx="62" cy="88" rx="7" ry="5.5" fill="#c8ccd6" stroke="#8e94a2" strokeWidth="1" /><ellipse cx="80" cy="80" rx="6" ry="5" fill="#c8ccd6" stroke="#8e94a2" strokeWidth="1" />
+    </g> }) },
+  snowbunny: { bg: ["#eef8ff", "#9fd0f4"], draw: bunnyPic({ fur: "#ffffff", edge: "#cfe2f0", inner: "#cfe6ff", muzzle: "#f4faff", eye: "#1a4a7a", body: "#f4faff",
+    under: () => <g>{[[14, 18, 4], [86, 26, 3.4], [10, 58, 3], [90, 64, 4], [24, 88, 2.6], [80, 92, 3]].map(([x, y, r], i) => <Twinkle key={i} x={x} y={y} r={r} d={i * .3} fill="#ffffff" />)}</g>,
+    extra: () => <g>
+      <path d="M26 78 Q50 88 74 78 L76 86 Q50 96 24 86Z" fill="#2a8ae0" />
+      <path d="M26 79 Q50 89 74 79" stroke="#7ac0ff" strokeWidth="2" fill="none" />
+      <path d="M62 84 L66 100 L74 98 L68 84Z" fill="#1f6ac0" />
+      <path d="M64 92 h6 M65 96 h6" stroke="#ffffff" strokeWidth="1.6" />
+    </g> }) },
+  ninjabunny: { bg: ["#2a2a3a", "#0e0e18"], draw: bunnyPic({ fur: "#3a3a48", edge: "#1a1a24", inner: "#5a5a6a", muzzle: "#4a4a58", body: "#24242e",
+    face: () => <g>
+      <path d="M22 44 Q50 36 78 44 L78 54 Q50 46 22 54Z" fill="#111118" />
+      <path d="M33 49 q7 -4 12 1 q-6 3 -12 -1z M55 50 q5 -5 12 -1 q-6 4 -12 1z" fill="#fff" />
+      <circle cx="40" cy="49.5" r="2.4" fill="#1a1a24" /><circle cx="60" cy="49.5" r="2.4" fill="#1a1a24" />
+    </g>,
+    extra: () => <g>
+      <path d="M24 36 Q50 26 76 36 L76 41 Q50 31 24 41Z" fill="#e8333a" />
+      <path d="M76 37 Q88 34 94 42 Q86 40 80 42 Q90 46 92 54 Q84 46 76 41Z" fill="#c8202a" />
+      <g transform="translate(20 86) rotate(20)"><path d="M0 -9 L2.4 -2.4 L9 0 L2.4 2.4 L0 9 L-2.4 2.4 L-9 0 L-2.4 -2.4Z" fill="#c8ccd6" stroke="#6a6e7a" strokeWidth="1" /><circle r="2" fill="#24242e" /></g>
+    </g> }) },
+  knightbunny: { bg: ["#eef2fa", "#8a9ac0"], draw: bunnyPic({ fur: "#f4ece0", edge: "#d8c8b0", inner: "#ffc2d6", muzzle: "#fffaf2", eye: "#2a2a5a", body: "#b8c0d0",
+    extra: (id) => <g>
+      <defs><linearGradient id={`${id}st`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".45" stopColor="#b8c2d4" /><stop offset="1" stopColor="#6a768e" /></linearGradient></defs>
+      <path d="M24 46 Q24 22 50 22 Q76 22 76 46 L70 46 Q68 30 50 30 Q32 30 30 46Z" fill={`url(#${id}st)`} stroke="#4a5468" strokeWidth="1.2" />
+      <path d="M48 22 V30 M52 22 V30" stroke="#4a5468" strokeWidth="1" />
+      <path d="M50 22 Q56 8 66 6 Q60 14 58 22Z" fill="#e8333a" stroke="#a01a22" strokeWidth=".8" />
+      <path d="M26 80 h48 v8 h-48z" fill="#9aa6bc" /><path d="M50 80 v22" stroke="#6a768e" strokeWidth="2" />
+      <path d="M12 74 h20 v12 q0 10 -10 16 q-10 -6 -10 -16z" fill="#2a5ab8" stroke="#ffd24a" strokeWidth="2" />
+      <path d="M22 78 v18 M15 86 h14" stroke="#ffd24a" strokeWidth="2.4" strokeLinecap="round" />
+    </g> }) },
+  magicbunny: { bg: ["#2a1a4a", "#0e0620"], draw: bunnyPic({ fur: "#ffffff", edge: "#d8d0ec", inner: "#ffc2e0", muzzle: "#ffffff", eye: "#3a1a6a", noBody: true,
+    under: () => <g>{[[16, 20, 4], [84, 16, 3.4], [12, 52, 2.8], [88, 48, 3.6]].map(([x, y, r], i) => <Twinkle key={i} x={x} y={y} r={r} d={i * .35} fill="#ffe37a" />)}</g>,
+    extra: () => <g>
+      <path d="M22 80 h56 l-6 22 h-44z" fill="#1a1a22" />
+      <path d="M22 80 h56" stroke="#c8202a" strokeWidth="5" />
+      <ellipse cx="50" cy="80" rx="34" ry="5" fill="#2a2a34" stroke="#0a0a10" strokeWidth="1" />
+      <path d="M74 84 L92 60" stroke="#1a1a22" strokeWidth="4" strokeLinecap="round" /><path d="M89 64 L92 60" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+      <Twinkle x={93} y={57} r={5} fill="#ffd24a" />
+    </g> }) },
+  kingbunny: { bg: ["#fff4cc", "#e8a317"], draw: (id) => <>
+    <defs><linearGradient id={`${id}kf`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff2b8" /><stop offset="1" stopColor="#f0c040" /></linearGradient>
+      <linearGradient id={`${id}kg`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff6c8" /><stop offset=".5" stopColor="#ffd24a" /><stop offset="1" stopColor="#b87800" /></linearGradient></defs>
+    {[[12, 16, 4], [88, 20, 3.4], [10, 60, 3], [90, 62, 3.6]].map(([x, y, r], i) => <Twinkle key={i} x={x} y={y} r={r} d={i * .3} fill="#ffffff" />)}
+    <path d="M14 100 Q16 74 34 70 L66 70 Q84 74 86 100Z" fill="#b01a3a" />
+    <path d="M30 70 Q50 80 70 70 L72 78 Q50 90 28 78Z" fill="#fffaf0" />
+    {[34, 42, 50, 58, 66].map((x) => <path key={x} d={`M${x} ${x === 50 ? 84 : 79} l1.2 3 -1.2 1.6 -1.2 -1.6z`} fill="#1a1a1a" />)}
+    {bunnyPic({ fur: `url(#${id}kf)`, edge: "#c89a20", inner: "#ffc2a8", muzzle: "#fffaf0", eye: "#5a3000", noBody: true,
+      extra: () => <g>
+        <path d="M33 26 L30 12 L40 20 L45 8 L50 18 L55 8 L60 20 L70 12 L67 26Z" fill={`url(#${id}kg)`} stroke="#8a5a00" strokeWidth="1" strokeLinejoin="round" />
+        <rect x="32" y="24" width="36" height="5" rx="1.5" fill={`url(#${id}kg)`} stroke="#8a5a00" strokeWidth=".8" />
+        <circle cx="50" cy="26.5" r="2" fill="#e3214a" /><circle cx="41" cy="26.5" r="1.4" fill="#2a6cff" /><circle cx="59" cy="26.5" r="1.4" fill="#19b46a" />
+      </g> })(id)}
   </> },
   // ---------- More friends (shop) ----------
   bunny: { bg: ["#fff0f6", "#ffb3d1"], draw: () => <>
