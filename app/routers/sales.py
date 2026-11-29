@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.deps import Viewer, current_viewer, require_admin
-from app.models import ShopSale
+from app.models import ItemPrice, ShopSale
+from app.services import _request_cache
 
 router = APIRouter(prefix="/sales", tags=["sales"])
 
@@ -20,6 +21,18 @@ CATEGORIES = {"all": "Everything in the shop", "avatar": "All pictures", "frame"
 
 def _aware(d: datetime | None) -> datetime | None:
     return d if d is None or d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+@_request_cache
+def price_overrides(db: Session) -> dict[str, int]:
+    return {r.key: r.price for r in db.scalars(select(ItemPrice))}
+
+
+def base_price(db: Session, kind: str, key: str, default: int | None) -> int | None:
+    """An item's price before any sale: the admin's own price if set, else the built-in one. Free items stay free."""
+    if not default or default <= 0:
+        return default
+    return price_overrides(db).get(f"{kind}:{key}" if key else kind, default)
 
 
 def active_sales(db: Session) -> list[ShopSale]:
@@ -66,20 +79,56 @@ def _out(s: ShopSale) -> dict:
             "ends_at": _aware(s.ends_at).isoformat() if s.ends_at else None, "announced": bool(s.announced)}
 
 
-def _targets() -> list[dict]:
-    from app.routers.board import NAME_STYLES, RANK_NAME_STYLES
+def _catalog() -> list[dict]:
+    """Everything sold in the shop, with its built-in price."""
+    from app.routers.board import FREEZE_PRICE, NAME_STYLES, RANK_NAME_STYLES, SAVER_PRICE
     from app.tiers import FRAMES, PICTURE_UNLOCKS, SHOP_PICTURES, THEME_UNLOCKS, THEMES
-    out = [{"target": k, "label": n, "group": "Whole groups"} for k, n in CATEGORIES.items()]
-    out += [{"target": f"avatar:{k}", "label": n, "price": c, "group": "Pictures"} for k, n, c, _ in SHOP_PICTURES if c > 0 and k not in PICTURE_UNLOCKS]
-    out += [{"target": f"frame:{k}", "label": n, "price": c, "group": "Frames"} for k, n, need, c in FRAMES if need is None and c > 0]
-    out += [{"target": f"theme:{k}", "label": n, "price": c, "group": "Themes"} for k, n, need, c in THEMES if need is None and c > 0 and k not in THEME_UNLOCKS]
-    out += [{"target": f"name:{k}", "label": n, "price": c, "group": "Name styles"} for k, (n, c) in NAME_STYLES.items() if k not in RANK_NAME_STYLES and c > 0]
+    out = [{"target": f"avatar:{k}", "kind": "avatar", "key": k, "label": n, "default": c, "group": "Pictures", "rarity": r}
+           for k, n, c, r in SHOP_PICTURES if c > 0 and k not in PICTURE_UNLOCKS]
+    out += [{"target": f"frame:{k}", "kind": "frame", "key": k, "label": n, "default": c, "group": "Frames"} for k, n, need, c in FRAMES if need is None and c > 0]
+    out += [{"target": f"theme:{k}", "kind": "theme", "key": k, "label": n, "default": c, "group": "Themes"} for k, n, need, c in THEMES if need is None and c > 0 and k not in THEME_UNLOCKS]
+    out += [{"target": f"name:{k}", "kind": "name", "key": k, "label": n, "default": c, "group": "Name styles"} for k, (n, c) in NAME_STYLES.items() if k not in RANK_NAME_STYLES and c > 0]
+    out += [{"target": "freeze", "kind": "freeze", "key": "", "label": "Streak Freeze", "default": FREEZE_PRICE, "group": "Power-ups"},
+            {"target": "saver", "kind": "saver", "key": "", "label": "Task Saver", "default": SAVER_PRICE, "group": "Power-ups"}]
     return out
+
+
+def _targets(db: Session) -> list[dict]:
+    out = [{"target": k, "label": n, "group": "Whole groups"} for k, n in CATEGORIES.items() if k not in ("freeze", "saver")]
+    return out + [{"target": t["target"], "label": t["label"], "price": base_price(db, t["kind"], t["key"], t["default"]), "group": t["group"]} for t in _catalog()]
+
+
+@router.get("/items")
+def list_items(_: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> list[dict]:
+    over = price_overrides(db)
+    return [{**t, "price": over.get(t["target"], t["default"])} for t in _catalog()]
+
+
+class PriceIn(BaseModel):
+    target: str = Field(max_length=60)
+    price: int | None = Field(default=None, ge=1, le=100000)  # None: back to the built-in price
+
+
+@router.put("/items")
+def set_price(body: PriceIn, _: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    t = next((x for x in _catalog() if x["target"] == body.target), None)
+    if not t:
+        raise HTTPException(400, "No such item in the shop")
+    row = db.get(ItemPrice, body.target)
+    if body.price is None or body.price == t["default"]:
+        if row:
+            db.delete(row)
+    elif row:
+        row.price = body.price
+    else:
+        db.add(ItemPrice(key=body.target, price=body.price))
+    db.commit()
+    return {**t, "price": body.price or t["default"]}
 
 
 @router.get("")
 def list_sales(_: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
-    return {"sales": [_out(s) for s in active_sales(db)], "targets": _targets()}
+    return {"sales": [_out(s) for s in active_sales(db)], "targets": _targets(db)}
 
 
 class SaleIn(BaseModel):
@@ -90,7 +139,7 @@ class SaleIn(BaseModel):
 
 @router.post("", status_code=201)
 def create_sale(body: SaleIn, _: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
-    t = next((x for x in _targets() if x["target"] == body.target), None)
+    t = next((x for x in _targets(db) if x["target"] == body.target), None)
     if not t:
         raise HTTPException(400, "Pick something in the shop to put on sale")
     ends = _aware(body.ends_at)

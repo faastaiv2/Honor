@@ -37,6 +37,7 @@ export interface BoardRow extends Status {
 }
 export type SaleTag = { pct: number; was: number; price: number; ends: string | null };
 export interface PopupData { id: string; emoji: string; title: string; body: string; button: string; link: string; style: string; confetti: boolean; created_at?: string }
+export interface ShopPrice { target: string; kind: string; key: string; label: string; default: number; price: number; group: string; rarity?: string }
 export interface SaleInfo { id: string; target: string; label: string; percent: number; ends_at: string | null; announced: boolean }
 export interface ShopItem { sale?: SaleTag; key: string; name: string; available: boolean; price: number; tier: Tier | null; rarity?: "common" | "rare" | "epic" | "legendary"; unlock?: { key: string; name: string; text: string; tier?: string; icon?: string }; special?: "godfather" }
 export interface Profile extends Status {
@@ -315,6 +316,8 @@ export const api = {
   sendPopup: (b: Omit<PopupData, "id" | "created_at"> & { to: string[] }) => request<PopupData>("/popups", send("POST", b)),
   deletePopup: (id: string) => request<void>(`/popups/${id}`, send("DELETE")),
   popupSeen: (id: string) => request<{ ok: boolean }>(`/popups/${id}/seen`, send("POST", {})),
+  shopItems: () => request<ShopPrice[]>("/sales/items"),
+  setItemPrice: (target: string, price: number | null) => request<ShopPrice>("/sales/items", send("PUT", { target, price })),
   sales: () => request<{ sales: SaleInfo[]; targets: { target: string; label: string; price?: number; group: string }[] }>("/sales"),
   createSale: (b: { target: string; percent: number; ends_at: string | null }) => request<SaleInfo>("/sales", send("POST", b)),
   endSale: (id: string) => request<void>(`/sales/${id}`, send("DELETE")),

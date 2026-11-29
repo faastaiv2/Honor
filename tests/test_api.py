@@ -1597,3 +1597,24 @@ def test_custom_popup_to_chosen_members(client, family):
     assert client.get("/api/board/profile", headers=auth(client, a)).json()["popup"] is None
     row = client.get("/api/popups", headers=ha).json()[0]
     assert row["seen"] == [a.name] and row["waiting"] == []
+
+
+def test_admin_sets_item_prices(client, family):
+    m = family["A"]
+    h, ha = auth(client, m), auth(client, admin=True)
+    client.post(f"/api/admin/members/{m.id}/gems", headers=ha, json={"balance": 1000})
+    items = client.get("/api/sales/items", headers=ha).json()
+    star = next(i for i in items if i["target"] == "frame:star")
+    assert star["default"] == star["price"] == 300
+    assert client.put("/api/sales/items", headers=h, json={"target": "frame:star", "price": 5}).status_code == 403
+    assert client.put("/api/sales/items", headers=ha, json={"target": "frame:nope", "price": 5}).status_code == 400
+    client.put("/api/sales/items", headers=ha, json={"target": "frame:star", "price": 120})
+    client.put("/api/sales/items", headers=ha, json={"target": "freeze", "price": 40})
+    prof = client.get("/api/board/profile", headers=h).json()
+    assert next(f for f in prof["frames"] if f["key"] == "star")["price"] == 120 and prof["streak_info"]["freeze_price"] == 40
+    client.post("/api/sales", headers=ha, json={"target": "frame:star", "percent": 50})
+    assert next(f for f in client.get("/api/board/profile", headers=h).json()["frames"] if f["key"] == "star")["price"] == 60
+    after = client.post("/api/board/shop/buy", headers=h, json={"kind": "frame", "key": "star"}).json()
+    assert after["gems"]["balance"] == 940
+    client.put("/api/sales/items", headers=ha, json={"target": "freeze", "price": None})
+    assert client.get("/api/board/profile", headers=h).json()["streak_info"]["freeze_price"] == 30

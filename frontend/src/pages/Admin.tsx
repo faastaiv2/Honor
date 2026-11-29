@@ -9,7 +9,6 @@ import type { TodayInfo } from "../api";
 import { fmt } from "../lib/dates";
 import { notifyChanged, useToast } from "../lib/events";
 import Guard from "../lib/Guard";
-import SalesAdmin from "../lib/SalesAdmin";
 import PopupsAdmin from "../lib/CustomPopup";
 
 const msg = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong");
@@ -385,7 +384,7 @@ export default function Admin({ info }: { info?: TodayInfo | null }) {
 
 
           <Guard name="Pop-ups"><PopupsAdmin members={members ?? []} onDone={done} onError={setError} /></Guard>
-          <Guard name="Shop sales"><SalesAdmin onDone={done} onError={setError} /></Guard>
+          <section className="card"><h2>🛍️ Shop</h2><p className="note">Item prices and sales are on the Items tab.</p><Link className="an-link" to="/items">Open Items →</Link></section>
 
           <section className="card">
             <h2>🎬 Animations</h2>

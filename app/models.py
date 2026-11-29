@@ -497,3 +497,10 @@ class CustomPopup(Base):
     to: Mapped[list] = mapped_column(JSON, default=list)  # member ids; empty = everyone
     seen: Mapped[list] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class ItemPrice(Base):
+    """The admin's own price for a shop item (instead of the built-in price)."""
+    __tablename__ = "item_prices"
+    key: Mapped[str] = mapped_column(String(60), primary_key=True)  # "frame:galaxy", "avatar:phoenix", "name:gold", "freeze", "saver"
+    price: Mapped[int] = mapped_column(Integer)

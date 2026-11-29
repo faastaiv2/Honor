@@ -1,3 +1,4 @@
+import Items from "./pages/Items";
 import FirstRun from "./pages/FirstRun";
 import HelpButton from "./lib/Help";
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
@@ -140,6 +141,7 @@ export default function App() {
             {viewer.is_admin && <NavLink to="/animations">Animations</NavLink>}
             {viewer.is_admin && <NavLink to="/tests">Tests</NavLink>}
             {viewer.is_admin && <NavLink to="/admin" end>Members</NavLink>}
+            {viewer.is_admin && <NavLink to="/items">Items</NavLink>}
             <span className="who">{!viewer.is_admin && <span>{viewer.name}</span>}
               {viewer.is_admin && info && <button className="theme-toggle" aria-label={info.viewer.theme === "dark" ? "Switch to the white theme" : "Switch to the dark theme"}
                 title={info.viewer.theme === "dark" ? "White theme" : "Dark theme"}
@@ -199,6 +201,7 @@ export default function App() {
             <Route path="/achievements" element={viewer.is_admin ? <Navigate to="/" /> : <Achievements />} />
             <Route path="/rules" element={<Navigate to="/ranks" />} />
             <Route path="/admin" element={viewer.is_admin ? <Admin info={info} /> : <Navigate to="/" />} />
+            <Route path="/items" element={viewer.is_admin ? <Items /> : <Navigate to="/" />} />
             <Route path="/inbox" element={viewer.is_admin ? <Inbox /> : <Navigate to="/" />} />
             <Route path="/tests" element={viewer.is_admin ? <TestsPage /> : <Navigate to="/" />} />
             <Route path="/tasks" element={viewer.is_admin ? <Tasks /> : <Navigate to="/" />} />
