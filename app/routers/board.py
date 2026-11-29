@@ -1148,7 +1148,7 @@ NAME_STYLES = {  # key -> (name, gems)
     "gold": ("Golden", 150), "royal": ("Royal purple", 200), "fire": ("Fire", 250), "ice": ("Ice", 250),
     "neon": ("Neon glow", 300), "rainbow": ("Rainbow", 400), "galaxy": ("Galaxy", 500),
 }
-SAVER_PRICE, SAVER_MAX, SAVER_DAYS = 80, 3, 7  # a Task Saver: gems, most held at once, how many days back it reaches
+SAVER_PRICE, SAVER_MAX, SAVER_DAYS = 100, 3, 7  # a Task Saver: gems, most held at once, how many days back it reaches
 
 
 def savers_left(db: Session, member_id: str) -> int:
