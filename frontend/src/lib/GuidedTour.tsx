@@ -16,7 +16,7 @@ const STEPS: Step[] = [
     text: <>Finish <b>every task</b> and your Honor goes up at midnight. Do at least <b>half</b> to hold your rank; less than half on a weekday cuts −1. As you climb, tasks get a little harder and new ones appear.</> },
   { path: "/", target: "label.task:not(.pledge)", title: "Tick it after you do it",
     text: <>Do the task first, then tick it. That's your word. Sick or travelling? Tap <b>⋯</b> and give an honest reason.</> },
-  { path: "/", target: ".sk-btn", title: "Your streak 🔥",
+  { path: "/", target: ".wc2-streak", title: "Your streak 🔥",
     text: <>Finish every task, day after day, to grow your flame. At <b>7, 30, 50 and 100 days</b> you get a big chest of <Gem />. Tap the flame to see it.</> },
   { path: "/leaderboard", target: ".floors .floor", title: "Leaderboard 🏆",
     text: <>Everyone's rank, floor by floor. Fall below Member and you land on the <b>Pillar of Shame</b>.</> },

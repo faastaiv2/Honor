@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import RankIcon from "../lib/RankIcon";
 import Gem from "../lib/Gem";
-import Brazier from "../lib/Brazier";
 import GemReward from "../lib/GemReward";
 import Medal from "../lib/Medal";
 import { Link } from "react-router-dom";
@@ -13,7 +12,7 @@ import RankUp from "./RankUp";
 import GoblinRaid from "../lib/GoblinRaid";
 import GodfatherReveal from "../lib/GodfatherReveal";
 import AchievementPop, { type NewAchievement } from "../lib/AchievementPop";
-import { StreakButton, StreakMilestone, StreakPanel } from "../lib/Streak";
+import { Flame, StreakMilestone, StreakPanel } from "../lib/Streak";
 import ShaytanScene, { ShaytanCheer, ShaytanCut } from "../lib/Shaytan";
 import CharityScene from "../lib/Charity";
 import PigeonScene from "../lib/Pigeon";
@@ -191,25 +190,23 @@ export default function Welcome({ info }: { info: TodayInfo | null }) {
 
   return (
     <section className="welcome-card" style={{ ["--tc" as string]: t.color }} aria-label="Your status">
-      {p.streak_info && <StreakButton info={p.streak_info} onClick={() => setMapOpen(true)} />}
       {mapOpen && p.streak_info && <StreakPanel info={p.streak_info} balance={p.gems.balance} onBuyFreeze={buyFreeze} onOpenChest={openChest} onClose={() => setMapOpen(false)} />}
       {msShow && <StreakMilestone days={msShow.days} name={p.member.name} onDone={() => openChest(msShow)} />}
       {msChest && <GemReward amount={msChest.gems} from={p.gems.balance} chest title={`${msChest.days}-day streak chest`}
         onDone={async () => { const c = msChest; setMsChest(null); try { const np = await api.openStreakChest(c.id); prev.current = np; setP(np); notifyChanged(); } catch { /* opened elsewhere */ } }} />}
-      <div className="wc-top">
-        <div className="wc-avatar">
-          <Avatar avatar={p.member.avatar} color={t.color} frame={p.member.frame} size={96} />
-          <span className="wc-crest"><RankIcon rank={t.key} size={46} /><b>{p.label}</b></span>
-        </div>
-        <div className="wc-hello">
-          <p className="wc-salam">As-salāmu ʿalaykum · {hello}</p>
-          <h1>Welcome, <span className={p.name_style ? `ns ns-${p.name_style}` : undefined}>{p.member.name}</span>!</h1>
-          {!!p.gobi_today?.length && (
-            <p className="wc-taken gobi-note" role="status">🥦 Splat! {p.gobi_today.join(", ")} hit you with a gobi today</p>
-          )}
-          {!!p.taken_today?.length && (
-            <p className="wc-taken" role="status">💸 Taken from you today: {p.taken_today.map((x) => `${x.name} −${x.gems}`).join(" · ")}</p>
-          )}
+      <div className="wc2">
+        {/* left: you — picture, rank, place, the climb, gems */}
+        <div className="wc2-me">
+          <div className="wc2-id">
+            <div className="wc-avatar">
+              <Avatar avatar={p.member.avatar} color={t.color} frame={p.member.frame} size={84} />
+              <span className="wc-crest"><RankIcon rank={t.key} size={40} /><b>{p.label}</b></span>
+            </div>
+            <div className="wc-hello">
+              <p className="wc-salam">As-salāmu ʿalaykum · {hello}</p>
+              <h1>Welcome, <span className={p.name_style ? `ns ns-${p.name_style}` : undefined}>{p.member.name}</span>!</h1>
+            </div>
+          </div>
           <div className="wc-titles">
             <p className="wc-title"><RankIcon rank={t.key} /> {t.key === "member" ? "Member" : t.key === "low" ? "On the Pillar of Shame" : `${t.name} member`}</p>
             {place && (
@@ -220,46 +217,53 @@ export default function Welcome({ info }: { info: TodayInfo | null }) {
           </div>
           {place && <p className="wc-place-note">{place.rank === 1 ? "You're top of the family! 🏆"
             : place.gap > 0 ? `${place.gap} level${place.gap === 1 ? "" : "s"} behind ${place.ahead}` : `Level with ${place.ahead}`}</p>}
+          {!!p.gobi_today?.length && <p className="wc-taken gobi-note" role="status">🥦 Splat! {p.gobi_today.join(", ")} hit you with a gobi today</p>}
+          {!!p.taken_today?.length && <p className="wc-taken" role="status">💸 Taken from you today: {p.taken_today.map((x) => `${x.name} −${x.gems}`).join(" · ")}</p>}
+
+          <div className="wc-progress">
+            <div className="wc-progress-head">
+              <span><RankIcon rank={t.key} /> {t.name}</span>
+              <span>{p.next ? <><RankIcon rank={p.next.name} /> {p.next.name}</> : p.legendary ? <><RankIcon rank="legendary" /> Legendary</> : <><RankIcon rank="obsidian" /> Top of the climb</>}</span>
+            </div>
+            <div className="fat-bar"><i style={{ width: `${pct}%` }} /></div>
+            <p className="wc-note">
+              {p.next ? <>{p.next.needed} more level{p.next.needed === 1 ? "" : "s"} to {p.next.name}</> : p.can_start_quest ? <>You can start the <RankIcon rank="legendary" /> Legendary quest</> : <>MashaAllah, keep it shining</>}
+              {p.next_level_reward && <> · <b>+{p.next_level_reward.gems} <Gem /></b> at level {p.next_level_reward.level}</>}
+            </p>
+          </div>
+
+          <div className="wc2-stats">
+            <Link to="/profile" className="stat"><span className="stat-ico"><Gem /></span><b>{p.gems.balance}</b><small>gems{p.gems.today ? ` · +${p.gems.today} today` : ""}</small></Link>
+            <div className="stat"><span className="stat-ico">📈</span><b>{p.week_delta > 0 ? "+" : ""}{p.week_delta}</b><small>Honor this week</small></div>
+          </div>
         </div>
-        <div className="wc-ring"><Ring done={done} of={of} /></div>
-      </div>
 
-      <div className="wc-stats">
-        <button className="stat stat-btn" onClick={() => setMapOpen(true)}><span className="stat-ico"><Brazier lit={p.streak > 0} /></span><b>{p.streak}</b><small>day streak</small></button>
-        <Link to="/profile" className="stat"><span className="stat-ico"><Gem /></span><b>{p.gems.balance}</b><small>gems</small></Link>
-        <div className="stat"><span className="stat-ico">⚡</span><b>+{p.gems.today}</b><small>gems today</small></div>
-        <div className="stat"><span className="stat-ico">📈</span><b>{p.week_delta > 0 ? "+" : ""}{p.week_delta}</b><small>Honor this week</small></div>
-      </div>
-
-      <div className="wc-row">
-        <div className="wc-week">
-          <div className="wc-week-head"><span>This week</span><b>{p.week_days.filter((d) => d.state === "done").length}/7 days</b></div>
-          <WeekStrip days={p.week_days} />
+        {/* right: today — tasks, streak, the week, a nudge */}
+        <div className="wc2-today">
+          <div className="wc2-today-top">
+            <div className="wc-ring"><Ring done={done} of={of} /></div>
+            <button className={`wc2-streak${p.streak > 0 ? " on" : ""}${p.streak_info?.chests.length ? " ready" : ""}`} onClick={() => setMapOpen(true)}>
+              <Flame lit={p.streak > 0} size={26} tone={p.streak >= 100 ? "gold" : p.streak >= 50 ? "violet" : p.streak >= 30 ? "blue" : "fire"} />
+              <span><b>{p.streak} day streak</b>
+                <small>{p.streak_info?.chests.length ? "🎁 A chest is ready!" : p.streak_info?.alive_today ? "Today counts ✓" : `Finish all ${of} to ${p.streak > 0 ? "keep it" : "light it"}`}</small></span>
+            </button>
+          </div>
+          <div className="wc-week">
+            <div className="wc-week-head"><span>This week</span><b>{p.week_days.filter((d) => d.state === "done").length}/7 days</b></div>
+            <WeekStrip days={p.week_days} />
+          </div>
+          {p.pending > 0 && <p className="wc-pending">🌙 <b>+{p.pending} Honor</b> on its way: it arrives at midnight.</p>}
+          {p.achievements_ready > 0 && (
+            <Link to="/achievements" className="wc-ach">
+              <Medal icon="star" tier="gold" size={34} />
+              <span><b>{p.achievements_ready} achievement{p.achievements_ready === 1 ? "" : "s"} ready!</b><small>Tap to collect your gems</small></span>
+              <span className="wc-ach-go">›</span>
+            </Link>
+          )}
+          <p className="wc-cheer">{cheer(done, of, !!day?.weekend)}</p>
         </div>
       </div>
       {claimMsg && <p className="wc-claimed" role="status">{claimMsg}</p>}
-      {p.achievements_ready > 0 && (
-        <Link to="/achievements" className="wc-ach">
-          <Medal icon="star" tier="gold" size={34} />
-          <span><b>{p.achievements_ready} achievement{p.achievements_ready === 1 ? "" : "s"} ready!</b><small>Tap to collect your gems</small></span>
-          <span className="wc-ach-go">›</span>
-        </Link>
-      )}
-
-      {p.pending > 0 && <p className="wc-pending">🌙 <b>+{p.pending} Honor</b> on its way — it arrives at midnight.</p>}
-
-      <div className="wc-progress">
-        <div className="wc-progress-head">
-          <span><RankIcon rank={t.key} /> {t.name}</span>
-          <span>{p.next ? <><RankIcon rank={p.next.name} /> {p.next.name}</> : p.legendary ? <><RankIcon rank="legendary" /> Legendary</> : <><RankIcon rank="obsidian" /> Top of the climb</>}</span>
-        </div>
-        <div className="fat-bar"><i style={{ width: `${pct}%` }} /></div>
-        <p className="wc-note">
-          {p.next ? <>{p.next.needed} more level{p.next.needed === 1 ? "" : "s"} to {p.next.name}</> : p.can_start_quest ? <>You can start the <RankIcon rank="legendary" /> Legendary quest below</> : <>MashaAllah, keep it shining</>}
-          {p.next_level_reward && <> · <b>+{p.next_level_reward.gems} <Gem /></b> at level {p.next_level_reward.level}</>}
-        </p>
-      </div>
-      <p className="wc-cheer">{cheer(done, of, !!day?.weekend)}</p>
 
       {reward && <GemReward amount={reward.amount} from={reward.from} title={reward.title} chest={reward.chest} jewel={reward.jewel} sound={reward.win ? "event-win" : undefined}
         onDone={() => { if (reward.win) api.winSeen(reward.win).catch(() => undefined); setReward(null); }} />}

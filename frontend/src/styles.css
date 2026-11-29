@@ -4179,3 +4179,29 @@ nav.tabs .who .help-btn { font-weight: 700; }
 .saver-hint { margin: 4px 0 10px; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, #ff7a5a 14%, var(--paper)); font-weight: 700; font-size: .92rem; }
 .av-saver { background: color-mix(in srgb, #ffb35a 16%, var(--paper)); border-color: #ffc98a; }
 @media (prefers-reduced-motion: reduce) { .ns-fire, .ns-neon, .ns-rainbow, .ns-galaxy { animation: none; } }
+
+/* ===== Welcome card, two columns (wc2-): you on the left, today on the right ===== */
+.wc2 { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; }
+.wc2-me, .wc2-today { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.wc2-today { border-left: 1px solid var(--line); padding-left: 22px; }
+.wc2-id { display: flex; align-items: center; gap: 14px; }
+.wc2 .wc-hello { padding-right: 0 !important; min-width: 0; }
+.wc2 .wc-hello h1 { margin: 0; font-size: clamp(1.6rem, 3.2vw, 2.4rem); line-height: 1.1; }
+.wc2 .wc-salam { margin: 0 0 2px; }
+.wc2 .wc-titles { margin: 0; }
+.wc2 .wc-place-note, .wc2 .wc-taken { margin: -6px 0 0; }
+.wc2 .wc-progress, .wc2 .wc-week, .wc2 .wc-cheer, .wc2 .wc-pending, .wc2 .wc-ach { margin: 0; }
+.wc2-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wc2-stats .stat { margin: 0; }
+.wc2-today-top { display: flex; align-items: center; gap: 16px; }
+.wc2-today-top .wc-ring { position: static; flex: none; }
+.wc2-streak { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; border-radius: 16px; cursor: pointer;
+  background: var(--soft); border: 1px solid var(--line); color: var(--ink); font: inherit; }
+.wc2-streak.on { background: color-mix(in srgb, #ffb35a 18%, var(--paper)); border-color: #ffc98a; }
+.wc2-streak.ready { border-color: #f0c040; box-shadow: 0 0 0 3px color-mix(in srgb, #ffd24a 35%, transparent); animation: sk-wiggle 1.8s ease-in-out infinite; }
+.wc2-streak span { display: grid; min-width: 0; }
+.wc2-streak b { font-size: 1.05rem; } .wc2-streak small { color: var(--mute); font-weight: 700; }
+@media (max-width: 760px) {
+  .wc2 { grid-template-columns: 1fr; gap: 16px; }
+  .wc2-today { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 16px; }
+}
