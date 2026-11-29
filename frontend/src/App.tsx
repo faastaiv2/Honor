@@ -138,8 +138,8 @@ export default function App() {
             {viewer.is_admin ? <NavLink to="/history">History</NavLink> : <NavLink to="/profile">Avatar{shopNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>}
             <NavLink to="/ranks">Ranks</NavLink>
             {viewer.is_admin && <NavLink to="/tasks">Tasks</NavLink>}
-            {viewer.is_admin && <NavLink to="/animations">Animations</NavLink>}
-            {viewer.is_admin && <NavLink to="/tests">Tests</NavLink>}
+            {viewer.is_admin && <NavLink to="/animations">Audio</NavLink>}
+            {viewer.is_admin && <NavLink to="/tests">Animations</NavLink>}
             {viewer.is_admin && <NavLink to="/admin" end>Members</NavLink>}
             {viewer.is_admin && <NavLink to="/items">Items</NavLink>}
             <span className="who">{!viewer.is_admin && <span>{viewer.name}</span>}

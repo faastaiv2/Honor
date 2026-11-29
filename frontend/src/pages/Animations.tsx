@@ -197,7 +197,7 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
         () => setPreview({ kind: "goblins" }),
         slot("goblins", "Raid music", "Plays through the raid, fading in and out"))}
 
-      {card("😈", "Deploy Shaytan", "A test from the Tests tab: storm clouds, then Shaytan rises with a sack of gems and offers them to skip the day's tasks (50, then 100, then 500). Upload his voice for each line.",
+      {card("😈", "Deploy Shaytan", "Sent from the Animations tab: storm clouds, then Shaytan rises with a sack of gems and offers them to skip the day's tasks (50, then 100, then 500). Upload his voice for each line.",
         () => setPreview({ kind: "shaytan" }),
         <>{slot("shaytan-arrive", "Clouds and thunder", "As the storm rolls in")}
           {slot("shaytan-offer1", "Offer 1 (voice)", "“Psst… skip your tasks today, and I'll give you 50 gems. Deal?”")}
@@ -223,30 +223,30 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
           {slot("buy-epic", "Epic", "A chest bursting open, coins")}
           {slot("buy-legendary", "Legendary", "Plays as the golden chest rises; the lid blasts off 5.4 seconds in")}</>)}
 
-      {card("🐱", "The thirsty kitten", "Sent from the Tests tab: a thin kitten meows in the desert by the pyramids. Water costs every gem; give it and the kitten becomes the Oasis Kitten, all the gems come back, and a secret achievement unlocks.",
+      {card("🐱", "The thirsty kitten", "Sent from the Animations tab: a thin kitten meows in the desert by the pyramids. Water costs every gem; give it and the kitten becomes the Oasis Kitten, all the gems come back, and a secret achievement unlocks.",
         () => setPreview({ kind: "kitten" }),
         <>{slot("kitten-meow", "Weak meow", "As the kitten appears")}
           {slot("kitten-drink", "Drinking and purring", "Lapping water, then a happy purr")}
           {slot("kitten-pharaoh", "Oasis reveal", "The golden reveal, maybe a little fanfare")}</>)}
 
-      {card("😠", "The rude kid", "Sent from the Tests tab: a boastful kid calls the member lazy and weak. They can pay 25 gems for the Mega Gobi, say something mean back, reply kindly (he says sorry, and they earn Gentle Heart), or forgive and trust in Allah (a soft light, he says sorry, then two ayahs).",
+      {card("😠", "The rude kid", "Sent from the Animations tab: a boastful kid calls the member lazy and weak. They can pay 25 gems for the Mega Gobi, say something mean back, reply kindly (he says sorry, and they earn Gentle Heart), or forgive and trust in Allah (a soft light, he says sorry, then two ayahs).",
         () => setPreview({ kind: "bully" }),
         <>{slot("bully-taunt", "His boasting (voice)", "“You are very bad and lazy! I am better than you! I am very powerful and strong… and you are WEAK!”")}
           {slot("bully-sorry", "Sorry (voice)", "“…I'm sorry. I was just being mean. You're actually really nice. Friends?”")}
           {slot("bully-cry", "Crying", "After the Mega Gobi: “WAAAAH!”")}</>)}
 
-      {card("🦉", "The owl's quiz", "Sent from the Tests tab: an owl sage flies in with your questions. A right answer earns gems; all right and the owl bows.",
+      {card("🦉", "The owl's quiz", "Sent from the Animations tab: an owl sage flies in with your questions. A right answer earns gems; all right and the owl bows.",
         () => setPreview({ kind: "quiz" }),
         <>{slot("owl-hoot", "Owl arrives", "A hoot as he lands")}
           {slot("quiz-right", "Right answer", "A happy chime")}
           {slot("quiz-wrong", "Wrong answer", "A soft “oops”")}</>)}
 
-      {card("🕊️", "Carrier pigeon", "Sent from the Tests tab: a pigeon flies in with a scroll on its leg. Tap the note and it unrolls: a thank-you in old English from whoever sent it, with a gift of gems.",
+      {card("🕊️", "Carrier pigeon", "Sent from the Animations tab: a pigeon flies in with a scroll on its leg. Tap the note and it unrolls: a thank-you in old English from whoever sent it, with a gift of gems.",
         () => setPreview({ kind: "pigeon" }),
         <>{slot("pigeon-coo", "Flutter and coo", "As the pigeon flies in and lands")}
           {slot("pigeon-scroll", "Scroll unrolls", "Paper unrolling, maybe a little fanfare")}</>)}
 
-      {card("🧥", "The man in the cloak", "A test from the Tests tab: a poor man in a cloak begs for gems. Give, and he gives back more. Get lost, and he throws off the cloak: it was Shaytan, who says “Good job!” and laughs.",
+      {card("🧥", "The man in the cloak", "Sent from the Animations tab: a poor man in a cloak begs for gems. Give, and he gives back more. Get lost, and he throws off the cloak: it was Shaytan, who says “Good job!” and laughs.",
         () => setPreview({ kind: "charity" }),
         <>{slot("charity-ask", "Begging (voice)", "“Please… could you spare me some gems? I haven't eaten all day…”")}
           {slot("charity-thanks", "Thank you (voice)", "“JazākAllāhu khayran! Sadaqah never makes you poorer. Here, take some back!”")}
@@ -282,7 +282,7 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
         <>{slot("friends-roll", "The roll", "Plays as the show starts and the faces roll")}
           {slot("friends-match", "It's your friend!", "Plays when the reel stops on your friend")}</>)}
 
-      {card("🛟", "Task Saver bought", "Buying a Task Saver in the shop: a clock spins backwards (“Rewinding…”), a missed task drops in, a gold SAVED stamp slams onto it and turns the ✗ into a ✓, then a gold Saver coin flips in and drops into your slots.",
+      {card("⏰", "Task Saver bought", "Buying a Task Saver in the shop: a clock spins backwards (“Rewinding…”), a missed task drops in, a gold SAVED stamp slams onto it and turns the ✗ into a ✓, then a gold Saver coin flips in and drops into your slots.",
         () => setPreview({ kind: "saver" }),
         slot("saver-buy", "Saver bought", "Plays as the show starts"))}
 

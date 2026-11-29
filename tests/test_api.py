@@ -1527,7 +1527,7 @@ def test_name_style_and_task_saver(client, family, db):
     from app.models import DayLog, GemGrant
     m = family["A"]
     h = auth(client, m)
-    db.add(GemGrant(member_id=m.id, delta=1000, note="test", created_by="t"))
+    db.add(GemGrant(member_id=m.id, delta=3000, note="test", created_by="t"))
     db.commit()
     a, b = at_today()
     with a, b:

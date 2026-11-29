@@ -4,6 +4,7 @@ import Avatar from "../lib/Avatar";
 import Gem from "../lib/Gem";
 import RarityBadge from "../lib/RarityBadge";
 import SalesAdmin from "../lib/SalesAdmin";
+import SaverIcon from "../lib/SaverIcon";
 import ThemePreview from "../lib/ThemePreview";
 import { useToast } from "../lib/events";
 
@@ -14,7 +15,7 @@ function Thumb({ it }: { it: ShopPrice }) {
   if (it.kind === "frame") return <Avatar color="#d9c7a0" frame={it.key} size={40} />;
   if (it.kind === "theme") return <span className="it-theme"><ThemePreview k={it.key} /></span>;
   if (it.kind === "name") return <span className={`ns ns-${it.key} it-name`}>Aa</span>;
-  return <span className="it-emoji" aria-hidden="true">{it.kind === "freeze" ? "❄️" : "🛟"}</span>;
+  return <span className="it-emoji" aria-hidden="true">{it.kind === "freeze" ? "❄️" : <span className="it-saver"><SaverIcon size={30} /></span>}</span>;
 }
 
 function Row({ it, onSaved, onError }: { it: ShopPrice; onSaved: (x: ShopPrice, msg: string) => void; onError: (s: string) => void }) {

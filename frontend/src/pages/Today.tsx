@@ -149,7 +149,7 @@ export default function Today({ info, member }: { info: TodayInfo | null; member
   const canSave = !!view.saver_ok && (view.savers ?? 0) > 0;
   const useSaver = async (key: string) => {
     setMenuFor(null);
-    try { const v = await api.useSaver(view.date, key); setView(v); notifyChanged(); setToast("🛟 Task Saver used: it counts as done"); }
+    try { const v = await api.useSaver(view.date, key); setView(v); notifyChanged(); setToast("⏰ Task Saver used: it counts as done"); }
     catch (e) { setError(e instanceof ApiError ? e.message : "Could not use it"); }
   };
   const row = (t: TaskItem, cls = "", label: React.ReactNode = t.label, extra?: React.ReactNode, isBonus = false) => {
@@ -174,7 +174,7 @@ export default function Today({ info, member }: { info: TodayInfo | null; member
           {menuFor === t.key && (
             <div className="task-menu" role="menu">
               {canExcuse && <button role="menuitem" onClick={() => { setMenuFor(null); setExcusing({ key: t.key, reason: "" }); }}>🛡️ Excuse this task…</button>}
-              {saverHere && <button role="menuitem" onClick={() => void useSaver(t.key)}>🛟 Use a Task Saver ({view.savers} left)</button>}
+              {saverHere && <button role="menuitem" onClick={() => void useSaver(t.key)}>⏰ Use a Task Saver ({view.savers} left)</button>}
               <button role="menuitem" onClick={() => setMenuFor(null)}>Cancel</button>
             </div>
           )}
@@ -268,7 +268,7 @@ export default function Today({ info, member }: { info: TodayInfo | null; member
         <p className="banner">🔁 <b>Make-up:</b> {view.makeup_left > 0 ? `you can still tick ${view.makeup_left} missed task${view.makeup_left === 1 ? "" : "s"} for this day.` : "no make-ups left for this day."} The bonus cannot be made up.</p>
       )}
       {view.pledge ? row(view.pledge, "gate") : <p className="note" style={{ margin: "0 0 6px" }}>🎮 Weekend: screen time allowed.</p>}
-      {canSave && !view.score.gain && <p className="saver-hint">🛟 You have {view.savers} Task Saver{view.savers === 1 ? "" : "s"}: tap ⋯ next to a missed task to count it as done.</p>}
+      {canSave && !view.score.gain && <p className="saver-hint">⏰ You have {view.savers} Task Saver{view.savers === 1 ? "" : "s"}: tap ⋯ next to a missed task to count it as done.</p>}
       {pledgeFirst && (view.mode === "open" || makeup) && <p className="pledge-first">🔒 Tick <b>“Did not betray Honor”</b> first. Then your other tasks open.</p>}
       <div className="task-groups">
       {view.groups.map((g) => (

@@ -10,6 +10,8 @@ import RarityBadge from "../lib/RarityBadge";
 import ThemePreview from "../lib/ThemePreview";
 import PurchaseShow, { rarityOf } from "../lib/PurchaseShow";
 import SaverBuy from "../lib/SaverBuy";
+import SaverIcon from "../lib/SaverIcon";
+import NameStudio from "../lib/NameStudio";
 import { notifyChanged, useToast } from "../lib/events";
 import { markSeen, newItems, type ShopKind } from "../lib/shopNew";
 
@@ -170,7 +172,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
             {p.saver_price !== undefined && (() => { const have = p.savers ?? 0, max = p.saver_max ?? 3, full = have >= max; return (
               <div className="pu-card pu-saver">
                 {p.saver_was && p.saver_was > (p.saver_price ?? 0) && <span className="sale-tag">−{Math.round(100 - (p.saver_price ?? 0) * 100 / p.saver_was)}%</span>}
-                <span className="pu-ico" aria-hidden="true">🛟</span>
+                <span className="pu-ico" aria-hidden="true"><SaverIcon size={40} /></span>
                 <b className="pu-name">Task Saver</b>
                 <p className="pu-say">Counts a missed task as done, up to {p.saver_days} days back. Tap ⋯ next to it.</p>
                 <span className="pu-pips" aria-label={`You have ${have} of ${max}`}>
@@ -212,28 +214,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
           <button aria-label="Close" onClick={() => setGuide(false)}>✕</button>
         </div>
       )}
-      {nameTab && p.name_styles && (
-        <section className="ns-shop" aria-label="Name style">
-          <h3>✨ Name style <small>How your name looks on the leaderboard and home page</small></h3>
-          <div className="ns-grid">
-            <button className={`ns-item${!p.name_style ? " on" : ""}`} onClick={async () => { try { setP(await api.setNameStyle("")); notifyChanged(); } catch { /* ignore */ } }}>
-              <span className="ns-prev">{p.member.name}</span><small>{!p.name_style ? "✓ Using" : "Plain"}</small>
-            </button>
-            {p.name_styles.map((x) => (
-              <button key={x.key} className={`ns-item${p.name_style === x.key ? " on" : ""}${x.rank ? " ns-item-rank" : ""}`} disabled={!x.owned && (!!x.rank || p.gems.balance < x.price)}
-                onClick={async () => {
-                  if (!x.owned && !confirm(`Buy the ${x.name} name style for ${x.price} gems?`)) return;
-                  try { setP(await api.setNameStyle(x.key)); setToast(x.owned ? `${x.name} name on ✨` : `You bought ${x.name} ✨`); notifyChanged(); }
-                  catch (e) { setError(e instanceof Error ? e.message : "Could not do that"); }
-                }}>
-                <span className={`ns-prev ns ns-${x.key}`}>{p.member.name}</span>
-                <small>{p.name_style === x.key ? "✓ Using" : x.owned ? x.name : x.rank ? <>🔒 Legendary rank</> : <>{x.name} · {x.sale && <s className="sale-was">{x.sale.was}</s>}{x.price} <Gem /></>}</small>
-                {x.sale && !x.owned && <span className="sale-tag">−{x.sale.pct}%</span>}
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+      {nameTab && p.name_styles && <NameStudio p={p} setP={setP} setToast={setToast} setError={setError} />}
       {!nameTab && <section className={`av-shelf ${tab}${guide && tab === "avatar" ? " guiding" : ""}`}>
         {tab === "avatar" && (
           <button className={`av-item plain${!mine.avatar ? " on" : ""}`} disabled={shamed} onClick={() => use("avatar", "", "Plain picture")}>
@@ -297,7 +278,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
           onWear={lockedLook ? undefined : () => { setBought(null); void use(kind, item.key, item.name); }}
           onClose={() => { setBought(null); setToast(`${item.name} is yours! −${item.price} gems`); }} />;
       })()}
-      {saverShow && <SaverBuy have={saverShow.have} max={saverShow.max} onDone={() => { setSaverShow(null); setToast("🛟 Task Saver ready"); }} />}
+      {saverShow && <SaverBuy have={saverShow.have} max={saverShow.max} onDone={() => { setSaverShow(null); setToast("⏰ Task Saver ready"); }} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );

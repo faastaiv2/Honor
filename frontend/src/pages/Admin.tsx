@@ -6,7 +6,6 @@ import { api, ApiError, type AdminMember, type BoardRow, type Settings } from ".
 import Gem from "../lib/Gem";
 import Avatar from "../lib/Avatar";
 import type { TodayInfo } from "../api";
-import { fmt } from "../lib/dates";
 import { notifyChanged, useToast } from "../lib/events";
 import Guard from "../lib/Guard";
 import PopupsAdmin from "../lib/CustomPopup";
@@ -131,7 +130,7 @@ function PowerUps({ m, onDone, onError }: { m: AdminMember; onDone: (s: string) 
       <button type="button" className="give" aria-label={`Give a ${label}`} disabled={busy || have === undefined} onClick={() => go(kind, 1)}>+</button>
     </div>
   );
-  return <div className="ad-pus">{row("freeze", "❄️", "Streak Freeze", n?.freezes)}{row("saver", "🛟", "Task Saver", n?.savers)}</div>;
+  return <div className="ad-pus">{row("freeze", "❄️", "Streak Freeze", n?.freezes)}{row("saver", "⏰", "Task Saver", n?.savers)}</div>;
 }
 
 function MemberCard({ m, row, gems, onDone, onChanged, onError }: { m: AdminMember; row?: BoardRow; gems?: number; onDone: (s: string) => void; onChanged: () => void; onError: (s: string) => void }) {
@@ -273,45 +272,7 @@ function AddMember({ onAdded, onError }: { onAdded: (s: string) => void; onError
 }
 
 /** When Honor starts counting: a date, and a button to start again from today. */
-function StartDate({ settings, today, onSave }: { settings: Settings; today: string; onSave: (d: string) => void }) {
-  const [pick, setPick] = useState(settings.score_from);
-  const [sure, setSure] = useState(false);
-  const nice = (iso: string) => fmt(iso, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-  const days = Math.round((Date.parse(today) - Date.parse(settings.score_from)) / 86400000) + 1;
-  return (
-    <section className="card sd">
-      <h2>Start date</h2>
-      <p className="sd-now">{days > 0
-        ? <>The program started on <b>{nice(settings.score_from)}</b> · today is day {days}.</>
-        : <>The program starts on <b>{nice(settings.score_from)}</b> · not started yet. Until then members can only preview their tasks.</>}</p>
-      {!sure ? (
-        <>
-          <button className="sd-today" onClick={() => setSure(true)} disabled={settings.score_from === today}>▶ Start from today</button>
-          <div className="sd-pick">
-            <input type="date" aria-label="Start date" value={pick} onChange={(e) => setPick(e.target.value)} />
-            <button disabled={!pick || pick === settings.score_from} onClick={() => onSave(pick)}>Set this date</button>
-          </div>
-          <p className="field-hint">Days before the start date don't count for Honor, cuts or streaks. Week 1 is the week it starts.</p>
-        </>
-      ) : (
-        <div className="sd-ask" role="alertdialog" aria-label="Start from today">
-          <p><b>Start Honor again from today, {nice(today)}?</b></p>
-          <ul>
-            <li>Week 1 and Day 1 start today.</li>
-            <li>Days before today stop counting: each member goes back to their starting level plus the +/− you've given.</li>
-            <li>Ticks, gems already collected, purchases and achievements stay.</li>
-          </ul>
-          <div className="ad-actions">
-            <button className="primary" onClick={() => { setSure(false); onSave(today); }}>Yes, start from today</button>
-            <button onClick={() => setSure(false)}>Cancel</button>
-          </div>
-        </div>
-      )}
-    </section>
-  );
-}
-
-export default function Admin({ info }: { info?: TodayInfo | null }) {
+export default function Admin(_props: { info?: TodayInfo | null }) {
   const [members, setMembers] = useState<AdminMember[] | null>(null);
   const [rows, setRows] = useState<BoardRow[]>([]);
   const [gems, setGems] = useState<Record<string, number>>({});
@@ -363,11 +324,6 @@ export default function Admin({ info }: { info?: TodayInfo | null }) {
         </section>
 
         <aside className="ad-side">
-          <Guard name="Start date">{settings && info && <StartDate settings={settings} today={info.today} onSave={async (d) => {
-            try { setSettings(await api.saveSettings({ ...settings, score_from: d })); done(d === info.today ? "Honor starts from today" : "Start date saved"); }
-            catch (err) { setError(msg(err)); }
-          }} />}</Guard>
-
           <section className="card">
             <h2>Settings</h2>
             {settings ? (
@@ -387,9 +343,9 @@ export default function Admin({ info }: { info?: TodayInfo | null }) {
           <section className="card"><h2>🛍️ Shop</h2><p className="note">Item prices and sales are on the Items tab.</p><Link className="an-link" to="/items">Open Items →</Link></section>
 
           <section className="card">
-            <h2>🎬 Animations</h2>
-            <p className="note">Rank-up films, the Legendary quest, chests and rewards, and their sounds, are on the Animations tab.</p>
-            <Link className="an-link" to="/animations">Open Animations →</Link>
+            <h2>🔊 Audio</h2>
+            <p className="note">Preview the rank-up films, chests and rewards, and upload their sounds, on the Audio tab.</p>
+            <Link className="an-link" to="/animations">Open Audio →</Link>
           </section>
 
           <section className="card">

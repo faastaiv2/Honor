@@ -1158,8 +1158,9 @@ def open_streak_chest(chest_id: str, v: Viewer = Depends(current_viewer), db: Se
 
 # ---------------------------------------------------------------- shop extras: name styles and Task Savers
 NAME_STYLES = {  # key -> (name, gems)
-    "gold": ("Golden", 150), "royal": ("Royal purple", 200), "fire": ("Fire", 250), "ice": ("Ice", 250),
-    "neon": ("Neon glow", 300), "rainbow": ("Rainbow", 400), "galaxy": ("Galaxy", 500),
+    "gold": ("Golden", 1500), "royal": ("Royal purple", 2000), "fire": ("Fire", 2500), "ice": ("Ice", 2500),
+    "neon": ("Neon glow", 3000), "rainbow": ("Rainbow", 4000), "galaxy": ("Galaxy", 5000),
+    "aurora": ("Aurora", 6000), "diamond": ("Diamond", 8000),
     "legendary": ("Legendary", 0),
 }
 RANK_NAME_STYLES = {"legendary": "legendary"}  # name styles that come with a rank (not sold): key -> rank needed
