@@ -35,7 +35,9 @@ export interface BoardRow extends Status {
   rank: number; member: { id: string; name: string; avatar: string; frame: string; name_style?: string }; can_gobi?: boolean; gobi_hit?: boolean;
   today: Score; week_delta: number; is_me: boolean; streak?: number; excused_today?: { task: string; reason: string }[];
 }
-export interface ShopItem { key: string; name: string; available: boolean; price: number; tier: Tier | null; rarity?: "common" | "rare" | "epic" | "legendary"; unlock?: { key: string; name: string; text: string; tier?: string; icon?: string }; special?: "godfather" }
+export type SaleTag = { pct: number; was: number; price: number; ends: string | null };
+export interface SaleInfo { id: string; target: string; label: string; percent: number; ends_at: string | null; announced: boolean }
+export interface ShopItem { sale?: SaleTag; key: string; name: string; available: boolean; price: number; tier: Tier | null; rarity?: "common" | "rare" | "epic" | "legendary"; unlock?: { key: string; name: string; text: string; tier?: string; icon?: string }; special?: "godfather" }
 export interface Profile extends Status {
   raid?: { stolen: number } | null; avatar_nudge?: boolean; new_likes?: { names: string[]; count: number; likes: number; what: string } | null; shaytan?: ShaytanShow | null; charity?: { id: string; ask: number } | null; pigeon?: { id: string; sender: string; gems: number; message: string } | null;
   bully?: { id: string; price: number; tell_price?: number; elder?: string } | null; quiz?: QuizShow | null; kitten?: { id: string } | null; resolved?: { id: string; kind: "feature" | "bug"; text: string; reply: string; link?: string }[]; achievements_new?: { key: string; name: string; icon: string; tier: string; gems: number }[]; godfather?: { is: boolean; seen: boolean }; taken_today?: { name: string; gems: number }[]; gobi_today?: string[]; gobi_splat?: string[];
@@ -47,8 +49,8 @@ export interface Profile extends Status {
   celebrate: { tier: string; reward: number } | null; // a rank-up show not watched yet
   daily: { gems: number; claimed_today: boolean; available: boolean; step: number; resets: string; map: { day: number; gems: number; done: boolean; on: string | null }[] }; // the weekly treasure map
   streak_info: StreakInfo;
-  name_style?: string; name_styles?: { key: string; name: string; price: number; owned: boolean; rank?: string | null }[];
-  savers?: number; saver_price?: number; saver_max?: number; saver_days?: number;
+  name_style?: string; name_styles?: { key: string; name: string; price: number; owned: boolean; rank?: string | null; sale?: SaleTag }[];
+  savers?: number; saver_price?: number; saver_was?: number; sale_news?: SaleInfo | null; sales_on?: number; saver_max?: number; saver_days?: number;
   friend_intro?: import("./lib/FriendIntro").FriendIntroData | null;
   event_news?: { id: string; title: string; prompt: string; utensil: string; open_day: string; opens: string; banner: string } | null;
   achievements_ready: number; event_win: { id: string; place: number; gems: number; day: string; title: string } | null; oath: boolean; oath_note: string; toured: boolean;
@@ -59,7 +61,7 @@ export interface StreakInfo {
   days: { date: string; state: "done" | "rest" | "freeze" | "missed" | "today" | "none" }[];
   next: { days: number; gems: number; left: number } | null;
   milestones: { days: number; gems: number; reached: boolean }[];
-  freezes: number; freezes_used: number; freeze_price: number; freeze_max: number;
+  freezes: number; freezes_used: number; freeze_price: number; freeze_was?: number; freeze_max: number;
   chests: { id: string; days: number; gems: number }[];
 }
 export interface Board { week: Week; rows: BoardRow[]; weekly: { member_id: string; week_delta: number }[] }
@@ -306,6 +308,11 @@ export const api = {
   announceEvent: (id: string) => request<EventsInfo>(`/events/${id}/announce`, send("POST", {})),
   eventNewsSeen: (id: string) => request<{ ok: boolean }>(`/events/${id}/announce-seen`, send("POST", {})),
   setNameStyle: (key: string) => request<Profile>("/board/name-style", send("POST", { key })),
+  sales: () => request<{ sales: SaleInfo[]; targets: { target: string; label: string; price?: number; group: string }[] }>("/sales"),
+  createSale: (b: { target: string; percent: number; ends_at: string | null }) => request<SaleInfo>("/sales", send("POST", b)),
+  endSale: (id: string) => request<void>(`/sales/${id}`, send("DELETE")),
+  announceSale: (id: string) => request<SaleInfo>(`/sales/${id}/announce`, send("POST", {})),
+  saleSeen: (id: string) => request<{ ok: boolean }>(`/sales/${id}/seen`, send("POST", {})),
   buySaver: () => request<Profile>("/board/saver/buy", send("POST", {})),
   useSaver: (date: string, task: string) => request<DayView>("/board/saver/use", send("POST", { date, task })),
   buyFreeze: () => request<Profile>("/board/streak/freeze", send("POST", {})),

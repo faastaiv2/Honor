@@ -146,12 +146,16 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
         </div>
       )}
 
+      {(p.sales_on ?? 0) > 0 && (
+        <div className="sale-banner" role="status"><span aria-hidden="true">🏷️</span><b>Sale on now!</b><small>Look for the red tags</small></div>
+      )}
       {(p.streak_info || p.saver_price !== undefined) && (
         <section className="pu" aria-label="Power-ups">
           <h3 className="pu-h">⚡ Power-ups</h3>
           <div className="pu-grid">
             {p.streak_info && (() => { const si = p.streak_info, full = si.freezes >= si.freeze_max; return (
               <div className="pu-card pu-freeze">
+                {si.freeze_was && si.freeze_was > si.freeze_price && <span className="sale-tag">−{Math.round(100 - si.freeze_price * 100 / si.freeze_was)}%</span>}
                 <span className="pu-ico" aria-hidden="true">❄️</span>
                 <b className="pu-name">Streak Freeze</b>
                 <p className="pu-say">Keeps your streak alive on a weekday you couldn't finish.</p>
@@ -161,10 +165,11 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
                 </span>
                 <button className="pu-buy" disabled={full || p.gems.balance < si.freeze_price}
                   onClick={async () => { try { setP(await api.buyFreeze()); setToast("❄️ Streak freeze ready"); notifyChanged(); } catch (e) { setError(e instanceof Error ? e.message : "Could not buy it"); } }}>
-                  {full ? "Full" : <>{si.freeze_price} <Gem /></>}</button>
+                  {full ? "Full" : <>{si.freeze_was && si.freeze_was > si.freeze_price && <s className="sale-was">{si.freeze_was}</s>}{si.freeze_price} <Gem /></>}</button>
               </div>); })()}
             {p.saver_price !== undefined && (() => { const have = p.savers ?? 0, max = p.saver_max ?? 3, full = have >= max; return (
               <div className="pu-card pu-saver">
+                {p.saver_was && p.saver_was > (p.saver_price ?? 0) && <span className="sale-tag">−{Math.round(100 - (p.saver_price ?? 0) * 100 / p.saver_was)}%</span>}
                 <span className="pu-ico" aria-hidden="true">🛟</span>
                 <b className="pu-name">Task Saver</b>
                 <p className="pu-say">Counts a missed task as done, up to {p.saver_days} days back. Tap ⋯ next to it.</p>
@@ -174,7 +179,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
                 </span>
                 <button className="pu-buy" disabled={full || p.gems.balance < (p.saver_price ?? 0)}
                   onClick={async () => { try { const np = await api.buySaver(); setP(np); setSaverShow({ have: np.savers ?? 1, max: np.saver_max ?? 3 }); notifyChanged(); } catch (e) { setError(e instanceof Error ? e.message : "Could not buy it"); } }}>
-                  {full ? "Full" : <>{p.saver_price} <Gem /></>}</button>
+                  {full ? "Full" : <>{p.saver_was && p.saver_was > (p.saver_price ?? 0) && <s className="sale-was">{p.saver_was}</s>}{p.saver_price} <Gem /></>}</button>
               </div>); })()}
           </div>
         </section>
@@ -222,7 +227,8 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
                   catch (e) { setError(e instanceof Error ? e.message : "Could not do that"); }
                 }}>
                 <span className={`ns-prev ns ns-${x.key}`}>{p.member.name}</span>
-                <small>{p.name_style === x.key ? "✓ Using" : x.owned ? x.name : x.rank ? <>🔒 Legendary rank</> : <>{x.name} · {x.price} <Gem /></>}</small>
+                <small>{p.name_style === x.key ? "✓ Using" : x.owned ? x.name : x.rank ? <>🔒 Legendary rank</> : <>{x.name} · {x.sale && <s className="sale-was">{x.sale.was}</s>}{x.price} <Gem /></>}</small>
+                {x.sale && !x.owned && <span className="sale-tag">−{x.sale.pct}%</span>}
               </button>
             ))}
           </div>
@@ -255,6 +261,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
                 onClick={() => setSel(chosen ? null : { kind, item: it })} aria-pressed={chosen} aria-label={it.name}>
                 {isNew && <i className="red-dot" aria-label="New" />}
                 {it.special === "godfather" && <span className="shop-tag gf">Godfather only</span>}
+                {it.sale && !it.available && <span className="sale-tag">−{it.sale.pct}%</span>}
                 <span className="av-face">
                   {kind === "frame" ? <Avatar avatar={mine.avatar} color={t.color} frame={it.key} size={60} />
                     : kind === "theme" ? <ThemePreview k={it.key} />
@@ -262,7 +269,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
                 </span>
                 <span className="av-name">{it.name}</span>
                 {state ? <span className={`av-state${wearing ? " on" : ""}`}>{state}</span>
-                  : <span className={`av-price${p.gems.balance >= it.price ? " can" : ""}`}><Gem /> {it.price}</span>}
+                  : <span className={`av-price${p.gems.balance >= it.price ? " can" : ""}`}>{it.sale && <s className="sale-was">{it.sale.was}</s>}<Gem /> {it.price}</span>}
               </button>
             </Fragment>
           );

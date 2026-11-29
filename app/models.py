@@ -468,3 +468,16 @@ class TaskSaverUse(Base):
     day: Mapped[date] = mapped_column(Date)
     task: Mapped[str] = mapped_column(String(40))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class ShopSale(Base):
+    """A sale in the shop: a percent off one item, a whole category, or everything, until it ends."""
+    __tablename__ = "shop_sales"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    target: Mapped[str] = mapped_column(String(60))  # "all", a category ("avatar", "frame", "theme", "name", "freeze", "saver") or "kind:key"
+    label: Mapped[str] = mapped_column(String(80), default="")  # what it's on, for people
+    percent: Mapped[int] = mapped_column(Integer)
+    ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    announced: Mapped[bool] = mapped_column(Boolean, default=False)  # the admin sent "check out the sale" to everyone
+    announce_seen: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

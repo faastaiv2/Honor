@@ -14,6 +14,7 @@ from app.models import Admin, Announcement, GemTake, PostLike, GobiLaunch, Achie
 from app.achievements import BY_KEY as ACHIEVEMENT_BY_KEY, Facts, evaluate as evaluate_achievements
 from app.progress import Progress, gems_earned
 from app.routers.events import placings, unseen_win
+from app.routers.sales import active_sales, apply_to_items, priced, sale_news
 from app.services import (achievement_gems, active_members, clock_for, chests_opened, load_periods, can_start_quest, gems_claimed, gems_granted, gems_spent, get_settings_row, load_tasks, logs_between,
                           gem_balance, member_start, owned_items, progress_for, tier_of_progress, today_for, week_info)
 from app.tiers import (LEGENDARY_LEVEL, THEME_UNLOCKS, WEEKLY_MAP, PICTURE_UNLOCKS, shown_look, CAP_WITHOUT_LEGENDARY, FRAME_KEYS, GEMS_FOR_FULL_DAY, GEMS_PER_LEVEL, GEMS_PER_TASK, RANK_GEMS, THEME_KEYS,
@@ -548,6 +549,11 @@ def _shaytan_for(db: Session, member_id: str):
     return for_member(db, member_id)
 
 
+def _on_sale(sales, kind: str, items: list[dict]) -> list[dict]:
+    apply_to_items(sales, kind, items)
+    return items
+
+
 def _profile(db: Session, m: Member) -> dict:
     cfg = get_settings_row(db)
     p = progress_for(db, cfg, [m], today_for(cfg))[m.id]
@@ -566,6 +572,7 @@ def _profile(db: Session, m: Member) -> dict:
         RANK_GEMS[tier_for(nxt, False).key] if tier_for(nxt, False).min == nxt else 0)
     achs = _achievements(db, m, p)
     earned = {a["key"] for a in achs if a["unlocked"]}
+    sales = active_sales(db)
     look = shown_look(m.avatar, m.frame, tier.key)
     raid = {"stolen": m.raid_owed} if m.raid_owed is not None and m.raid_owed >= 0 else None
     takers = db.execute(select(Member.name, GemTake.gems).join(Member, Member.id == GemTake.taker_id)
@@ -583,8 +590,9 @@ def _profile(db: Session, m: Member) -> dict:
                      "achievements": from_achievements,
                      "today": p.today_tasks_gems, "from_tasks": p.gems_tasks, "from_levels": p.gems_levels},
             "next_level_reward": {"level": roman(nxt), "gems": reward} if reward else None,
-            "frames": catalogue("frame", tier, owned, godfather=bool(m.godfather)), "themes": catalogue("theme", tier, owned, earned),
-            "avatars": catalogue("avatar", tier, owned, earned), "celebrate": celebrate,
+            "frames": _on_sale(sales, "frame", catalogue("frame", tier, owned, godfather=bool(m.godfather))), "themes": _on_sale(sales, "theme", catalogue("theme", tier, owned, earned)),
+            "avatars": _on_sale(sales, "avatar", catalogue("avatar", tier, owned, earned)), "celebrate": celebrate,
+            "sale_news": sale_news(db, m.id), "sales_on": len(sales),
             "daily": daily,
             "streak_info": _streak_info(db, m, p, today), **_extras(db, m, tier.key),
             "week_days": _week_days(db, cfg, m, today, p),
@@ -763,6 +771,7 @@ def buy(body: BuyIn, v: Viewer = Depends(current_viewer), db: Session = Depends(
         raise HTTPException(400, "This picture can't be bought: earn its achievement to unlock it")
     if price == 0:
         raise HTTPException(400, "It's free: just tap Use")
+    price, _ = priced(active_sales(db), body.kind, body.key, price)
     if shop_key(body.kind, body.key) in owned_items(db, m.id):
         raise HTTPException(400, "You already have it")
     cfg = get_settings_row(db)
@@ -1107,7 +1116,7 @@ def _streak_info(db: Session, m: Member, p: Progress, today: date) -> dict:
             "alive_today": p.streak_days.get(today) == "done", "days": days,
             "next": {"days": nxt, "gems": STREAK_MILESTONES[nxt], "left": nxt - p.streak} if nxt else None,
             "milestones": [{"days": d, "gems": g, "reached": p.best_streak >= d} for d, g in sorted(STREAK_MILESTONES.items())],
-            "freezes": p.freezes_left, "freezes_used": p.freezes_used, "freeze_price": FREEZE_PRICE, "freeze_max": FREEZE_MAX,
+            "freezes": p.freezes_left, "freezes_used": p.freezes_used, "freeze_price": priced(active_sales(db), "freeze", "", FREEZE_PRICE)[0], "freeze_was": FREEZE_PRICE, "freeze_max": FREEZE_MAX,
             "chests": chests}
 
 
@@ -1121,10 +1130,11 @@ def buy_freeze(v: Viewer = Depends(current_viewer), db: Session = Depends(get_db
     p = progress_for(db, cfg, [m], today_for(cfg))[m.id]
     if p.freezes_left >= FREEZE_MAX:
         raise HTTPException(400, f"You can hold {FREEZE_MAX} streak freezes at most")
-    if gem_balance(db, cfg, m) < FREEZE_PRICE:
-        raise HTTPException(400, f"A streak freeze costs {FREEZE_PRICE} gems")
+    cost = priced(active_sales(db), "freeze", "", FREEZE_PRICE)[0]
+    if gem_balance(db, cfg, m) < cost:
+        raise HTTPException(400, f"A streak freeze costs {cost} gems")
     import secrets
-    db.add(Purchase(member_id=m.id, item=f"freeze:{secrets.token_hex(8)}", price=FREEZE_PRICE))
+    db.add(Purchase(member_id=m.id, item=f"freeze:{secrets.token_hex(8)}", price=cost))
     db.commit()
     return _profile(db, m)
 
@@ -1182,10 +1192,12 @@ def savers_left(db: Session, member_id: str) -> int:
 
 def _extras(db: Session, m: Member, tier_key: str) -> dict:
     owned = owned_items(db, m.id)
-    return {"name_style": name_style_shown(m, tier_key),
-            "name_styles": [{"key": k, "name": n, "price": p, "owned": name_style_has(m, owned, k, tier_key), "rank": RANK_NAME_STYLES.get(k)}
-                            for k, (n, p) in NAME_STYLES.items()],
-            "savers": savers_left(db, m.id), "saver_price": SAVER_PRICE, "saver_max": SAVER_MAX, "saver_days": SAVER_DAYS}
+    sales = active_sales(db)
+    styles = [{"key": k, "name": n, "price": p, "owned": name_style_has(m, owned, k, tier_key), "rank": RANK_NAME_STYLES.get(k)}
+              for k, (n, p) in NAME_STYLES.items()]
+    apply_to_items(sales, "name", [x for x in styles if not x["owned"]])
+    return {"name_style": name_style_shown(m, tier_key), "name_styles": styles,
+            "savers": savers_left(db, m.id), "saver_price": priced(sales, "saver", "", SAVER_PRICE)[0], "saver_was": SAVER_PRICE, "saver_max": SAVER_MAX, "saver_days": SAVER_DAYS}
 
 
 class NameStyleIn(BaseModel):
@@ -1206,7 +1218,7 @@ def set_name_style(body: NameStyleIn, v: Viewer = Depends(current_viewer), db: S
         if not name_style_has(m, set(), body.key, tk):
             raise HTTPException(400, "This name style comes with the Legendary rank")
     elif body.key and f"name:{body.key}" not in owned_items(db, m.id):
-        price = NAME_STYLES[body.key][1]
+        price = priced(active_sales(db), "name", body.key, NAME_STYLES[body.key][1])[0]
         if gem_balance(db, get_settings_row(db), m) < price:
             raise HTTPException(400, f"You need {price} gems")
         db.add(Purchase(member_id=m.id, item=f"name:{body.key}", price=price))
@@ -1222,10 +1234,11 @@ def buy_saver(v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)
     m = db.get(Member, v.id)
     if savers_left(db, m.id) >= SAVER_MAX:
         raise HTTPException(400, f"You can hold {SAVER_MAX} Task Savers at most")
-    if gem_balance(db, get_settings_row(db), m) < SAVER_PRICE:
-        raise HTTPException(400, f"A Task Saver costs {SAVER_PRICE} gems")
+    cost = priced(active_sales(db), "saver", "", SAVER_PRICE)[0]
+    if gem_balance(db, get_settings_row(db), m) < cost:
+        raise HTTPException(400, f"A Task Saver costs {cost} gems")
     import secrets
-    db.add(Purchase(member_id=m.id, item=f"saver:{secrets.token_hex(8)}", price=SAVER_PRICE))
+    db.add(Purchase(member_id=m.id, item=f"saver:{secrets.token_hex(8)}", price=cost))
     db.commit()
     return _profile(db, m)
 

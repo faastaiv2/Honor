@@ -1542,3 +1542,28 @@ def test_name_style_and_task_saver(client, family, db):
         r = client.post("/api/board/saver/use", headers=h, json={"date": (TODAY - timedelta(days=1)).isoformat(), "task": "fajr"})
         assert r.status_code == 200 and any(t["key"] == "fajr" and t["done"] for g in r.json()["groups"] for t in g["tasks"])
         assert client.get("/api/board/profile", headers=h).json()["savers"] == 0
+
+
+def test_shop_sale_lowers_prices_and_can_be_announced(client, family, db):
+    m = family["A"]
+    h, ha = auth(client, m), auth(client, admin=True)
+    client.post(f"/api/admin/members/{m.id}/gems", headers=ha, json={"balance": 500})
+    targets = client.get("/api/sales", headers=ha).json()["targets"]
+    assert any(t["target"] == "freeze" for t in targets) and any(t["target"].startswith("frame:") for t in targets)
+    assert client.post("/api/sales", headers=h, json={"target": "freeze", "percent": 50}).status_code == 403
+    s = client.post("/api/sales", headers=ha, json={"target": "freeze", "percent": 50}).json()
+    client.post("/api/sales", headers=ha, json={"target": "frame", "percent": 20})
+    prof = client.get("/api/board/profile", headers=h).json()
+    assert prof["streak_info"]["freeze_price"] == 15 and prof["streak_info"]["freeze_was"] == 30
+    star = next(f for f in prof["frames"] if f["key"] == "star")
+    assert star["price"] == 240 and star["sale"]["pct"] == 20 and star["sale"]["was"] == 300
+    assert prof["sale_news"] is None
+    bought = client.post("/api/board/streak/freeze", headers=h).json()
+    assert bought["gems"]["balance"] == 485
+    client.post(f"/api/sales/{s['id']}/announce", headers=ha)
+    news = client.get("/api/board/profile", headers=h).json()["sale_news"]
+    assert news and news["percent"] == 50
+    client.post(f"/api/sales/{s['id']}/seen", headers=h)
+    assert client.get("/api/board/profile", headers=h).json()["sale_news"] is None
+    client.delete(f"/api/sales/{s['id']}", headers=ha)
+    assert client.get("/api/board/profile", headers=h).json()["streak_info"]["freeze_price"] == 30

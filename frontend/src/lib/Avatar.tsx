@@ -334,8 +334,6 @@ const ART: Record<string, Art> = {
       </g>
       <circle r={R + W / 2 + 0.6} fill="none" stroke="#f4d36a" strokeWidth="1.4" />
       <circle r={R - W / 2 - 0.6} fill="none" stroke="#f4d36a" strokeWidth="1.4" />
-      {/* a slow gloss sweeping round the gold */}
-      <g className="fx-spin"><path d={`M${R} 0 A${R} ${R} 0 0 1 ${R * 0.5} ${R * 0.87}`} stroke="#fff8e0" strokeWidth="2.2" fill="none" opacity=".35" strokeLinecap="round" /></g>
     </g>,
     front: () => <>
       {/* baroque scrolls either side of the crest */}

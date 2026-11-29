@@ -89,6 +89,7 @@ export default function FirstRun() {
   if (p.new_likes) return <LikesPop likes={p.new_likes} onDone={() => { setP({ ...p, new_likes: null }); api.likesSeen().catch(() => undefined); }} />;
   if (p.friend_intro) { const fi = p.friend_intro; return <FriendIntroPop data={fi} onDone={() => { setP({ ...p, friend_intro: null }); api.friendIntroSeen(fi.id).catch(() => undefined); }} />; }
   if (p.event_news) { const ev = p.event_news; return <EventPop ev={ev} onDone={() => { setP({ ...p, event_news: null }); api.eventNewsSeen(ev.id).catch(() => undefined); }} />; }
+  if (p.sale_news) { const sl = p.sale_news; return <SalePop sale={sl} onDone={() => { setP({ ...p, sale_news: null }); api.saleSeen(sl.id).catch(() => undefined); }} />; }
   if (poll) return <PollPop poll={poll} onDone={() => { try { sessionStorage.setItem(`honor.poll.${poll.id}`, "1"); } catch { /* private mode */ } setPoll(null); }} />;
   if (p.avatar_nudge && !p.member.shamed) return <AvatarNudge name={p.member.name} onDone={() => { setP({ ...p, avatar_nudge: false }); api.avatarNudgeSeen().catch(() => undefined); }} />;
   return null;
@@ -226,6 +227,29 @@ function PollPop({ poll, onDone }: { poll: PollItem; onDone: () => void }) {
 
 
 /** The admin sent everyone the new event: what to make, with what, and when sending opens. */
+function SalePop({ sale, onDone }: { sale: NonNullable<Profile["sale_news"]>; onDone: () => void }) {
+  const nav = useNavigate();
+  const calm = useCalm(true);
+  useEffect(() => { if (calm) confetti(["#ff4a5a", "#ffd24a", "#ffffff", "#ff8a3a"]); }, [calm]);
+  if (!calm) return null;
+  return createPortal(
+    <div className="avn" role="dialog" aria-modal="true" aria-labelledby="slp-h">
+      <div className="avn-card evp-card">
+        <div className="slp-ico" aria-hidden="true">🏷️</div>
+        <p className="pp-kicker">Check out the sale!</p>
+        <span className="slp-pct">−{sale.percent}%</span>
+        <h2 id="slp-h">{sale.label}</h2>
+        <p className="evp-when">{sale.ends_at ? <>Until {new Date(sale.ends_at).toLocaleString(undefined, { weekday: "long", hour: "numeric", minute: "2-digit" })}. Don't miss it!</> : "For a limited time!"}</p>
+        <div className="avn-btns">
+          <button className="primary" autoFocus onClick={() => { onDone(); nav("/profile"); }}>🛍️ Go to the shop</button>
+          <button onClick={onDone}>Later</button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 function EventPop({ ev, onDone }: { ev: NonNullable<Profile["event_news"]>; onDone: () => void }) {
   const nav = useNavigate();
   const calm = useCalm(true);

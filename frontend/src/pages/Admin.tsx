@@ -9,6 +9,7 @@ import type { TodayInfo } from "../api";
 import { fmt } from "../lib/dates";
 import { notifyChanged, useToast } from "../lib/events";
 import Guard from "../lib/Guard";
+import SalesAdmin from "../lib/SalesAdmin";
 
 const msg = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong");
 
@@ -356,6 +357,8 @@ export default function Admin({ info }: { info?: TodayInfo | null }) {
             ) : <p className="note">Loading…</p>}
           </section>
 
+
+          <Guard name="Shop sales"><SalesAdmin onDone={done} onError={setError} /></Guard>
 
           <section className="card">
             <h2>🎬 Animations</h2>
