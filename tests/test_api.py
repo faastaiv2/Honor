@@ -1631,3 +1631,19 @@ def test_what_they_chose_post_and_dismiss(client, family):
     assert client.get("/api/tests/choices/marks", headers=ha).json() == {"kitten:x1": "posted", "shaytan:y2": "hidden"}
     items = client.get("/api/news", headers=auth(client, a)).json()["items"]
     assert any(i["kind"] == "choice" and i["title"].endswith("gave the kitten water") for i in items)
+
+
+def test_every_rank_move_is_posted(db, family):
+    from app.models import Announcement
+    from app.routers.board import _post_rank_move
+    m = family["A"]
+    assert _post_rank_move(db, m, "silver") and not db.query(Announcement).all()  # first time: only remembered
+    _post_rank_move(db, m, "gold")
+    _post_rank_move(db, m, "silver")
+    _post_rank_move(db, m, "low")
+    _post_rank_move(db, m, "member")
+    assert not _post_rank_move(db, m, "member")
+    db.commit()
+    posts = [(a.kind, a.title) for a in db.query(Announcement).order_by(Announcement.created_at)]
+    assert posts == [("rankup", f"{m.name} went up to Gold!"), ("rankdown", f"{m.name} dropped to Silver"),
+                     ("rankdown", f"{m.name} fell onto the Pillar of Shame"), ("rankup", f"{m.name} climbed back off the Pillar of Shame!")]

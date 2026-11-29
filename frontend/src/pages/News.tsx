@@ -135,7 +135,7 @@ export default function NewsPage({ admin }: { admin: boolean }) {
   const shownPolls = (polls?.items ?? []).filter((p) => filter === "poll" || (filter === "all" && !p.closed));
 
   const author = (n: News & { member: News["member"] }) => {
-    if ((n.kind === "picture" || n.kind === "win" || n.kind === "shaytan" || n.kind === "achievement" || n.kind === "kitten" || n.kind === "streak" || n.kind === "rankup" || n.kind === "choice") && n.member) return { look: { name: n.member.name, avatar: n.member.avatar, frame: n.member.frame } as Look, name: n.member.name, tag: null };
+    if ((n.kind === "picture" || n.kind === "win" || n.kind === "shaytan" || n.kind === "achievement" || n.kind === "kitten" || n.kind === "streak" || n.kind === "rankup" || n.kind === "rankdown" || n.kind === "choice") && n.member) return { look: { name: n.member.name, avatar: n.member.avatar, frame: n.member.frame } as Look, name: n.member.name, tag: null };
     return { look: { name: n.author || "Admin", avatar: "", frame: "", parent: true } as Look, name: n.author || "Admin", tag: "Admin" };
   };
 
@@ -259,7 +259,16 @@ export default function NewsPage({ admin }: { admin: boolean }) {
             {kind === "rankup" && n.member && (
               <div className="cm-body rankpost">
                 <span className="cm-rank-crest" aria-hidden="true"><RankIcon rank={n.data.rank ?? "bronze"} size={70} /></span>
-                <p className="cm-text big">🎉 <b>{n.member.name}</b> reached <b className="hl">{n.title.replace(`${n.member.name} reached `, "").replace(/!$/, "")}</b>!</p>
+                <p className="cm-text big">🎉 {n.title.startsWith(`${n.member.name} reached `)
+                  ? <><b>{n.member.name}</b> reached <b className="hl">{n.title.replace(`${n.member.name} reached `, "").replace(/!$/, "")}</b>!</>
+                  : <><b>{n.member.name}</b>{n.title.slice(n.member.name.length)}</>}</p>
+              </div>
+            )}
+            {kind === "rankdown" && n.member && (
+              <div className="cm-body rankpost down">
+                <span className="cm-rank-crest" aria-hidden="true"><RankIcon rank={n.data.rank === "low" ? "bronze" : (n.data.rank ?? "bronze")} size={70} /></span>
+                <p className="cm-text big">📉 <b>{n.member.name}</b>{n.title.slice(n.member.name.length)}</p>
+                <p className="cm-text">{n.data.rank === "low" ? "Finish every task to climb back. You can do it!" : "Finish your tasks to climb back up. You can do it!"}</p>
               </div>
             )}
             {kind === "choice" && (

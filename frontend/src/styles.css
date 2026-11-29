@@ -4541,3 +4541,4 @@ nav.tabs .who .help-btn { font-weight: 700; }
 .onl-pop { max-height: calc(100dvh - 90px); display: flex; flex-direction: column; overflow: hidden; }
 .onl-pop ul { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
 @media (max-width: 420px) { .onl-pop { left: 12px; right: 12px; width: auto; } }
+.cm-body.rankpost.down .cm-rank-crest { filter: grayscale(.85) brightness(.9); }

@@ -317,6 +317,8 @@ def leaderboard(v: Viewer = Depends(current_viewer), db: Session = Depends(get_d
     today = today_for(cfg)
     members = active_members(db)
     prog = progress_for(db, cfg, members, today)
+    if any([_post_rank_move(db, m, tier_of_progress(prog[m.id]).key) for m in members]):
+        db.commit()
     yesterday = today - timedelta(days=1)
     logs = logs_between(db, today - timedelta(days=2), today + timedelta(days=1))  # members in other time zones may be a day apart
     all_tasks, all_periods = load_tasks(db), load_periods(db)
@@ -1082,6 +1084,27 @@ FREEZE_PRICE = 30  # gems for one streak freeze
 FREEZE_MAX = 2  # how many can be held at once
 
 
+def _post_rank_move(db: Session, m: Member, now: str) -> bool:
+    """Post in Community whenever a member's rank changes, up or down. The first time, it's only remembered."""
+    from app.routers.news import system_post
+    from app.tiers import BY_KEY as TIER_BY_KEY, TIER_ORDER
+    before = m.shown_rank or ""
+    if now == before:
+        return False
+    m.shown_rank = now
+    if not before or before not in TIER_ORDER or now not in TIER_ORDER:
+        return True
+    t = TIER_BY_KEY.get(now)
+    name = t.name if t else now.title()
+    if TIER_ORDER.index(now) > TIER_ORDER.index(before):
+        title = f"{m.name} climbed back off the Pillar of Shame!" if before == "low" else f"{m.name} went up to {name}!"
+        system_post(db, "rankup", m, title, {"rank": now, "from": before}, emoji=t.emoji if t else "🎖️")
+    else:
+        title = f"{m.name} fell onto the Pillar of Shame" if now == "low" else f"{m.name} dropped to {name}"
+        system_post(db, "rankdown", m, title, {"rank": now, "from": before}, emoji="📉")
+    return True
+
+
 def _sync_streak_and_rank(db: Session, m: Member, p: Progress) -> None:
     """Record new streak milestones (each posts in Community and leaves a chest to open) and post a new rank."""
     from app.models import StreakMilestone
@@ -1096,14 +1119,10 @@ def _sync_streak_and_rank(db: Session, m: Member, p: Progress) -> None:
         system_post(db, "streak", m, f"{m.name} is on a {days}-day streak! 🔥", {"days": days}, emoji="🔥")
         changed = True
     reached = [r for r in scoring.RANK_ORDER[1:] if r in p.ranks_reached]
-    top = reached[-1] if reached else ""
-    if top and top != (m.posted_rank or ""):
-        if m.posted_rank and scoring.rank_index(top) > scoring.rank_index(m.posted_rank):
-            from app.tiers import BY_KEY as TIER_BY_KEY
-            t = TIER_BY_KEY.get(top)
-            system_post(db, "rankup", m, f"{m.name} reached {t.name if t else top.title()}!", {"rank": top}, emoji=t.emoji if t else "🎖️")
-        m.posted_rank = top  # (the first time, it's only remembered, so old ranks aren't all posted at once)
+    if reached and reached[-1] != (m.posted_rank or ""):
+        m.posted_rank = reached[-1]  # the highest rank ever reached (kept for the record)
         changed = True
+    changed = _post_rank_move(db, m, tier_of_progress(p).key) or changed
     if changed:
         db.commit()
 
