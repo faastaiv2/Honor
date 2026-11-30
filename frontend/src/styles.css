@@ -4702,23 +4702,27 @@ nav.tabs a .red-dot { vertical-align: 1px; margin-inline-start: 5px; }
 @media (prefers-reduced-motion: reduce) { .gp *, .gp { animation-duration: .01s !important; } }
 
 /* ===== Goal ladder (gld-) ===== */
-.gld { margin: 10px 0; padding: 12px; border-radius: 18px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
-.gld-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.gld-head button { padding: 4px 12px; font-size: .8rem; font-weight: 800; border-radius: 99px; min-height: 0; }
+.gld { margin: 12px 0; padding: 14px; border-radius: 20px; background: #fff; color: #2a2620; text-align: left;
+  box-shadow: 0 1px 0 #ffffff, 0 10px 24px -14px #0006, inset 0 0 0 1px #00000010; }
+.gld-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.gld-head > b { font: 400 1.25rem/1.1 Marcellus, Georgia, serif; color: #2a2620; }
+.gld-head button, .gld-more { padding: 5px 12px; font-size: .8rem; font-weight: 800; border-radius: 99px; min-height: 0; color: #8a5a14; background: #fff6dc; border: 1px solid #f0dca0; text-decoration: none; }
 .gld-link { color: inherit; text-decoration: none; display: block; }
 .gld-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 520px) { .gld-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.gld-goal { display: grid; justify-items: center; gap: 3px; padding: 8px 6px; border-radius: 14px; text-align: center; background: var(--soft); --c: #c08a52; }
+.gld-goal { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 12px 6px 10px; border-radius: 16px; text-align: center; overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, #fff) 0 46px, #fff 46px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 30%, #fff); --c: #c08a52; }
 .gld-r-rare { --c: #3a9ad8; } .gld-r-epic { --c: #9a4ae0; } .gld-r-legendary { --c: #e8a317; }
-.gld-pic { width: 54px; height: 54px; display: grid; place-items: center; }
-.gld-pic i { font-style: normal; font-weight: 900; color: var(--mute); }
-.gld-goal small { font-size: .64rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
-.gld-goal b { font-size: .8rem; line-height: 1.15; }
-.gld-bar { display: block; width: 100%; height: 7px; border-radius: 7px; background: #00000012; overflow: hidden; }
+.gld-pic { width: 56px; height: 56px; display: grid; place-items: center; filter: drop-shadow(0 4px 6px #0002); }
+.gld-pic i { font-style: normal; font-weight: 900; font-size: 1.4rem; color: #b8b0a0; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; border: 2px dashed #d8d0c0; }
+.gld-goal small { font-size: .62rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+.gld-goal b { font-size: .82rem; line-height: 1.15; color: #2a2620; min-height: 2.3em; display: grid; place-items: center; }
+.gld-bar { display: block; width: 88%; height: 7px; border-radius: 7px; background: #efe9dc; overflow: hidden; }
 .gld-bar > i { display: block; height: 100%; border-radius: 7px; background: var(--c); transition: width .6s; }
-.gld-goal em { font-style: normal; font-size: .74rem; font-weight: 700; color: var(--mute); display: inline-flex; align-items: center; gap: 2px; }
-.gld-goal.ready { box-shadow: inset 0 0 0 2px #2ec878; } .gld-goal.ready em { color: #1a8a4e; }
-.gld-goal.owned { opacity: .7; } .gld-goal.empty { opacity: .6; }
+.gld-goal em { font-style: normal; font-size: .74rem; font-weight: 800; color: #7a7060; display: inline-flex; align-items: center; justify-content: center; gap: 2px; flex-wrap: wrap; }
+.gld-goal.ready { box-shadow: inset 0 0 0 2px #2ec878, 0 0 0 3px #2ec87822; } .gld-goal.ready em { color: #1a8a4e; }
+.gld-goal.ready::after { content: "✓"; position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #fff; background: #2ec878; }
+.gld-goal.owned { opacity: .75; } .gld-goal.empty { opacity: .7; }
 button.gl-hint { display: block; width: 100%; text-align: left; border: 1px dashed #f2dc9a; background: #fff8e4; color: #6a4a00; cursor: pointer; }
 .ad-goals { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 10px; border-radius: 12px; background: #fff8e4; box-shadow: inset 0 0 0 1px #f2dc9a; flex-wrap: wrap; }
 .ad-goals > small { font-weight: 800; color: #8a5a00; margin-right: 2px; }

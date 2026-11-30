@@ -26,7 +26,8 @@ export default function GoalLadder({ goals, balance, link = false, onChange, onB
   );
   return (
     <section className="gld" aria-label="My goals">
-      <div className="gld-head"><b>🎯 My goals</b>{onChange && <button onClick={onChange}>Change</button>}</div>
+      <div className="gld-head"><b><span aria-hidden="true">🎯</span> My goals</b>
+        {onChange ? <button onClick={onChange}>Change</button> : link ? <Link to="/profile" className="gld-more">Shop ›</Link> : null}</div>
       {link ? <Link to="/profile" className="gld-link">{body}</Link> : body}
     </section>
   );
