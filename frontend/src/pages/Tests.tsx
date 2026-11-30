@@ -12,6 +12,7 @@ import { useToast } from "../lib/events";
 import ShaytanScene from "../lib/Shaytan";
 import PopupsAdmin from "../lib/CustomPopup";
 import GoalPicker, { type PickPic, type Rarity } from "../lib/GoalPicker";
+import EidShow, { type Celebration } from "../lib/EidShow";
 
 /** One card that folds into a single bar: tap the bar to open or close it. */
 function Fold({ title, note, open: start = false, children }: { title: React.ReactNode; note?: string; open?: boolean; children: React.ReactNode }) {
@@ -110,6 +111,13 @@ export default function Tests() {
   ].sort((a, b) => b.when.localeCompare(a.when));
   const [logAll, setLogAll] = useState(false);
   const [gWho, setGWho] = useState("");
+  const [eKind, setEKind] = useState<Celebration["kind"]>("eid_fitr");
+  const [eWho, setEWho] = useState("");
+  const [eGems, setEGems] = useState("50");
+  const [eMsg, setEMsg] = useState("");
+  const [ePreview, setEPreview] = useState(false);
+  const [eList, setEList] = useState<{ id: string; title: string; gems: number; seen: string[]; waiting: string[]; created_at: string }[]>([]);
+  useEffect(() => { api.celebrations().then(setEList).catch(() => undefined); }, []);
   const [gWaiting, setGWaiting] = useState<string[]>([]);
   const [gPreview, setGPreview] = useState<PickPic[] | null>(null);
   useEffect(() => { api.goalPickStatus().then((r) => setGWaiting(r.waiting)).catch(() => undefined); }, []);
@@ -130,6 +138,28 @@ export default function Tests() {
   return (
     <section className="tests">
       <PopupsAdmin members={members} onDone={setToast} onError={setError} />
+
+      <Fold title={<>🌙 Eid and Ramadan night</>} note="A night sky, the crescent rising over a mosque, lanterns lighting up, “Eid Mubarak!” and a gift of gems.">
+        <div className="ts-row">
+          <select value={eKind} onChange={(e) => setEKind(e.target.value as Celebration["kind"])} aria-label="Which">
+            <option value="eid_fitr">Eid ul-Fitr</option><option value="eid_adha">Eid ul-Adha</option><option value="ramadan">Ramadan</option>
+          </select>
+          <select value={eWho} onChange={(e) => setEWho(e.target.value)} aria-label="Who">
+            <option value="">Everyone</option>
+            {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </select>
+          <label className="ts-gems">Gift <input inputMode="numeric" value={eGems} onChange={(e) => setEGems(e.target.value.replace(/\D/g, "").slice(0, 4))} aria-label="Gems" /> <Gem /></label>
+        </div>
+        <input className="ts-msg" placeholder="Your own message (optional)" maxLength={200} value={eMsg} onChange={(e) => setEMsg(e.target.value)} />
+        <div className="ts-row">
+          <button className="ts-go" onClick={() => void act(async () => { await api.sendCelebration({ kind: eKind, message: eMsg, gems: Number(eGems) || 0, member_ids: eWho ? [eWho] : [] }); setEMsg(""); setEList(await api.celebrations()); }, "🌙 Sent! They'll see it when they open the app")}>Send it</button>
+          <button onClick={() => setEPreview(true)}>👁 Preview</button>
+        </div>
+        {eList.length > 0 && <ul className="cp-sent">{eList.map((c) => (
+          <li key={c.id}><span aria-hidden="true">🌙</span><div><b>{c.title}{c.gems ? ` · ${c.gems} gems` : ""}</b><small>Seen {c.seen.length}/{c.seen.length + c.waiting.length}{c.waiting.length ? ` · waiting: ${c.waiting.join(", ")}` : " ✓"}</small></div>
+            <button className="danger" onClick={() => void act(async () => { await api.deleteCelebration(c.id); setEList(await api.celebrations()); }, "Deleted")}>Delete</button></li>))}</ul>}
+      </Fold>
+      {ePreview && <EidShow preview c={{ id: "p", kind: eKind, message: eMsg, gems: Number(eGems) || 0 }} name="Preview" onCollect={() => Number(eGems) || 0} onDone={() => setEPreview(false)} />}
 
       <Fold title={<>🎯 Goal picker</>} note="Next time they open the Shop, they pick a goal picture for each rarity: Common, Rare, Epic and Legendary.">
         <div className="ts-row">

@@ -531,3 +531,15 @@ class EventVote(Base):
     voter_id: Mapped[str] = mapped_column(ForeignKey("members.id", ondelete="CASCADE"))
     ranking: Mapped[list] = mapped_column(JSON, default=list)  # [the entry id they voted for]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class Celebration(Base):
+    """An Eid / Ramadan night show the admin sends, with a gift of gems collected once by each member."""
+    __tablename__ = "celebrations"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    kind: Mapped[str] = mapped_column(String(16), default="eid_fitr")  # eid_fitr, eid_adha, ramadan
+    message: Mapped[str] = mapped_column(String(200), default="")
+    gems: Mapped[int] = mapped_column(Integer, default=0)
+    to: Mapped[list] = mapped_column(JSON, default=list)  # member ids; empty = everyone
+    seen: Mapped[list] = mapped_column(JSON, default=list)  # members who watched it (and got the gift)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

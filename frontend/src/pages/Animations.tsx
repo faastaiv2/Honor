@@ -17,6 +17,7 @@ import GobiSplat from "../lib/GobiSplat";
 import RankIcon from "../lib/RankIcon";
 import SaverBuy from "../lib/SaverBuy";
 import ArtResults from "../lib/ArtResults";
+import EidShow from "../lib/EidShow";
 import FreezeBuy from "../lib/FreezeBuy";
 import { playMusic, playSound, resetSounds, seedSound, stopMusic, warmSounds } from "../lib/sounds";
 import { useToast } from "../lib/events";
@@ -47,7 +48,7 @@ const MOMENT: Partial<Record<SoundKey, string>> = {
   achievement: "the reward appears", "event-win": "the prize chest appears",
 };
 
-type Preview = { kind: "goblins" } | { kind: "quest" } | { kind: "rank"; tier: Tier } | { kind: "chest" } | { kind: "gems" } | { kind: "achievement" } | { kind: "win" } | { kind: "godfather" } | { kind: "shaytan" } | { kind: "splat" } | { kind: "cheer" } | { kind: "charity" } | { kind: "pigeon" } | { kind: "bully" } | { kind: "quiz" } | { kind: "kitten" } | { kind: "buy"; rarity: Rarity } | { kind: "streak"; days: number } | { kind: "friends" } | { kind: "saver" } | { kind: "freeze" } | { kind: "results" };
+type Preview = { kind: "goblins" } | { kind: "quest" } | { kind: "rank"; tier: Tier } | { kind: "chest" } | { kind: "gems" } | { kind: "achievement" } | { kind: "win" } | { kind: "godfather" } | { kind: "shaytan" } | { kind: "splat" } | { kind: "cheer" } | { kind: "charity" } | { kind: "pigeon" } | { kind: "bully" } | { kind: "quiz" } | { kind: "kitten" } | { kind: "buy"; rarity: Rarity } | { kind: "streak"; days: number } | { kind: "friends" } | { kind: "saver" } | { kind: "freeze" } | { kind: "results" } | { kind: "eid" };
 
 /** One sound slot: upload, test, start point, volume, remove. */
 function SoundSlot({ k, label, when, info, onChange, onError, onDone }: {
@@ -294,6 +295,10 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
         () => setPreview({ kind: "freeze" }),
         slot("freeze-buy", "Freeze bought", "Plays as the show starts"))}
 
+      {card("🌙", "Eid and Ramadan night", "Sent from the Animations tab: stars, the crescent rising over a mosque, lanterns lighting up one by one, the greeting in Arabic and English, fireworks for Eid, and a gift box of gems.",
+        () => setPreview({ kind: "eid" }),
+        slot("eid-music", "Music", "Plays through the show (nasheed or a soft tune)"))}
+
       {card("🏆", "Art tournament results", "Results day (the Monday after a tournament): everyone watches the podium. A drumroll, then 3rd place rises, then 2nd, then 1st with a flash and confetti — each winner's art, picture and prize.",
         () => setPreview({ kind: "results" }),
         <>{slot("results-drum", "Drumroll", "Plays as the show starts")}
@@ -309,6 +314,7 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
       {preview?.kind === "buy" && <PurchaseShow rarity={preview.rarity} name={{ common: "Otter", rare: "Red Panda", epic: "Moon Rabbit", legendary: "Golden Pegasus" }[preview.rarity]}
         art={<RarityBadge pic={{ common: "otter", rare: "redpanda", epic: "moonrabbit", legendary: "pegasus" }[preview.rarity]} rarity={preview.rarity} size={96} />}
         onClose={() => setPreview(null)} />}
+      {preview?.kind === "eid" && <EidShow preview c={{ id: "p", kind: "eid_fitr", message: "", gems: 50 }} name="Preview" onCollect={() => 50} onDone={() => setPreview(null)} />}
       {preview?.kind === "results" && <ArtResults preview onDone={() => setPreview(null)} show={{ id: "p", title: "Art Tournament", day: "", places: [
         { place: 1, entry_id: "", art: "", gems: 100, member_id: "a", name: "Aisha", avatar: "unicorn", frame: "gold" },
         { place: 2, entry_id: "", art: "", gems: 50, member_id: "b", name: "Bilal", avatar: "lion", frame: "silver" },

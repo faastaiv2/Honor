@@ -53,6 +53,7 @@ export interface Profile extends Status {
   streak_info: StreakInfo;
   name_style?: string; name_styles?: { key: string; name: string; price: number; owned: boolean; rank?: string | null; sale?: SaleTag }[];
   savers?: number; saver_price?: number; saver_was?: number; sale_news?: SaleInfo | null; popup?: PopupData | null;
+  celebration?: { id: string; kind: "eid_fitr" | "eid_adha" | "ramadan"; message: string; gems: number } | null;
   art_results?: { id: string; title: string; day: string; places: { place: number; entry_id: string; art: string; gems: number; member_id: string; name: string; avatar: string; frame: string }[] } | null;
   goals?: { rarity: string; key: string | null; name?: string; price?: number; owned?: boolean; remaining?: number }[]; goal_pick?: boolean;
   goal?: { target: string; kind: "avatar" | "frame" | "theme" | "name"; key: string; name: string; price: number; remaining: number; rarity?: string } | null; sales_on?: number; saver_max?: number; saver_days?: number;
@@ -144,7 +145,7 @@ export class ApiError extends Error {
 
 export type RankSoundKey = `rankup-music-${"bronze" | "silver" | "gold" | "platinum" | "emerald" | "sapphire" | "ruby" | "diamond" | "obsidian" | "legendary"}`;
 export type SoundKey = RankSoundKey | "quest-music" | "quest-thunder" | "quest-crack" | "rankup-music" | "chest" | "gems" | "gems-crack" | "collect" | "achievement" | "event-win" | "goblins" | "godfather"
-  | "shaytan-arrive" | "shaytan-offer1" | "shaytan-offer2" | "shaytan-offer3" | "shaytan-grumble" | "shaytan-laugh" | "shaytan-goodjob" | "shaytan-flee" | "shaytan-cut" | "gobi-splat" | "charity-ask" | "charity-thanks" | "charity-reveal" | "pigeon-coo" | "pigeon-scroll" | "bully-taunt" | "bully-sorry" | "bully-cry" | "owl-hoot" | "quiz-right" | "quiz-wrong" | "kitten-meow" | "kitten-drink" | "kitten-pharaoh" | "tell-thunder" | "tell-zap" | "buy-common" | "buy-rare" | "buy-epic" | "buy-legendary" | "streak-7" | "streak-30" | "streak-50" | "streak-100" | "friends-roll" | "friends-match" | "saver-buy" | "cheer-laugh" | "charity-laugh" | "freeze-buy" | "goal-pick" | "results-drum" | "results-reveal" | "results-first";
+  | "shaytan-arrive" | "shaytan-offer1" | "shaytan-offer2" | "shaytan-offer3" | "shaytan-grumble" | "shaytan-laugh" | "shaytan-goodjob" | "shaytan-flee" | "shaytan-cut" | "gobi-splat" | "charity-ask" | "charity-thanks" | "charity-reveal" | "pigeon-coo" | "pigeon-scroll" | "bully-taunt" | "bully-sorry" | "bully-cry" | "owl-hoot" | "quiz-right" | "quiz-wrong" | "kitten-meow" | "kitten-drink" | "kitten-pharaoh" | "tell-thunder" | "tell-zap" | "buy-common" | "buy-rare" | "buy-epic" | "buy-legendary" | "streak-7" | "streak-30" | "streak-50" | "streak-100" | "friends-roll" | "friends-match" | "saver-buy" | "cheer-laugh" | "charity-laugh" | "freeze-buy" | "goal-pick" | "results-drum" | "results-reveal" | "results-first" | "eid-music";
 export interface MusicInfo { has: boolean; start: number; end: number; offset_ms: number; volume: number; size: number; updated: string | null }
 
 export const token = {
@@ -335,6 +336,10 @@ export const api = {
   announceSale: (id: string) => request<SaleInfo>(`/sales/${id}/announce`, send("POST", {})),
   saleSeen: (id: string) => request<{ ok: boolean }>(`/sales/${id}/seen`, send("POST", {})),
   setGoals: (goals: Record<string, string>, done = false) => request<Profile>("/board/goals", send("POST", { goals, done })),
+  sendCelebration: (b: { kind: string; message: string; gems: number; member_ids: string[] }) => request<{ ok: boolean }>("/tests/celebrations", send("POST", b)),
+  celebrations: () => request<{ id: string; title: string; gems: number; seen: string[]; waiting: string[]; created_at: string }[]>("/tests/celebrations"),
+  deleteCelebration: (id: string) => request<void>(`/tests/celebrations/${id}`, send("DELETE")),
+  collectCelebration: (id: string) => request<{ gems: number }>(`/tests/celebrations/${id}/collect`, send("POST", {})),
   sendGoalPick: (member_ids: string[]) => request<{ sent: number; waiting: string[] }>("/tests/goal-pick", send("POST", { member_ids })),
   goalPickStatus: () => request<{ waiting: string[] }>("/tests/goal-pick"),
   setGoal: (target: string) => request<Profile>("/board/goal", send("POST", { target })),

@@ -608,6 +608,8 @@ def _profile(db: Session, m: Member) -> dict:
     from app.routers.events import auto_close, results_for
     auto_close(db, today_for(get_settings_row(db), m))
     out["art_results"] = results_for(db, m.id)
+    from app.routers.tests import celebration_for
+    out["celebration"] = celebration_for(db, m.id)
     return out
 
 

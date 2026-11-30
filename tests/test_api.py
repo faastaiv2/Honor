@@ -1759,3 +1759,19 @@ def test_members_dont_see_who_made_which_art(client, family, db):
     assert mine["member"]["name"] == A.name and other["anon"] and other["member"] == {"id": "", "name": "", "avatar": ""}
     admin = client.get("/api/events", headers=auth(client, admin=True)).json()["past"][0]["entries"]
     assert all(e["member"]["name"] for e in admin)
+
+
+def test_eid_show_and_gift(client, family):
+    a, b = family["A"], family["B"]
+    ha, h = auth(client, admin=True), auth(client, a)
+    assert client.post("/api/tests/celebrations", headers=h, json={"kind": "eid_fitr"}).status_code == 403
+    client.post("/api/tests/celebrations", headers=ha, json={"kind": "eid_fitr", "gems": 50, "member_ids": [a.id]})
+    before = client.get("/api/board/profile", headers=h).json()
+    c = before["celebration"]
+    assert c["kind"] == "eid_fitr" and c["gems"] == 50
+    assert client.get("/api/board/profile", headers=auth(client, b)).json()["celebration"] is None
+    assert client.post(f"/api/tests/celebrations/{c['id']}/collect", headers=h).json()["gems"] == 50
+    assert client.post(f"/api/tests/celebrations/{c['id']}/collect", headers=h).json()["gems"] == 0  # only once
+    after = client.get("/api/board/profile", headers=h).json()
+    assert after["celebration"] is None and after["gems"]["balance"] == before["gems"]["balance"] + 50
+    assert client.get("/api/tests/celebrations", headers=ha).json()[0]["seen"] == [a.name]

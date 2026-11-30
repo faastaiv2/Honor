@@ -652,3 +652,67 @@ def send_goal_pick(body: GoalPickIn, _: Viewer = Depends(require_admin), db: Ses
 @router.get("/goal-pick")
 def goal_pick_status(_: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
     return {"waiting": [m.name for m in db.scalars(select(Member)) if m.goal_pick]}
+
+
+# ---------- Eid / Ramadan night: a show with a gift of gems ----------
+from app.models import Celebration  # noqa: E402
+
+CELEBRATION_KINDS = {"eid_fitr": "Eid ul-Fitr", "eid_adha": "Eid ul-Adha", "ramadan": "Ramadan"}
+
+
+def _celebration_out(c: Celebration) -> dict:
+    return {"id": c.id, "kind": c.kind, "message": c.message, "gems": c.gems}
+
+
+def celebration_for(db: Session, member_id: str) -> dict | None:
+    for c in db.scalars(select(Celebration).order_by(Celebration.created_at)):
+        if (not c.to or member_id in c.to) and member_id not in (c.seen or []):
+            return _celebration_out(c)
+    return None
+
+
+class CelebrationIn(BaseModel):
+    kind: str = Field(pattern="^(eid_fitr|eid_adha|ramadan)$")
+    message: str = Field(default="", max_length=200)
+    gems: int = Field(default=0, ge=0, le=5000)
+    member_ids: list[str] = Field(default_factory=list)
+
+
+@router.post("/celebrations")
+def send_celebration(body: CelebrationIn, _: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    ids = {m.id for m in db.scalars(select(Member))}
+    db.add(Celebration(kind=body.kind, message=body.message.strip(), gems=body.gems, to=[i for i in body.member_ids if i in ids], seen=[]))
+    db.commit()
+    return {"ok": True}
+
+
+@router.get("/celebrations")
+def list_celebrations(_: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> list[dict]:
+    names = {m.id: m.name for m in db.scalars(select(Member))}
+    out = []
+    for c in db.scalars(select(Celebration).order_by(Celebration.created_at.desc()).limit(10)):
+        to = [i for i in (c.to or []) if i in names] or list(names)
+        out.append({**_celebration_out(c), "title": CELEBRATION_KINDS.get(c.kind, c.kind), "created_at": c.created_at.isoformat(),
+                    "seen": [names[i] for i in to if i in (c.seen or [])], "waiting": [names[i] for i in to if i not in (c.seen or [])]})
+    return out
+
+
+@router.post("/celebrations/{cid}/collect")
+def collect_celebration(cid: str, v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
+    """The member watched it: their gift of gems arrives (once)."""
+    c = db.get(Celebration, cid)
+    if not c or v.kind != "member" or v.id in (c.seen or []) or (c.to and v.id not in c.to):
+        return {"gems": 0}
+    c.seen = [*(c.seen or []), v.id]
+    if c.gems:
+        db.add(GemGrant(member_id=v.id, delta=c.gems, note=f"{CELEBRATION_KINDS.get(c.kind, 'Eid')} gift", created_by="Honor"))
+    db.commit()
+    return {"gems": c.gems}
+
+
+@router.delete("/celebrations/{cid}", status_code=204)
+def delete_celebration(cid: str, _: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> None:
+    c = db.get(Celebration, cid)
+    if c:
+        db.delete(c)
+        db.commit()
