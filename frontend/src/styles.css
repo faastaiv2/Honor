@@ -4765,3 +4765,4 @@ a.atr-btn.primary { background: linear-gradient(180deg, #fff3b0, #ffc83d); color
 .atr-btn.ghost { background: #ffffff1c; color: #fff; border: 1px solid #ffffff40; }
 @media (prefers-reduced-motion: reduce) { .atr *, .atr { animation-duration: .01s !important; transition-duration: .01s !important; } }
 .atr { direction: ltr; }
+.ev-anon { width: 26px; height: 26px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--soft); font-size: 15px; }

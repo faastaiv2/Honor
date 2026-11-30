@@ -57,6 +57,12 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
   useEffect(() => { api.profile().then(setP).catch((e) => setError(e instanceof ApiError ? e.message : "Could not load your avatar")); }, []);
   // Which items are new; the open tab's dots clear after a moment (you've seen them).
   useEffect(() => { if (p) setFresh(newItems(p)); }, [p]);
+  // No goals yet: the goal picker opens by itself when they come into the Shop (once per visit to the app).
+  useEffect(() => {
+    if (!p || p.goal_pick || p.goals?.some((g) => g.key)) return;
+    try { if (sessionStorage.getItem("honor.goalAsk")) return; sessionStorage.setItem("honor.goalAsk", "1"); } catch { /* private mode */ }
+    setPicking(true);
+  }, [!!p]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!p) return;
     const t = window.setTimeout(() => markSeen(p, nameTab ? "name" : tab), 2500);

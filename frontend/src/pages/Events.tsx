@@ -133,7 +133,7 @@ function Podium({ entries }: { entries: EventEntry[] }) {
         return (
           <div key={p} className={`pod pod-${pl.cls}`}>
             {e ? <>
-              <Art id={e.id} alt={e.title || `${e.member.name}'s art`} className="pod-art" />
+              <Art id={e.id} alt={e.title || `${e.member.name || "A secret artist"}'s art`} className="pod-art" />
               <b>{e.member.name}</b>
               {e.title && <small>“{e.title}”</small>}
             </> : <span className="pod-empty">—</span>}
@@ -341,7 +341,6 @@ function EventsAdmin({ data, editing, setEditing, onDone, onError }: {
 function ArtEvents() {
   const { viewer } = useAuth();
   const isAdmin = !!viewer?.is_admin;
-  const viewerId = viewer?.id ?? "";
   const [data, setData] = useState<EventsInfo | null>(null);
   const [error, setError] = useState("");
   const [toast, setToast] = useToast();
@@ -402,8 +401,8 @@ function ArtEvents() {
         return (
           <li key={e.id} className={`ev-item${mark ? ` placed p${mark}` : ""}${judging === day || finalDay === day ? " judging" : ""}${fin ? " finalist" : ""}`}>
             <button type="button" className="ev-pic" disabled={!(judgeable && (judging === day || finalDay === day))} onClick={() => tapToJudge(e.id)}
-              aria-label={judging === day ? `Pick ${e.member.name}'s art` : e.title || `${e.member.name}'s art`}>
-              <Art id={e.id} alt={e.title || `${e.member.name}'s art`} />
+              aria-label={judging === day ? `Pick ${e.member.name || "A secret artist"}'s art` : e.title || `${e.member.name || "A secret artist"}'s art`}>
+              <Art id={e.id} alt={e.title || `${e.member.name || "A secret artist"}'s art`} />
               {mark ? <span className="ev-badge">{PLACE[mark as 1 | 2 | 3].medal} {PLACE[mark as 1 | 2 | 3].name}</span> : null}
               {fin && <span className="ev-badge fin">🗳️ Finalist</span>}
             </button>
@@ -411,7 +410,8 @@ function ArtEvents() {
               ? <button type="button" className={`ev-effort${e.effort ? " on" : ""}`} onClick={() => void act(() => api.effort(e.id, !e.effort), e.effort ? "Effort badge taken back" : `💪 Effort badge: +15 gems for ${e.member.name}`)}>
                   💪 {e.effort ? "Effort +15 ✓" : "Effort badge"}</button>
               : <span className="ev-effort on">💪 Effort +15</span>)}
-            <div className="ev-cap"><Avatar avatar={e.member.avatar} color="#6b3e1d" size={26} /><b>{e.member.name}</b>{e.title && <small>“{e.title}”</small>}</div>
+            <div className="ev-cap">{e.anon ? <><span className="ev-anon" aria-hidden="true">🎨</span><b>{e.title ? `“${e.title}”` : "A secret artist"}</b></>
+              : <><Avatar avatar={e.member.avatar} color="#6b3e1d" size={26} /><b>{e.mine && !isAdmin ? "You" : e.member.name}</b>{e.title && <small>“{e.title}”</small>}</>}</div>
           </li>
         );
       })}
@@ -447,13 +447,13 @@ function ArtEvents() {
       <h3>🗳️ Family vote</h3>
       <p className="note">{isAdmin ? `${t.votes ?? 0} vote${t.votes === 1 ? "" : "s"} so far.` : t.my_vote ? "Thanks for voting! You can change your vote until it closes." : "Vote for the one you like best. Most votes wins 1st!"}</p>
       <ul className="ev-vote-list">
-        {t.finalists.map((id) => { const e = t.entries.find((x) => x.id === id); if (!e) return null; const own = e.member.id === viewerId; const mine = t.my_vote === id; return (
+        {t.finalists.map((id, i) => { const e = t.entries.find((x) => x.id === id); if (!e) return null; const own = !!e.mine; const mine = t.my_vote === id; const label = e.anon ? (e.title ? `“${e.title}”` : `Painting ${"ABC"[i]}`) : own && !isAdmin ? "Your art" : e.member.name; return (
           <li key={id} className={mine ? "mine" : ""}>
-            <span className="ev-vote-pic"><Art id={e.id} alt={e.title || `${e.member.name}'s art`} /></span>
-            <span className="ev-vote-who"><b>{e.member.name}</b>{e.title && <small>“{e.title}”</small>}</span>
+            <span className="ev-vote-pic"><Art id={e.id} alt={e.title || `${e.member.name || "A secret artist"}'s art`} /></span>
+            <span className="ev-vote-who"><b>{label}</b>{!e.anon && e.title && <small>“{e.title}”</small>}</span>
             {isAdmin ? <span className="ev-vote-count">{t.tally?.[id] ?? 0} 🗳️</span>
               : own ? <span className="ev-vote-own">Your art</span>
-              : <button className={mine ? "on" : "primary"} disabled={mine} onClick={() => void act(() => api.voteArt(t.day, id), `🗳️ You voted for ${e.member.name}'s art`)}>{mine ? "✓ Your vote" : "Vote"}</button>}
+              : <button className={mine ? "on" : "primary"} disabled={mine} onClick={() => void act(() => api.voteArt(t.day, id), `🗳️ You voted for ${label}`)}>{mine ? "✓ Your vote" : "Vote"}</button>}
           </li>); })}
       </ul>
       {isAdmin && <button className="primary" onClick={() => { if (confirm("Close the vote and award the prizes?")) void act(() => api.closeVote(t.day), "🏆 Votes counted, prizes awarded!"); }}>🏁 Close the vote and award</button>}

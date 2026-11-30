@@ -55,8 +55,11 @@ def _state(ev: Event, today: date, clock: str) -> str:
     return "closed"
 
 
-def _entry_out(e: EventEntry, names: dict[str, str], avatars: dict[str, str]) -> dict:
-    return {"id": e.id, "member": {"id": e.member_id, "name": names.get(e.member_id, "?"), "avatar": avatars.get(e.member_id, "")},
+def _entry_out(e: EventEntry, names: dict[str, str], avatars: dict[str, str], v: Viewer | None = None) -> dict:
+    """An entry. Members never see who made which art (fair voting): only their own, and the winners once placed."""
+    hide = v is not None and not v.is_admin and e.member_id != v.id and not e.place
+    who = {"id": "", "name": "", "avatar": ""} if hide else {"id": e.member_id, "name": names.get(e.member_id, "?"), "avatar": avatars.get(e.member_id, "")}
+    return {"id": e.id, "member": who, "anon": hide, "mine": v is not None and e.member_id == v.id,
             "title": e.title, "place": e.place, "gems": e.gems, "day": e.event_day.isoformat(), "effort": e.effort_gems > 0}
 
 
@@ -78,7 +81,7 @@ def events(v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -
     avatars = {m.id: m.avatar for m in members}
     by_day: dict[date, list[dict]] = {}
     for e in db.scalars(select(EventEntry).order_by(EventEntry.created_at)):
-        by_day.setdefault(e.event_day, []).append(_entry_out(e, names, avatars))
+        by_day.setdefault(e.event_day, []).append(_entry_out(e, names, avatars, v))
     now = _open_event(evs, today, clock)  # the tournament taking art right now, if any
     upcoming = sorted([e for e in evs if _state(e, today, clock) != "closed"], key=_start)
     waiting = [e for e in upcoming if _state(e, today, clock) == "upcoming"]
@@ -96,7 +99,7 @@ def events(v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -
         "upcoming": [out(e) for e in upcoming],
         "suggested_day": suggested.isoformat(),
         "current": by_day.get(now.day, []) if now else [],
-        "mine": next((x for x in by_day.get(now.day, []) if x["member"]["id"] == v.id), None) if now else None,
+        "mine": next((x for x in by_day.get(now.day, []) if x["mine"]), None) if now else None,
         "past": [{**out(e), "judged": any(x["place"] for x in by_day.get(e.day, [])), "entries": by_day.get(e.day, []),
                   **_vote_out(db, e, v)} for e in past][:8],
     }

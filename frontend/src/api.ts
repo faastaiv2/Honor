@@ -80,7 +80,7 @@ export interface TaskDef { key: string; label: string; group: string; fitness: b
   rank_step: number; min_rank: string; quest_number: number | null; on_quest: string; by_rank: { rank: string; label: string; number: number | null; set: boolean }[] }
 export interface Achievement { key: string; secret?: boolean; name: string; text: string; group: string; icon: string; tier: string; gems: number; goal: number; progress: number; unlocked: boolean; claimed: boolean; picture?: { key: string; name: string }; theme?: { key: string; name: string } }
 export interface Achievements { member: { id: string; name: string }; items: Achievement[]; unlocked: number; total: number }
-export interface EventEntry { id: string; member: { id: string; name: string; avatar: string }; title: string; place: number | null; gems: number; day: string; effort?: boolean }
+export interface EventEntry { id: string; member: { id: string; name: string; avatar: string }; title: string; place: number | null; gems: number; day: string; effort?: boolean; anon?: boolean; mine?: boolean }
 export interface ArtEvent {
   id: string; day: string; open_day: string; title: string; prompt: string; utensil?: string; opens: string; closes: string; prizes: Record<string, number>;
   fee: number; banner: string; banner_image: boolean; state: "upcoming" | "open" | "closed"; announced?: boolean;

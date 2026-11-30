@@ -671,7 +671,8 @@ def test_art_tournament(client, family):
         assert client.post("/api/events/entry", headers=hs["A"], json={"title": "x", "image": "data:text/html;base64,PGI+"}).status_code == 400
         info = client.get("/api/events", headers=hs["A"]).json()
         assert info["open"] and info["event"]["title"] == "Art Tournament" and len(info["current"]) == 3 and info["mine"]["title"] == "Sunset"
-        ids = {e["member"]["name"]: e["id"] for e in info["current"]}
+        assert sum(1 for e in info["current"] if e["anon"]) == 2  # members don't see who made the others
+        ids = {e["member"]["name"]: e["id"] for e in client.get("/api/events", headers=auth(client, admin=True)).json()["current"]}
         img = client.get(f"/api/events/image/{ids['Bravo']}", headers=hs["A"])
         assert img.status_code == 200 and img.headers["content-type"] == "image/png"
         before = client.get("/api/board/profile", headers=hs["S"]).json()["gems"]["balance"]
@@ -1048,7 +1049,9 @@ def test_streak_milestone_chest_post_and_freeze(client, family, db):
         after = client.post(f"/api/board/streak/chest/{st['chests'][0]['id']}", headers=h).json()
         assert after["gems"]["balance"] == before + 50 and not after["streak_info"]["chests"]
         bought = client.post("/api/board/streak/freeze", headers=h).json()
-        assert bought["streak_info"]["freezes"] == 1 and bought["gems"]["balance"] == before + 50 - 30
+        assert bought["gems"]["balance"] == before + 50 - 30  # (the freeze counts from the real day it was bought)
+        from app.models import Purchase
+        assert db.query(Purchase).filter(Purchase.item.like("freeze:%")).count() == 1
         rows = client.get("/api/board/leaderboard", headers=h).json()["rows"]
         assert next(r for r in rows if r["member"]["id"] == m.id)["streak"] >= 7
 
@@ -1679,7 +1682,9 @@ def test_gem_goal(client, family):
     assert client.post("/api/board/goal", headers=h, json={"target": ""}).json()["goal"] is None
 
 
-def test_effort_badge_and_family_vote(client, family, db):
+@patch("app.routers.events.today_for", return_value=date(2026, 11, 29))
+@patch("app.routers.board.today_for", return_value=date(2026, 11, 29))
+def test_effort_badge_and_family_vote(_b, _e, client, family, db):
     from app.models import Event, EventEntry
     sat = date(2026, 11, 28)
     ha = auth(client, admin=True)
@@ -1714,7 +1719,9 @@ def test_goals_by_rarity_and_goal_picker(client, family):
     assert all(g["remaining"] >= 0 and g["price"] > 0 for g in p["goals"])
 
 
-def test_art_results_show_and_monday_close(client, family, db):
+@patch("app.routers.events.today_for", return_value=date(2026, 11, 29))
+@patch("app.routers.board.today_for", return_value=date(2026, 11, 29))
+def test_art_results_show_and_monday_close(_b, _e, client, family, db):
     from app.models import Event, EventEntry
     from app.routers.events import auto_close, results_day
     sat = date(2026, 11, 28)
@@ -1738,3 +1745,17 @@ def test_art_results_show_and_monday_close(client, family, db):
     assert show and [p["place"] for p in show["places"]] == [1, 2, 3] and show["places"][0]["entry_id"] == e2
     client.post(f"/api/events/{show['id']}/results-seen", headers=auth(client, S))
     assert client.get("/api/board/profile", headers=auth(client, S)).json()["art_results"] is None
+
+
+def test_members_dont_see_who_made_which_art(client, family, db):
+    from app.models import Event, EventEntry
+    sat = date(2026, 11, 28)
+    A, B = family["A"], family["B"]
+    db.add(Event(day=sat, title="Art Tournament"))
+    db.add_all([EventEntry(event_day=sat, member_id=A.id, title="Sunset", image=b"x"), EventEntry(event_day=sat, member_id=B.id, title="Cat", image=b"x")])
+    db.commit()
+    entries = client.get("/api/events", headers=auth(client, A)).json()["past"][0]["entries"]
+    mine = next(e for e in entries if e["mine"]); other = next(e for e in entries if not e["mine"])
+    assert mine["member"]["name"] == A.name and other["anon"] and other["member"] == {"id": "", "name": "", "avatar": ""}
+    admin = client.get("/api/events", headers=auth(client, admin=True)).json()["past"][0]["entries"]
+    assert all(e["member"]["name"] for e in admin)
