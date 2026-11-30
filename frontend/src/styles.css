@@ -2,7 +2,7 @@
    IDEA: an illuminated honor ledger beside a climbing tower of ranks.
    COLOUR and TYPE: deep emerald field, ivory paper, medal gold; Marcellus inscriptions, Nunito Sans body, Amiri for Arabic. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light; /* the same on every device: only the dark themes are dark, whatever the phone's dark mode */
   --bg: light-dark(#fbfaf6, #0c1512);
   --paper: light-dark(#ffffff, #13201c);
   --ink: light-dark(#18231f, #e9efe9);
@@ -1524,7 +1524,7 @@ label.task > span:not(.gem-pop) { flex: 1 1 0; min-width: 0; }
   background: var(--soft, #0000000a); color: inherit; font-weight: 700; cursor: pointer; }
 .pd-chip.on { background: var(--accent, #8a5a2b); border-color: transparent; color: #fff; box-shadow: 0 2px 8px #0002; }
 .tk-tag.who { background: #e6eefc; color: #234a8a; }
-@media (prefers-color-scheme: dark) { .tk-tag.who { background: #1f2e4a; color: #b8cdf5; } }
+:root[data-tone=dark] .tk-tag.who { background: #1f2e4a; color: #b8cdf5; }
 
 /* ---------- Benefits (rank rewards) ---------- */
 .bx { display: grid; gap: 18px; }
@@ -1654,7 +1654,7 @@ label.task > span:not(.gem-pop) { flex: 1 1 0; min-width: 0; }
   color: #fff; background: linear-gradient(180deg, #5aa8ff, #2f6fd0); box-shadow: inset 0 -3px 0 #0003, 0 4px 10px #2f6fd055; }
 .bx-ach.ahead { background: var(--soft, #0000000a); border-color: var(--line); box-shadow: none; }
 .bx-ach.ahead :is(small, b, p) { color: var(--mute); }
-@media (prefers-color-scheme: dark) { .bx-ach:not(.ahead) { background: linear-gradient(135deg, #3a2c10, #2a1f0a); border-color: #8a6a20; } .bx-ach:not(.ahead) :is(small, b, p) { color: #f3d98a; } }
+:root[data-tone=dark] .bx-ach:not(.ahead) { background: linear-gradient(135deg, #3a2c10, #2a1f0a); border-color: #8a6a20; } :root[data-tone=dark] .bx-ach:not(.ahead) :is(small, :root[data-tone=dark] b, :root[data-tone=dark] p) { color: #f3d98a; }
 @media (max-width: 480px) { .bx-ach { flex-wrap: wrap; } .bx-ach-gems { margin-inline-start: auto; } }
 .ru-rw-card.ach small { display: block; font-size: 12px; opacity: .8; }
 .bx-ach.got .bx-ach-gems { background: linear-gradient(180deg, #6cc56c, #2f8f3f); }
@@ -1723,7 +1723,7 @@ label.task > span:not(.gem-pop) { flex: 1 1 0; min-width: 0; }
 .qm-has > div { flex: 1; } .qm-has b { display: block; } .qm-has small { opacity: .8; }
 .qm-disc { font-size: 26px; }
 .qm-none { margin: 8px 0 12px; font-weight: 700; color: var(--mute); }
-@media (prefers-color-scheme: dark) { .qm-has { background: linear-gradient(135deg, #3a2c10, #2a1f0a); color: #f3d98a; } }
+:root[data-tone=dark] .qm-has { background: linear-gradient(135deg, #3a2c10, #2a1f0a); color: #f3d98a; }
 
 /* ---- Chest: stays in one place, breathes, waits for a tap, opens smoothly ---- */
 .gr-amount { min-height: 1.25em; }
@@ -1832,7 +1832,7 @@ label.task > span:not(.gem-pop) { flex: 1 1 0; min-width: 0; }
 @media (max-width: 560px) { .an-slot-set { grid-template-columns: 1fr; } }
 .ev-tz { margin: 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; background: var(--soft, #0000000a); color: var(--mute); }
 .ev-tz.over { background: #fff1e0; color: #8a3a00; border: 1px solid #f0b070; }
-@media (prefers-color-scheme: dark) { .ev-tz.over { background: #3a2410; color: #ffc890; } }
+:root[data-tone=dark] .ev-tz.over { background: #3a2410; color: #ffc890; }
 .ev-enter { display: grid; justify-items: center; gap: 2px; width: min(100%, 360px); margin: 12px auto 4px; padding: 14px 18px; border-radius: 18px; border: 0;
   font-weight: 900; font-size: 18px; color: #fff; background: linear-gradient(180deg, #7a5ae0, #4a2fb0); box-shadow: 0 4px 0 #2a1870; }
 .ev-enter small { font-weight: 700; font-size: 13px; opacity: .85; }
@@ -1847,7 +1847,7 @@ label.task > span:not(.gem-pop) { flex: 1 1 0; min-width: 0; }
 .an-when { grid-column: 1 / -1; }
 .an-when input { max-width: 160px; }
 .bx-start { margin: 14px 0 0; padding: 12px 16px; border-radius: 16px; background: linear-gradient(135deg, #fff6e0, #ffe8c0); color: #4a2c00; font-weight: 700; }
-@media (prefers-color-scheme: dark) { .bx-start { background: linear-gradient(135deg, #3a2c10, #2a1f0a); color: #f3d98a; } }
+:root[data-tone=dark] .bx-start { background: linear-gradient(135deg, #3a2c10, #2a1f0a); color: #f3d98a; }
 
 /* ---- Pillar of Shame (Low Honor on the Leaderboard) ---- */
 .floor.shame .floor-name b { color: #f0ede6; font-family: Marcellus, Georgia, serif; font-size: 20px; letter-spacing: .04em; }
