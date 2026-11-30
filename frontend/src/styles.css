@@ -4782,7 +4782,7 @@ a.atr-btn.primary { background: linear-gradient(180deg, #fff3b0, #ffc83d); color
   transition: transform 1.8s cubic-bezier(.2,.8,.2,1), opacity 1s; }
 .eid-moon.up { transform: none; opacity: 1; }
 .eid-moon svg { width: 100%; height: 100%; }
-.eid-sky { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34vh; }
+.eid-sky { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: min(100%, 900px); height: auto; max-height: 42vh; }
 .eid-win { opacity: 0; animation: eid-on .6s ease forwards; }
 @keyframes eid-on { to { opacity: 1; } }
 .eid-lanterns { position: absolute; top: 0; left: 0; right: 0; height: 0; }

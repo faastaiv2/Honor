@@ -12,20 +12,41 @@ const WORDS: Record<Celebration["kind"], { kicker: string; ar: string; en: strin
 };
 const STEPS: [number, string][] = [[0, "night"], [700, "moon"], [2000, "lanterns"], [3700, "title"], [5600, "gift"]];
 
-/** Mosque skyline: domes and minarets, in deep night blue. */
+/** Mosque skyline: a big onion dome with a crescent, two smaller domes, two minarets, in deep night blue. */
 function Skyline() {
+  const minaret = (x: number) => (
+    <g>
+      <rect x={x - 6} y="34" width="12" height="96" />
+      <rect x={x - 9} y="52" width="18" height="5" rx="1.5" />
+      <rect x={x - 8} y="80" width="16" height="4" rx="1.5" />
+      <path d={`M${x - 6} 34 Q${x - 6} 24 ${x} 12 Q${x + 6} 24 ${x + 6} 34Z`} />
+      <path d={`M${x} 12 v-6`} stroke="#0a0f2e" strokeWidth="1.6" />
+      <circle cx={x} cy="5" r="1.8" />
+    </g>
+  );
+  const dome = (cx: number, base: number, r: number, h: number) => (
+    <g>
+      <rect x={cx - r} y={base} width={r * 2} height={130 - base} />
+      <path d={`M${cx - r} ${base} C${cx - r} ${base - h * .55} ${cx - r * .35} ${base - h * .75} ${cx} ${base - h} C${cx + r * .35} ${base - h * .75} ${cx + r} ${base - h * .55} ${cx + r} ${base}Z`} />
+    </g>
+  );
   return (
-    <svg className="eid-sky" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <svg className="eid-sky" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <g fill="#0a0f2e">
-        <rect x="40" y="30" width="12" height="90" /><path d="M40 30 L46 14 L52 30Z" /><circle cx="46" cy="12" r="2.6" />
-        <rect x="348" y="30" width="12" height="90" /><path d="M348 30 L354 14 L360 30Z" /><circle cx="354" cy="12" r="2.6" />
-        <path d="M120 120 V78 Q120 40 200 34 Q280 40 280 78 V120Z" />
-        <path d="M196 34 v-14 M196 20 q4 -4 0 -8 q8 2 0 8" stroke="#0a0f2e" strokeWidth="3" fill="none" />
-        <path d="M70 120 V90 Q70 66 98 64 Q126 66 126 90 V120Z" /><path d="M274 120 V90 Q274 66 302 64 Q330 66 330 90 V120Z" />
-        <rect x="0" y="104" width="400" height="16" />
+        {minaret(52)}{minaret(348)}
+        {dome(108, 92, 26, 32)}{dome(292, 92, 26, 32)}
+        {/* the main hall, its drum and the big onion dome */}
+        <rect x="132" y="88" width="136" height="42" />
+        <rect x="158" y="70" width="84" height="20" rx="3" />
+        <path d="M156 72 C152 40 176 30 200 14 C224 30 248 40 244 72Z" />
+        <path d="M200 14 v-8" stroke="#0a0f2e" strokeWidth="2" />
+        <path d="M203.5 -1.5 a5 5 0 1 0 0 8 a3.8 3.8 0 1 1 0 -8z" />
+        <rect x="0" y="118" width="400" height="12" />
       </g>
-      <g fill="#ffd96a" opacity=".85">
-        {[[150, 88], [176, 88], [224, 88], [250, 88], [92, 98], [308, 98], [200, 76]].map(([x, y], i) => <rect key={i} className="eid-win" style={{ animationDelay: `${2.4 + i * .18}s` }} x={x - 5} y={y} width="10" height="14" rx="5" />)}
+      <g fill="#ffd96a" opacity=".9">
+        {[[150, 100], [172, 100], [228, 100], [250, 100], [100, 104], [116, 104], [284, 104], [300, 104], [180, 76], [200, 76], [220, 76], [52, 62], [348, 62]].map(([x, y], i) => (
+          <rect key={i} className="eid-win" style={{ animationDelay: `${2.4 + i * .14}s` }} x={x - 4} y={y} width="8" height={y < 80 ? 9 : 14} rx="4" />))}
+        <path className="eid-win" style={{ animationDelay: "3.4s" }} d="M190 130 V112 Q200 100 210 112 V130Z" />
       </g>
     </svg>
   );
