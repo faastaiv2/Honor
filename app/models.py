@@ -60,7 +60,9 @@ class Member(Base):
     shown_rank: Mapped[str] = mapped_column(String(16), default="")
     goal: Mapped[str] = mapped_column(String(60), default="")  # (old) one shop item they were saving for
     goals: Mapped[dict] = mapped_column(JSON, default=dict)  # a picture to save for in each rarity: {"common": key, "rare": key, …}
-    goal_pick: Mapped[bool] = mapped_column(Boolean, default=False)  # the admin sent the goal picker: it plays at the next Shop visit  # the rank last posted to Community (each move up or down is posted)
+    goal_pick: Mapped[bool] = mapped_column(Boolean, default=False)
+    perfect_seen: Mapped[list] = mapped_column(JSON, default=list)  # perfect weeks (their Sunday) already celebrated
+    comeback: Mapped[bool] = mapped_column(Boolean, default=False)  # just climbed off the Pillar of Shame: the comeback show plays  # the admin sent the goal picker: it plays at the next Shop visit  # the rank last posted to Community (each move up or down is posted)
     name_style: Mapped[str] = mapped_column(String(16), default="")  # how their name looks (bought in the shop)  # the highest rank announced in Community
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

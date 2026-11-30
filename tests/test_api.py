@@ -1775,3 +1775,28 @@ def test_eid_show_and_gift(client, family):
     after = client.get("/api/board/profile", headers=h).json()
     assert after["celebration"] is None and after["gems"]["balance"] == before["gems"]["balance"] + 50
     assert client.get("/api/tests/celebrations", headers=ha).json()[0]["seen"] == [a.name]
+
+
+def test_perfect_week_and_comeback(client, family, db):
+    from app.models import DayLog
+    from app.routers.board import _post_rank_move
+    m = family["A"]
+    h = auth(client, m)
+    first = date(2026, 11, 22)  # a Sunday
+    for i in range(7):
+        db.add(DayLog(member_id=m.id, day=first + timedelta(days=i), tasks=list(ALL), excuse="", late={}))
+    db.add(DayLog(member_id=m.id, day=first - timedelta(days=1), tasks=["mulk"], excuse="", late={}))
+    db.commit()
+    a, b = at_today(date(2026, 11, 29))
+    with a, b, patch("app.routers.board.today_for", return_value=date(2026, 11, 29)):
+        pr = client.get("/api/board/profile", headers=h).json()
+        assert pr["perfect_week"] == "2026-11-22"
+        client.post("/api/board/perfect-week-seen", headers=h, json={"week": "2026-11-22"})
+        assert client.get("/api/board/profile", headers=h).json()["perfect_week"] is None
+    _post_rank_move(db, m, "low"); _post_rank_move(db, m, "low")
+    m.shown_rank = "low"; db.commit()
+    _post_rank_move(db, m, "member"); db.commit()
+    assert m.comeback
+    client.post("/api/board/comeback-seen", headers=h)
+    db.expire_all()
+    assert not m.comeback

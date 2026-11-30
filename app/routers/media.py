@@ -59,6 +59,8 @@ KEYS = {
     "friends-roll",    # New Friends quest: the faces roll
     "friends-match",   # New Friends quest: it stops on your friend
     "saver-buy",       # a Task Saver is bought: the clock rewinds
+    "perfect-week",    # seven stars light up: a perfect week
+    "comeback",        # off the Pillar of Shame: the chains break, the sun rises
     "eid-music",       # the Eid / Ramadan night show
     "results-drum",    # the art results show: the drumroll
     "results-reveal",  # 3rd and 2nd place are revealed

@@ -581,6 +581,42 @@ def _goal_of(m: Member, out: dict) -> dict | None:
     return {"target": m.goal, "kind": kind, "key": key, "name": name, "price": price, "remaining": max(0, price - bal), **extra}
 
 
+def _perfect_week(db: Session, m: Member) -> str | None:
+    """A week (Sunday to Saturday) with every task done on all seven days that hasn't been celebrated yet."""
+    cfg = get_settings_row(db)
+    today = today_for(cfg, m)
+    p = progress_for(db, cfg, [m], today_for(cfg))[m.id]
+    seen = set(m.perfect_seen or [])
+    for ws in (week_start(today) - timedelta(days=7), week_start(today)):
+        days = [ws + timedelta(days=i) for i in range(7)]
+        if days[-1] <= today and ws.isoformat() not in seen and all(p.streak_days.get(d) == "done" for d in days):
+            return ws.isoformat()
+    return None
+
+
+class WeekIn(BaseModel):
+    week: str = Field(max_length=10)
+
+
+@router.post("/perfect-week-seen")
+def perfect_week_seen(body: WeekIn, v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
+    if v.kind == "member":
+        m = db.get(Member, v.id)
+        if body.week not in (m.perfect_seen or []):
+            m.perfect_seen = [*(m.perfect_seen or []), body.week]
+            db.commit()
+    return {"ok": True}
+
+
+@router.post("/comeback-seen")
+def comeback_seen(v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
+    if v.kind == "member":
+        m = db.get(Member, v.id)
+        m.comeback = False
+        db.commit()
+    return {"ok": True}
+
+
 RARITY_ORDER = ["common", "rare", "epic", "legendary"]
 
 
@@ -610,6 +646,8 @@ def _profile(db: Session, m: Member) -> dict:
     out["art_results"] = results_for(db, m.id)
     from app.routers.tests import celebration_for
     out["celebration"] = celebration_for(db, m.id)
+    out["comeback"] = bool(m.comeback) and out["tier"]["key"] != "low"
+    out["perfect_week"] = _perfect_week(db, m)
     return out
 
 
@@ -1164,6 +1202,8 @@ def _post_rank_move(db: Session, m: Member, now: str) -> bool:
     m.shown_rank = now
     if not before or before not in TIER_ORDER or now not in TIER_ORDER:
         return True
+    if before == "low" and now != "low":
+        m.comeback = True  # off the Pillar of Shame: the comeback show plays on their next visit
     t = TIER_BY_KEY.get(now)
     name = t.name if t else now.title()
     if TIER_ORDER.index(now) > TIER_ORDER.index(before):

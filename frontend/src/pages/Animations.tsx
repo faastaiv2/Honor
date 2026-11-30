@@ -18,6 +18,8 @@ import RankIcon from "../lib/RankIcon";
 import SaverBuy from "../lib/SaverBuy";
 import ArtResults from "../lib/ArtResults";
 import EidShow from "../lib/EidShow";
+import PerfectWeek from "../lib/PerfectWeek";
+import Comeback from "../lib/Comeback";
 import FreezeBuy from "../lib/FreezeBuy";
 import { playMusic, playSound, resetSounds, seedSound, stopMusic, warmSounds } from "../lib/sounds";
 import { useToast } from "../lib/events";
@@ -48,7 +50,7 @@ const MOMENT: Partial<Record<SoundKey, string>> = {
   achievement: "the reward appears", "event-win": "the prize chest appears",
 };
 
-type Preview = { kind: "goblins" } | { kind: "quest" } | { kind: "rank"; tier: Tier } | { kind: "chest" } | { kind: "gems" } | { kind: "achievement" } | { kind: "win" } | { kind: "godfather" } | { kind: "shaytan" } | { kind: "splat" } | { kind: "cheer" } | { kind: "charity" } | { kind: "pigeon" } | { kind: "bully" } | { kind: "quiz" } | { kind: "kitten" } | { kind: "buy"; rarity: Rarity } | { kind: "streak"; days: number } | { kind: "friends" } | { kind: "saver" } | { kind: "freeze" } | { kind: "results" } | { kind: "eid" };
+type Preview = { kind: "goblins" } | { kind: "quest" } | { kind: "rank"; tier: Tier } | { kind: "chest" } | { kind: "gems" } | { kind: "achievement" } | { kind: "win" } | { kind: "godfather" } | { kind: "shaytan" } | { kind: "splat" } | { kind: "cheer" } | { kind: "charity" } | { kind: "pigeon" } | { kind: "bully" } | { kind: "quiz" } | { kind: "kitten" } | { kind: "buy"; rarity: Rarity } | { kind: "streak"; days: number } | { kind: "friends" } | { kind: "saver" } | { kind: "freeze" } | { kind: "results" } | { kind: "eid" } | { kind: "perfect" } | { kind: "comeback" };
 
 /** One sound slot: upload, test, start point, volume, remove. */
 function SoundSlot({ k, label, when, info, onChange, onError, onDone }: {
@@ -295,6 +297,12 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
         () => setPreview({ kind: "freeze" }),
         slot("freeze-buy", "Freeze bought", "Plays as the show starts"))}
 
+      {card("✨", "Perfect week", "Every task done on all seven days (Sunday to Saturday): seven stars light up one by one, then join into a constellation. Shown once per week.",
+        () => setPreview({ kind: "perfect" }), slot("perfect-week", "Stars", "Plays as the stars light up"))}
+
+      {card("🌅", "Comeback", "Climbing off the Pillar of Shame: the chains snap, the ogre picture falls away, the sun rises and their own picture comes back.",
+        () => setPreview({ kind: "comeback" }), slot("comeback", "Comeback", "Plays as the chains strain and snap"))}
+
       {card("🌙", "Eid and Ramadan night", "Sent from the Animations tab: stars, the crescent rising over a mosque, lanterns lighting up one by one, the greeting in Arabic and English, fireworks for Eid, and a gift box of gems.",
         () => setPreview({ kind: "eid" }),
         slot("eid-music", "Music", "Plays through the show (nasheed or a soft tune)"))}
@@ -314,6 +322,8 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
       {preview?.kind === "buy" && <PurchaseShow rarity={preview.rarity} name={{ common: "Otter", rare: "Red Panda", epic: "Moon Rabbit", legendary: "Golden Pegasus" }[preview.rarity]}
         art={<RarityBadge pic={{ common: "otter", rare: "redpanda", epic: "moonrabbit", legendary: "pegasus" }[preview.rarity]} rarity={preview.rarity} size={96} />}
         onClose={() => setPreview(null)} />}
+      {preview?.kind === "perfect" && <PerfectWeek preview name="Preview" onDone={() => setPreview(null)} />}
+      {preview?.kind === "comeback" && <Comeback preview name="Preview" avatar="lion" frame="gold" color="#e0a417" onDone={() => setPreview(null)} />}
       {preview?.kind === "eid" && <EidShow preview c={{ id: "p", kind: "eid_fitr", message: "", gems: 50 }} name="Preview" onCollect={() => 50} onDone={() => setPreview(null)} />}
       {preview?.kind === "results" && <ArtResults preview onDone={() => setPreview(null)} show={{ id: "p", title: "Art Tournament", day: "", places: [
         { place: 1, entry_id: "", art: "", gems: 100, member_id: "a", name: "Aisha", avatar: "unicorn", frame: "gold" },

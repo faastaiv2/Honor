@@ -4813,3 +4813,55 @@ a.atr-btn.primary { background: linear-gradient(180deg, #fff3b0, #ffc83d); color
 .eid-btn { margin-top: 6px; padding: 13px 22px; border: 0; border-radius: 16px; font-size: 1.05rem; font-weight: 900; color: #3a2300; background: linear-gradient(180deg, #fff3b0, #ffc83d); box-shadow: 0 4px 0 #b07800; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .eid *, .eid { animation-duration: .01s !important; transition-duration: .01s !important; } }
 .ts-gems { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; } .ts-gems input { width: 70px; }
+
+/* ===== Perfect week (pw-) ===== */
+.pw { position: fixed; inset: 0; z-index: 3000; overflow: hidden; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px;
+  background: radial-gradient(110% 80% at 50% 30%, #1a2a6a, #0a1036 60%, #03051a); animation: svb-in .5s ease both; }
+.pw-dust { position: absolute; inset: 0; pointer-events: none; }
+.pw-dust > i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .55; animation: svb-tw 2.6s ease-in-out infinite; }
+.pw-kicker { position: relative; margin: 0; font-size: .78rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: #bfd0ff; }
+.pw-sky { position: relative; width: min(100%, 520px); }
+.pw-line { fill: none; stroke: #fff6c8; stroke-width: .5; stroke-dasharray: 160; stroke-dashoffset: 160; opacity: .8; }
+.pw.joined .pw-line { transition: stroke-dashoffset 1.6s ease-in-out; stroke-dashoffset: 0; filter: drop-shadow(0 0 1px #fff6c8); }
+.pw-star path { fill: #3a4a8a; transition: fill .3s; }
+.pw-star .pw-halo { fill: #fff6c8; opacity: 0; transform: scale(.2); transform-box: fill-box; transform-origin: center; transition: opacity .4s, transform .5s cubic-bezier(.3,1.6,.5,1); }
+.pw-star text { font-size: 3.2px; font-weight: 800; fill: #6a7ab0; transition: fill .3s; }
+.pw-star.on path { fill: #fff6c8; filter: drop-shadow(0 0 1.2px #ffd24a); }
+.pw-star.on .pw-halo { opacity: .25; transform: none; }
+.pw-star.on text { fill: #fff6c8; }
+.pw.joined .pw-star.on path { animation: pw-pulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes pw-pulse { 50% { transform: scale(1.25); } }
+.pw-end { position: relative; text-align: center; max-width: 340px; opacity: 0; transform: translateY(14px); transition: opacity .6s .9s, transform .6s .9s; pointer-events: none; }
+.pw.joined .pw-end { opacity: 1; transform: none; pointer-events: auto; }
+.pw-end h1 { margin: 0 0 6px; font-size: clamp(2rem, 9vw, 2.8rem); background: linear-gradient(180deg, #fffbe6, #ffd24a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pw-end p { margin: 0 0 14px; color: #dfe6ff; line-height: 1.45; }
+.pw-btn, .cb-btn { padding: 13px 24px; border: 0; border-radius: 16px; font-size: 1.05rem; font-weight: 900; color: #3a2300; background: linear-gradient(180deg, #fff3b0, #ffc83d); box-shadow: 0 4px 0 #b07800; cursor: pointer; }
+
+/* ===== Comeback off the Pillar of Shame (cb-) ===== */
+.cb { position: fixed; inset: 0; z-index: 3000; overflow: hidden; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px;
+  background: linear-gradient(180deg, #1a0a0e, #3a1418 60%, #4a1a14); transition: background 1.4s; animation: svb-in .4s ease both; }
+.cb.cb-st-sunrise, .cb.cb-st-back { background: linear-gradient(180deg, #ffb84a 0%, #ff8a5a 35%, #ff6a7a 60%, #6a3a8a 100%); }
+.cb-sun { position: absolute; left: calc(50% - 40vmin); bottom: -40vmin; width: 80vmin; height: 80vmin; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #fff6c8 0 30%, #ffd24a88 50%, transparent 70%); transform: translateY(40vmin); opacity: 0; transition: transform 2s cubic-bezier(.2,.8,.3,1), opacity 1s; }
+.cb-st-sunrise .cb-sun, .cb-st-back .cb-sun { transform: translateY(-12vh); opacity: 1; }
+.cb-stage { position: relative; width: 200px; height: 200px; display: grid; place-items: center; }
+.cb-ogre, .cb-me { position: absolute; display: grid; place-items: center; }
+.cb-chains { position: absolute; width: 170px; height: 170px; overflow: visible; }
+.cb-chain { transition: transform .5s ease-in, opacity .5s; transform-box: view-box; transform-origin: center; }
+.cb-st-chained .cb-ogre { animation: cb-strain .3s ease-in-out infinite; }
+@keyframes cb-strain { 50% { transform: translateX(2px) rotate(1deg); } }
+.cb-st-snap .cb-chain.c0, .cb-st-fall .cb-chain.c0, .cb-st-sunrise .cb-chain.c0, .cb-st-back .cb-chain.c0 { transform: translate(-90px, 40px) rotate(-40deg); opacity: 0; }
+.cb-st-snap .cb-chain.c1, .cb-st-fall .cb-chain.c1, .cb-st-sunrise .cb-chain.c1, .cb-st-back .cb-chain.c1 { transform: translate(90px, 50px) rotate(40deg); opacity: 0; }
+.cb-bits { position: absolute; inset: 50%; }
+.cb-bits > i { position: absolute; width: 10px; height: 6px; margin: -3px -5px; border-radius: 3px; border: 2px solid #9a9aa2; opacity: 0; rotate: var(--a); }
+.cb-st-snap .cb-bits > i { animation: cb-burst .7s ease-out forwards; }
+@keyframes cb-burst { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-120px) rotate(200deg); } }
+.cb-st-fall .cb-ogre, .cb-st-sunrise .cb-ogre, .cb-st-back .cb-ogre { animation: cb-fall .9s cubic-bezier(.5,0,.9,.4) forwards; }
+@keyframes cb-fall { to { transform: translateY(80vh) rotate(25deg); opacity: 0; } }
+.cb-me { opacity: 0; transform: translateY(60vh) scale(.6); }
+.cb-st-back .cb-me { transform: none; opacity: 1; transition: transform 1.2s cubic-bezier(.2,1.3,.4,1), opacity .5s; filter: drop-shadow(0 0 30px #fff6c8); }
+.cb-end { text-align: center; max-width: 330px; opacity: 0; transform: translateY(14px); transition: opacity .6s .6s, transform .6s .6s; pointer-events: none; position: relative; }
+.cb-end.on { opacity: 1; transform: none; pointer-events: auto; }
+.cb-end h1 { margin: 0 0 6px; color: #fff; font-size: clamp(1.8rem, 8vw, 2.5rem); text-shadow: 0 3px 0 #6a2a3a; }
+.cb-end p { margin: 0 0 14px; color: #fff4ea; line-height: 1.45; text-shadow: 0 1px 3px #6a2a3a; }
+@media (prefers-reduced-motion: reduce) { .pw *, .pw, .cb *, .cb { animation-duration: .01s !important; transition-duration: .01s !important; } }
