@@ -1,6 +1,7 @@
 import Items from "./pages/Items";
 import FirstRun from "./pages/FirstRun";
-import HelpButton from "./lib/Help";
+import HelpButton, { HelpDialog } from "./lib/Help";
+import Avatar from "./lib/Avatar";
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { api, type Profile, type TodayInfo } from "./api";
@@ -60,11 +61,15 @@ export default function App() {
   // A "New" label on Shop when the shop has something new (just added, unlocked or affordable).
   const [shopNew, setShopNew] = useState(0);
   const [achReady, setAchReady] = useState(0); // achievements unlocked and waiting to be collected
+  const [look, setLook] = useState<{ avatar: string; frame: string; color: string } | null>(null); // member: their picture in the top corner
+  const [more, setMore] = useState(false); // member: the "More" sheet over the bottom tab bar
+  const [help, setHelp] = useState(false);
+  useEffect(() => { setMore(false); }, [pathname]);
   useEffect(() => {
     if (!viewer || viewer.is_admin) { setShopNew(0); setAchReady(0); return; }
     let prof: Profile | null = null;
     const count = () => { if (prof) setShopNew(newItems(prof).size); };
-    api.profile().then((x) => { prof = x; count(); setAchReady(x.achievements_ready ?? 0); }).catch(() => undefined);
+    api.profile().then((x) => { prof = x; count(); setAchReady(x.achievements_ready ?? 0); setLook({ avatar: x.member.avatar, frame: x.member.frame, color: x.tier.color }); }).catch(() => undefined);
     window.addEventListener(SHOP_NEW_EVENT, count);
     return () => window.removeEventListener(SHOP_NEW_EVENT, count);
   }, [viewer, changes]);
@@ -122,6 +127,11 @@ export default function App() {
                 {info ? `${fmt(info.today, { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · Day ${info.day_number}${info.weekend ? " · Weekend" : ""}` : " "}
               </p>
             </div>
+            {!viewer.is_admin && (
+              <NavLink to="/profile" className="me-btn" aria-label="Your picture and the Shop">
+                <Avatar avatar={look?.avatar} frame={look?.frame} color={look?.color ?? "#e0a417"} size={44} />
+              </NavLink>
+            )}
             {info && !viewer.is_admin && info.bonus.on === true && (
               <div className="asma">
                 <span className="ar">{info.bonus.dhikr}</span>
@@ -129,7 +139,7 @@ export default function App() {
               </div>
             )}
           </div>
-          <nav className="tabs scroll" aria-label="Sections">
+          {viewer.is_admin && <nav className="tabs scroll" aria-label="Sections">
             <NavLink to="/" end>Today</NavLink>
             {!viewer.is_admin && <NavLink to="/leaderboard">Leaderboard</NavLink>}
             {!viewer.is_admin && <NavLink to="/achievements">Achievements{achReady > 0 && <i className="red-dot" aria-label={`${achReady} ready to collect`} />}</NavLink>}
@@ -174,11 +184,33 @@ export default function App() {
                 ? <NavLink to="/inbox" className="inbox-btn" aria-label={`Inbox${inbox ? `, ${inbox} new` : ""}`} title="Inbox: Help messages">📬{inbox > 0 && <i className="nbadge">{inbox}</i>}</NavLink>
                 : <HelpButton />}
               <button onClick={signOut}>Sign out</button></span>
-          </nav>
+          </nav>}
         </div>
       </header>
       {!viewer.is_admin && <FirstRun />}
-      <main className="band">
+      {!viewer.is_admin && <>
+        {more && <div className="bt-dim" onClick={() => setMore(false)} aria-hidden="true" />}
+        {more && (
+          <div className="bt-sheet" role="dialog" aria-label="More">
+            <NavLink to="/achievements"><i aria-hidden="true">🏆</i>Achievements{achReady > 0 && <span className="bt-count">{achReady} ready</span>}</NavLink>
+            <NavLink to="/ranks"><i aria-hidden="true">🪜</i>Ranks</NavLink>
+            <NavLink to="/events"><i aria-hidden="true">🎨</i>Events{friendsNew > 0 && <em className="red-dot" aria-label="Something new" />}</NavLink>
+            <button onClick={() => { setMore(false); setHelp(true); }}><i aria-hidden="true">❓</i>Help</button>
+            <button className="bt-out" onClick={signOut}><i aria-hidden="true">🚪</i>Sign out</button>
+          </div>
+        )}
+        <nav className="btabs" aria-label="Sections">
+          <NavLink to="/" end><i aria-hidden="true">☀️</i>Today</NavLink>
+          <NavLink to="/leaderboard"><i aria-hidden="true">🏅</i>Leaderboard</NavLink>
+          <NavLink to="/news"><i aria-hidden="true">💬</i>Community{unread > 0 && <b className="bt-badge" aria-label={`${unread} new`}>{unread}</b>}</NavLink>
+          <NavLink to="/profile"><i aria-hidden="true">🛍️</i>Shop{shopNew > 0 && <b className="bt-badge new" aria-label="Something new">New</b>}</NavLink>
+          <button className={more || ["/ranks", "/achievements", "/events"].includes(pathname) ? "active" : ""} aria-expanded={more} onClick={() => setMore((x) => !x)}>
+            <i aria-hidden="true">☰</i>More{(achReady > 0 || friendsNew > 0) && <b className="bt-badge dot" aria-label="Something new" />}
+          </button>
+        </nav>
+        {help && <HelpDialog onClose={() => setHelp(false)} />}
+      </>}
+      <main className={`band${viewer.is_admin ? "" : " with-btabs"}`}>
         <div className="wrap">
           <Guard name="This page">
           <Suspense fallback={<p className="note page-loading">Loading…</p>}>

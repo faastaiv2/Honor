@@ -4917,3 +4917,37 @@ a.atr-btn.primary { background: linear-gradient(180deg, #fff3b0, #ffc83d); color
 @media (prefers-reduced-motion: reduce) { .pc *, .pc { animation-duration: .01s !important; transition-duration: .01s !important; } }
 .gbr-pillar { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: svb-in .5s ease both; }
 .gbr-pillar-t { margin: 0; text-align: center; font: clamp(24px, 6vw, 34px)/1.15 Marcellus, Georgia, serif; color: #fff; text-shadow: 0 0 18px #ff3a2a; min-height: 2.3em; display: grid; place-items: center; padding: 0 16px; }
+
+/* ===== Members: bottom tab bar, "More" sheet, their picture in the top corner (bt-) ===== */
+.hgrid { position: relative; }
+.me-btn { position: absolute; top: 2px; right: 0; display: grid; place-items: center; border-radius: 50%; text-decoration: none; transition: transform .15s; }
+.me-btn:active { transform: scale(.94); }
+.hgrid:has(.me-btn) > div:first-child { padding-right: 64px; }
+main.with-btabs { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.btabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; justify-content: space-around; align-items: stretch; gap: 2px;
+  padding: 6px max(6px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--paper, #fff) 94%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line, #eadfca); box-shadow: 0 -4px 18px #0000000f; }
+.btabs > a, .btabs > button { position: relative; flex: 1; max-width: 96px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px 2px;
+  border: 0; background: none; color: var(--mute, #8a8070); font-family: inherit; font-weight: 800; font-size: 11px; line-height: 1.2; letter-spacing: -.01em; white-space: nowrap; text-decoration: none; cursor: pointer; border-radius: 14px; }
+.btabs i { font-style: normal; font-size: 23px; line-height: 1.1; filter: grayscale(1); opacity: .65; transition: transform .2s, filter .2s, opacity .2s; }
+.btabs .active { color: var(--ink, #2a2620); }
+.btabs .active i { filter: none; opacity: 1; transform: translateY(-1px) scale(1.08); }
+.btabs .active::after { content: ""; width: 24px; height: 4px; border-radius: 4px; background: var(--gold, #e0a417); margin-top: 2px; }
+.bt-badge { position: absolute; top: 0; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; display: grid; place-items: center;
+  font-family: inherit; font-weight: 900; font-size: 10.5px; line-height: 1; color: #fff; background: #e0242f; box-shadow: 0 0 0 2px var(--paper, #fff); }
+.bt-badge.new { font-size: 9.5px; }
+.bt-badge.dot { min-width: 10px; width: 10px; height: 10px; padding: 0; top: 3px; left: calc(50% + 8px); }
+.bt-dim { position: fixed; inset: 0; z-index: 58; background: #0004; animation: svb-in .2s ease both; }
+.bt-sheet { position: fixed; left: 10px; right: 10px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 59; max-width: 480px; margin: 0 auto; padding: 8px;
+  background: var(--paper, #fff); color: var(--ink, #2a2620); border-radius: 22px; box-shadow: 0 12px 40px #0004; animation: bt-up .22s cubic-bezier(.2,1.2,.4,1) both; }
+@keyframes bt-up { from { opacity: 0; transform: translateY(18px); } }
+.bt-sheet > a, .bt-sheet > button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 10px; border: 0; border-bottom: 1px solid var(--line, #f1ece2);
+  background: none; color: inherit; font-family: inherit; font-weight: 800; font-size: 16px; line-height: 1.2; text-decoration: none; text-align: left; cursor: pointer; border-radius: 12px; }
+.bt-sheet > :last-child { border-bottom: 0; }
+.bt-sheet > .active { background: color-mix(in srgb, var(--gold, #e0a417) 14%, transparent); }
+.bt-sheet i { font-style: normal; font-size: 22px; width: 30px; text-align: center; }
+.bt-sheet .red-dot { position: static; margin-left: auto; }
+.bt-count { margin-left: auto; padding: 2px 8px; border-radius: 99px; background: #e0242f; color: #fff; font-size: 11px; font-weight: 900; }
+.bt-out { color: #b04a3a !important; }
+@media (min-width: 900px) { .btabs { left: 50%; right: auto; transform: translateX(-50%); width: 560px; bottom: 14px; border-radius: 22px; border: 1px solid var(--line, #eadfca); padding-bottom: 8px; }
+  .bt-sheet { bottom: 96px; width: 420px; } }

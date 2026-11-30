@@ -24,7 +24,7 @@ export default function HelpButton() {
   );
 }
 
-function HelpDialog({ onClose }: { onClose: () => void }) {
+export function HelpDialog({ onClose }: { onClose: () => void }) {
   const { pathname } = useLocation();
   const [kind, setKind] = useState<Kind | null>(null);
   const [text, setText] = useState("");
