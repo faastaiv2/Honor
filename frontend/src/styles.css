@@ -4782,7 +4782,7 @@ a.atr-btn.primary { background: linear-gradient(180deg, #fff3b0, #ffc83d); color
   transition: transform 1.8s cubic-bezier(.2,.8,.2,1), opacity 1s; }
 .eid-moon.up { transform: none; opacity: 1; }
 .eid-moon svg { width: 100%; height: 100%; }
-.eid-sky { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: min(100%, 900px); height: auto; max-height: 42vh; }
+.eid-sky { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: 0; width: min(100%, 900px); height: auto; max-height: 42vh; }
 .eid-win { opacity: 0; animation: eid-on .6s ease forwards; }
 @keyframes eid-on { to { opacity: 1; } }
 .eid-lanterns { position: absolute; top: 0; left: 0; right: 0; height: 0; }
@@ -4840,9 +4840,9 @@ a.atr-btn.primary { background: linear-gradient(180deg, #fff3b0, #ffc83d); color
 .pw-star.on b { color: #fff6c8; }
 .pw.joined .pw-star svg { animation: pw-pulse 1.8s ease-in-out infinite; }
 @keyframes pw-pulse { 50% { transform: scale(1.18) rotate(12deg); } }
-.pw-count { position: absolute; left: 50%; top: 74%; translate: -50% 0; font-size: 2.4rem; font-weight: 900; color: #fff6c8; text-shadow: 0 0 18px #ffd24a; transition: opacity .4s; }
+.pw-count { position: absolute; left: 0; right: 0; top: 74%; text-align: center; font-size: 2.4rem; font-weight: 900; color: #fff6c8; text-shadow: 0 0 18px #ffd24a; transition: opacity .4s; }
 .pw.joined .pw-count { opacity: 0; }
-.pw-end { position: absolute; left: 50%; bottom: 6%; width: min(90%, 360px); translate: -50% 0; text-align: center; opacity: 0; transform: translateY(14px); transition: opacity .6s 1.2s, transform .6s 1.2s; pointer-events: none; }
+.pw-end { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: 6%; width: min(90%, 360px); text-align: center; opacity: 0; transform: translateY(14px); transition: opacity .6s 1.2s, transform .6s 1.2s; pointer-events: none; }
 .pw.joined .pw-end { opacity: 1; transform: none; pointer-events: auto; }
 .pw-kicker { margin: 0 0 4px; font-size: .78rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: #bfd0ff; }
 .pw-end h1 { margin: 0 0 6px; font-size: clamp(2.2rem, 10vw, 3rem); background: linear-gradient(180deg, #fffbe6, #ffd24a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px #ffd24a66); }
