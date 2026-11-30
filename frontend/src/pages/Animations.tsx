@@ -34,13 +34,13 @@ import RankUp from "./RankUp";
 
 const msg = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong");
 const isMusicKey = (k: SoundKey) => k === "quest-music" || k === "goblins" || k.startsWith("rankup-music");
-const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-/** "1:20", "80" or "1:20.5" → seconds (rounded); "" → 0. NaN if it can't be read. */
+const mmss = (s: number) => { const r = Math.round(s * 10) / 10, sec = r % 60; return `${Math.floor(r / 60)}:${sec < 10 ? "0" : ""}${Number.isInteger(sec) ? sec : sec.toFixed(1)}`; };
+/** "1:20", "80" or "0:01.5" → seconds (to a tenth); "" → 0. NaN if it can't be read. */
 const toSec = (t: string) => {
   const v = t.trim();
   if (!v) return 0;
   const m = v.match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/);
-  return m ? Math.round(Number(m[1] ?? 0) * 60 + Number(m[2])) : NaN;
+  return m ? Math.round((Number(m[1] ?? 0) * 60 + Number(m[2])) * 10) / 10 : NaN; // tenths of a second
 };
 
 /** When each sound normally plays: seconds into the film (films), or the moment it follows (everything else). */
@@ -124,11 +124,12 @@ function SoundSlot({ k, label, when, info, onChange, onError, onDone }: {
           </label>
           <div className="an-range">
             <label className="field"><span className="field-label">Play from</span>
-              <input inputMode="decimal" placeholder="0:00" value={start} onChange={(e) => setStart(e.target.value)} /></label>
+              <input inputMode="decimal" placeholder="0:00.0" value={start} onChange={(e) => setStart(e.target.value)} /></label>
             <span aria-hidden="true">→</span>
             <label className="field"><span className="field-label">to</span>
               <input inputMode="decimal" placeholder="the end" value={end} onChange={(e) => setEnd(e.target.value)} /></label>
           </div>
+          <p className="field-hint" style={{ margin: "-4px 0 6px" }}>Tenths work too: 1.5 or 0:01.5 starts one and a half seconds in.</p>
           <label className="field"><span className="field-label">Volume · {vol}%</span>
             <input type="range" min={10} max={100} step={5} value={vol} onChange={(e) => setVol(Number(e.target.value))} /></label>
           <div className="ad-actions"><button className="primary" onClick={save}>Save</button><button className="danger" onClick={remove}>Remove sound</button></div>

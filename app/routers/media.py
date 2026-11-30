@@ -133,8 +133,8 @@ async def upload(key: str, request: Request, _: Viewer = Depends(require_admin),
 
 
 class MediaSettings(BaseModel):
-    start: int = Field(ge=0, le=3600)
-    end: int = Field(default=0, ge=0, le=3600)  # 0 = play to the end of the file
+    start: float = Field(ge=0, le=3600)
+    end: float = Field(default=0, ge=0, le=3600)  # 0 = play to the end of the file
     offset_ms: int = Field(default=0, ge=-15_000, le=120_000)  # when in the animation, from its usual moment
     volume: int = Field(ge=0, le=100)
 
