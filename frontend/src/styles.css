@@ -4979,7 +4979,7 @@ nav.tabs.mtop { display: none; }
 }
 
 /* The whole page wears the header's look: the theme's colour and pattern (copied from .hero in App.tsx) */
-.page-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; transform: translateZ(0); will-change: transform; contain: strict; }
+.page-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 main.band { background: transparent; }
 
 /* On a dark page (the theme's colour), headings that sit straight on the background turn light */
@@ -5052,9 +5052,10 @@ main.band { background: transparent; }
   background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--gold) 55%, transparent), transparent 60%),
     linear-gradient(135deg, var(--em), color-mix(in srgb, var(--em) 60%, #000)) !important;
   box-shadow: 0 10px 30px color-mix(in srgb, var(--em) 30%, transparent) !important; }
-.page-hero::after { content: "" !important; position: absolute !important; inset: 0 !important; pointer-events: none; opacity: 1 !important;
-  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.14) 45%, transparent 60%) !important; background-size: 250% 100% !important;
-  animation: cm-shine 6s ease-in-out infinite !important; }
+.page-hero::after { content: "" !important; position: absolute !important; inset: 0 auto 0 0 !important; width: 250% !important; pointer-events: none; opacity: 1 !important;
+  background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.14) 50%, transparent 62%) !important; background-size: 100% 100% !important;
+  animation: shine-x 6s ease-in-out infinite !important; }
+@keyframes shine-x { 0%, 60% { transform: translateX(10%); } 100% { transform: translateX(-70%); } }
 .page-hero > .av-stage-light, .page-hero > .bx-hero-glow, .page-hero::before { display: none !important; }
 .page-hero > * { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .page-hero::after { animation: none !important; } }
@@ -5075,8 +5076,8 @@ main.band { background: transparent; }
   background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--gold) 55%, transparent), transparent 60%),
     linear-gradient(135deg, var(--em), color-mix(in srgb, var(--em) 60%, #000));
   box-shadow: 0 10px 30px color-mix(in srgb, var(--em) 30%, transparent); }
-:root[data-skin] .welcome-card::before { background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.14) 45%, transparent 60%); background-size: 250% 100%;
-  animation: cm-shine 6s ease-in-out infinite; opacity: 1; }
+:root[data-skin] .welcome-card::before { inset: 0 auto 0 0; width: 250%; background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.14) 50%, transparent 62%);
+  animation: shine-x 6s ease-in-out infinite; opacity: 1; }
 :root[data-skin] .welcome-card .wc-hello h1 { color: #fff; }
 :root[data-skin] .welcome-card .wc-salam { color: color-mix(in srgb, var(--gold) 70%, #fff); }
 :root[data-skin] .welcome-card :is(.wc-title, .wc-place.p4) { background: #ffffff26; color: #fff; box-shadow: inset 0 0 0 1px #ffffff40; }
@@ -5099,3 +5100,5 @@ main.band { background: transparent; }
     linear-gradient(135deg, #1a1813, #050505) !important;
   box-shadow: 0 0 0 1.5px #ffd24a88, 0 12px 34px #0008 !important; }
 :root[data-skin=legendary] :is(.page-hero, .welcome-card) :is(h1, h2) { color: #ffe9a0 !important; }
+/* Smoother scrolling: shop previews stay still; the one you hover or pick comes alive */
+.av-item:not(:hover):not(.sel) *, .av-item:not(:hover):not(.sel) *::before, .av-item:not(:hover):not(.sel) *::after { animation: none !important; }
