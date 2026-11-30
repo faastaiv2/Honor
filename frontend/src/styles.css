@@ -5110,8 +5110,6 @@ main.band { background: transparent; }
   linear-gradient(160deg, var(--em), color-mix(in srgb, var(--em) 55%, #000)); }
 :root[data-skin=white] .page-bg { background: linear-gradient(160deg, #fffdf7, #efe7d6); }
 :root[data-skin=legendary] .page-bg { background: radial-gradient(circle at 50% 30%, #3a2a00 0%, #120c00 40%, #000 85%); }
-:root[data-skin]:not([data-skin=white]) .hero { background: transparent !important; box-shadow: none !important; }
-:root[data-skin]:not([data-skin=white]) .hero::before, :root[data-skin]:not([data-skin=white]) .hero::after { display: none; }
 :root[data-skin] .page-hero, :root[data-skin] .welcome-card { background: var(--em) url("/pattern-gold.svg") center / 90px 90px !important;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent), 0 14px 34px #0005 !important; }
 :root[data-skin=white] .page-hero, :root[data-skin=white] .welcome-card { background: #1d1a17 url("/pattern-gold.svg") center / 90px 90px !important; }
