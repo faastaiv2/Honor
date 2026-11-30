@@ -280,7 +280,13 @@ button.wide { width: 100%; }
 :root[data-skin=ruby] { --em: #7a1631; --gold: #ff8fa8; }
 :root[data-skin=diamond] { --em: #1d5f7a; --gold: #a8ecff; }
 :root[data-skin=obsidian] { --em: #2a2140; --gold: #b69cff; color-scheme: dark; }
-:root[data-skin=legendary] { --em: #3a2a00; --gold: #ffd24a; }
+:root[data-skin=legendary] { --em: #121110; --gold: #ffd24a; }
+/* Legendary: black and gold */
+:root[data-skin=legendary] .hero { background: #060606 url("/pattern-gold.svg") center / 90px 90px; color: #fff3c4; box-shadow: inset 0 -2px 0 #ffd24a66; }
+:root[data-skin=legendary] .hero h1 { color: #ffe9a0; text-shadow: 0 0 18px #ffd24a55; }
+:root[data-skin=legendary] .hero .sub { color: #d8c48a; }
+:root[data-skin=legendary] nav.tabs a.active { background: linear-gradient(180deg, #ffe9a0, #e0aa20); color: #1a1200; }
+:root[data-skin=legendary] .btabs .active::after { background: #ffd24a; }
 :root[data-skin=rose] { --em: #8a2f55; --gold: #ffb3c7; }
 :root[data-skin=ocean] { --em: #0b5c7a; --gold: #7fe3e0; }
 :root[data-skin=desert] { --em: #8a4b1e; --gold: #ffc46b; }
@@ -5086,3 +5092,10 @@ main.band { background: transparent; }
 :root[data-skin] .welcome-card .wc-crest b { color: var(--tc); }
 @media (prefers-reduced-motion: reduce) { :root[data-skin] .welcome-card::before { animation: none; } }
 @media (max-width: 420px) { .av-stage.page-hero .av-figure { width: 120px; height: 120px; } .av-stage.page-hero .av-hero { gap: 12px; } }
+
+/* Legendary: headers and the welcome card in black with a gold glow and a gold edge */
+:root[data-skin=legendary] :is(.page-hero, .welcome-card) {
+  background: radial-gradient(120% 140% at 0% 0%, #ffd24a40, transparent 55%), radial-gradient(90% 120% at 100% 100%, #e0aa2030, transparent 60%),
+    linear-gradient(135deg, #1a1813, #050505) !important;
+  box-shadow: 0 0 0 1.5px #ffd24a88, 0 12px 34px #0008 !important; }
+:root[data-skin=legendary] :is(.page-hero, .welcome-card) :is(h1, h2) { color: #ffe9a0 !important; }
