@@ -4724,44 +4724,44 @@ button.gl-hint { display: block; width: 100%; text-align: left; border: 1px dash
 .ad-goal em { font-style: normal; font-size: .68rem; font-weight: 800; color: var(--mute); }
 .ad-goal.ready em { color: #1a8a4e; } .ad-goal.owned { opacity: .55; }
 
-/* ===== Art tournament results show (ar-) ===== */
-.ar { position: fixed; inset: 0; z-index: 3000; overflow: hidden; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px;
+/* ===== Art tournament results show (atr-) ===== */
+.atr { position: fixed; inset: 0; z-index: 3000; overflow: hidden; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px;
   background: radial-gradient(100% 70% at 50% 30%, #3a1a5a, #160828 60%, #08030f); }
-.ar-lights { position: absolute; inset: 0; pointer-events: none; }
-.ar-lights > i { position: absolute; top: -10%; width: 34vw; max-width: 260px; height: 120%; background: linear-gradient(180deg, #fff6c855, transparent 80%); filter: blur(8px); transform-origin: 50% 0; }
-.ar-lights > i:nth-child(1) { left: 6%; animation: ar-sweep 3s ease-in-out infinite alternate; }
-.ar-lights > i:nth-child(2) { left: 50%; translate: -50% 0; opacity: .5; }
-.ar-lights > i:nth-child(3) { right: 6%; animation: ar-sweep 3.4s ease-in-out infinite alternate-reverse; }
-@keyframes ar-sweep { from { rotate: -14deg; } to { rotate: 14deg; } }
-.ar-st-p1 .ar-lights > i, .ar-st-done .ar-lights > i { background: linear-gradient(180deg, #ffe37a88, transparent 80%); }
-.ar-kicker { position: relative; margin: 0; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; color: #e6d8ff; }
-.ar-say { position: relative; margin: 0 0 6px; font-size: clamp(1.8rem, 8vw, 2.6rem); text-align: center; color: #fff; text-shadow: 0 3px 0 #0006; animation: ar-say .5s cubic-bezier(.3,1.5,.5,1) both; }
-.ar-st-roll .ar-say { animation: ar-say .5s cubic-bezier(.3,1.5,.5,1) both, ar-drum .18s .5s linear infinite; }
-@keyframes ar-say { from { opacity: 0; transform: scale(.7); } }
-@keyframes ar-drum { 50% { transform: translateY(-2px) rotate(-.6deg); } }
-.ar-podium { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; width: min(100%, 460px); margin-top: 10px; }
-.ar-col { display: grid; justify-items: center; gap: 8px; }
-.ar-card { display: grid; justify-items: center; gap: 5px; width: 100%; padding: 8px; border-radius: 16px; background: #ffffff14; box-shadow: inset 0 0 0 1px #ffffff26;
+.atr-lights { position: absolute; inset: 0; pointer-events: none; }
+.atr-lights > i { position: absolute; top: -10%; width: 34vw; max-width: 260px; height: 120%; background: linear-gradient(180deg, #fff6c855, transparent 80%); filter: blur(8px); transform-origin: 50% 0; }
+.atr-lights > i:nth-child(1) { left: 6%; animation: atr-sweep 3s ease-in-out infinite alternate; }
+.atr-lights > i:nth-child(2) { left: 50%; translate: -50% 0; opacity: .5; }
+.atr-lights > i:nth-child(3) { right: 6%; animation: atr-sweep 3.4s ease-in-out infinite alternate-reverse; }
+@keyframes atr-sweep { from { rotate: -14deg; } to { rotate: 14deg; } }
+.atr-st-p1 .atr-lights > i, .atr-st-done .atr-lights > i { background: linear-gradient(180deg, #ffe37a88, transparent 80%); }
+.atr-kicker { position: relative; margin: 0; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; color: #e6d8ff; }
+.atr-say { position: relative; margin: 0 0 6px; font-size: clamp(1.8rem, 8vw, 2.6rem); text-align: center; color: #fff; text-shadow: 0 3px 0 #0006; animation: atr-say .5s cubic-bezier(.3,1.5,.5,1) both; }
+.atr-st-roll .atr-say { animation: atr-say .5s cubic-bezier(.3,1.5,.5,1) both, atr-drum .18s .5s linear infinite; }
+@keyframes atr-say { from { opacity: 0; transform: scale(.7); } }
+@keyframes atr-drum { 50% { transform: translateY(-2px) rotate(-.6deg); } }
+.atr-podium { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; width: min(100%, 460px); margin-top: 10px; }
+.atr-col { display: grid; justify-items: center; gap: 8px; }
+.atr-card { display: grid; justify-items: center; gap: 5px; width: 100%; padding: 8px; border-radius: 16px; background: #ffffff14; box-shadow: inset 0 0 0 1px #ffffff26;
   opacity: 0; transform: translateY(60px) scale(.6); transition: opacity .5s, transform .7s cubic-bezier(.3,1.5,.5,1); }
-.ar-col.out .ar-card { opacity: 1; transform: none; }
-.ar-col.now .ar-card { box-shadow: inset 0 0 0 2px #ffe37a, 0 0 30px #ffe37a88; }
-.ar-c1 .ar-card { background: #ffd24a22; }
-.ar-art { width: 100%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #ffffff10; display: grid; place-items: center; }
-.ar-art img { width: 100%; height: 100%; object-fit: cover; }
-.ar-art-wait { font-size: 34px; }
-.ar-who { display: inline-flex; align-items: center; gap: 6px; } .ar-who b { font-size: .9rem; }
-.ar-prize { display: inline-flex; align-items: center; gap: 3px; font-weight: 900; font-size: .85rem; color: #ffe37a; }
-.ar-step { width: 100%; display: grid; place-items: center; border-radius: 10px 10px 0 0; color: #3a2300; font-size: 1.8rem; font-weight: 900; box-shadow: inset 0 -6px 0 #0002; }
-.ar-c1 .ar-step { height: 120px; background: linear-gradient(180deg, #fff3b0, #e8a317); }
-.ar-c2 .ar-step { height: 86px; background: linear-gradient(180deg, #ffffff, #a8b4c4); }
-.ar-c3 .ar-step { height: 62px; background: linear-gradient(180deg, #ffd8b0, #c07a3a); }
-.ar-c1.out .ar-step { box-shadow: inset 0 -6px 0 #0002, 0 0 40px #ffd24aaa; }
-.ar-st-p1 { animation: ar-flash .6s ease-out; }
-@keyframes ar-flash { 0% { box-shadow: inset 0 0 0 100vmax #ffffffcc; } 100% { box-shadow: inset 0 0 0 100vmax #ffffff00; } }
-.ar-end { position: relative; display: flex; gap: 10px; margin-top: 12px; opacity: 0; pointer-events: none; transition: opacity .5s; }
-.ar-st-done .ar-end { opacity: 1; pointer-events: auto; }
-.ar-btn { padding: 12px 20px; border-radius: 14px; font-weight: 900; text-decoration: none; }
-a.ar-btn.primary { background: linear-gradient(180deg, #fff3b0, #ffc83d); color: #3a2300; box-shadow: 0 4px 0 #b07800; }
-.ar-btn.ghost { background: #ffffff1c; color: #fff; border: 1px solid #ffffff40; }
-@media (prefers-reduced-motion: reduce) { .ar *, .ar { animation-duration: .01s !important; transition-duration: .01s !important; } }
-.ar { direction: ltr; }
+.atr-col.out .atr-card { opacity: 1; transform: none; }
+.atr-col.now .atr-card { box-shadow: inset 0 0 0 2px #ffe37a, 0 0 30px #ffe37a88; }
+.atr-c1 .atr-card { background: #ffd24a22; }
+.atr-art { width: 100%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #ffffff10; display: grid; place-items: center; }
+.atr-art img { width: 100%; height: 100%; object-fit: cover; }
+.atr-art-wait { font-size: 34px; }
+.atr-who { display: inline-flex; align-items: center; gap: 6px; } .atr-who b { font-size: .9rem; }
+.atr-prize { display: inline-flex; align-items: center; gap: 3px; font-weight: 900; font-size: .85rem; color: #ffe37a; }
+.atr-step { width: 100%; display: grid; place-items: center; border-radius: 10px 10px 0 0; color: #3a2300; font-size: 1.8rem; font-weight: 900; box-shadow: inset 0 -6px 0 #0002; }
+.atr-c1 .atr-step { height: 120px; background: linear-gradient(180deg, #fff3b0, #e8a317); }
+.atr-c2 .atr-step { height: 86px; background: linear-gradient(180deg, #ffffff, #a8b4c4); }
+.atr-c3 .atr-step { height: 62px; background: linear-gradient(180deg, #ffd8b0, #c07a3a); }
+.atr-c1.out .atr-step { box-shadow: inset 0 -6px 0 #0002, 0 0 40px #ffd24aaa; }
+.atr-st-p1 { animation: atr-flash .6s ease-out; }
+@keyframes atr-flash { 0% { box-shadow: inset 0 0 0 100vmax #ffffffcc; } 100% { box-shadow: inset 0 0 0 100vmax #ffffff00; } }
+.atr-end { position: relative; display: flex; gap: 10px; margin-top: 12px; opacity: 0; pointer-events: none; transition: opacity .5s; }
+.atr-st-done .atr-end { opacity: 1; pointer-events: auto; }
+.atr-btn { padding: 12px 20px; border-radius: 14px; font-weight: 900; text-decoration: none; }
+a.atr-btn.primary { background: linear-gradient(180deg, #fff3b0, #ffc83d); color: #3a2300; box-shadow: 0 4px 0 #b07800; }
+.atr-btn.ghost { background: #ffffff1c; color: #fff; border: 1px solid #ffffff40; }
+@media (prefers-reduced-motion: reduce) { .atr *, .atr { animation-duration: .01s !important; transition-duration: .01s !important; } }
+.atr { direction: ltr; }

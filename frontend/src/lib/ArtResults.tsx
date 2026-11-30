@@ -12,7 +12,7 @@ export type ArtShow = { id: string; title: string; day: string; places: { place:
 function ArtPic({ id }: { id: string }) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => { let live = true; if (id) api.artUrl(id).then((u) => live && setSrc(u)).catch(() => undefined); return () => { live = false; }; }, [id]);
-  return src ? <img src={src} alt="" /> : <span className="ar-art-wait" aria-hidden="true">🎨</span>;
+  return src ? <img src={src} alt="" /> : <span className="atr-art-wait" aria-hidden="true">🎨</span>;
 }
 
 const MEDAL: Record<number, { m: string; t: string }> = { 1: { m: "🥇", t: "1st place" }, 2: { m: "🥈", t: "2nd place" }, 3: { m: "🥉", t: "3rd place" } };
@@ -43,25 +43,25 @@ export default function ArtResults({ show, preview = false, onDone }: { show: Ar
 
   const say = step === 0 ? "And the winners are…" : done ? "Congratulations!" : now === 3 ? "In 3rd place…" : now === 2 ? "In 2nd place…" : "And in 1st place…";
   return createPortal(
-    <div dir="ltr" className={`ar ar-st-${done ? "done" : step === 0 ? "roll" : `p${now}`}`} role="dialog" aria-modal="true" aria-label={`${show.title} results`}>
-      <div className="ar-lights" aria-hidden="true"><i /><i /><i /></div>
+    <div dir="ltr" className={`atr atr-st-${done ? "done" : step === 0 ? "roll" : `p${now}`}`} role="dialog" aria-modal="true" aria-label={`${show.title} results`}>
+      <div className="atr-lights" aria-hidden="true"><i /><i /><i /></div>
       {preview && <p className="film-preview">Preview only · nothing changes</p>}
-      <p className="ar-kicker">🎨 {show.title}</p>
-      <h1 className="ar-say" key={say}>{say}</h1>
-      <div className="ar-podium">
+      <p className="atr-kicker">🎨 {show.title}</p>
+      <h1 className="atr-say" key={say}>{say}</h1>
+      <div className="atr-podium">
         {[2, 1, 3].map((place) => { const p = show.places.find((x) => x.place === place); const out = shown.includes(place); return (
-          <div key={place} className={`ar-col ar-c${place}${out ? " out" : ""}${now === place && !done ? " now" : ""}`}>
-            {p && <div className="ar-card">
-              <span className="ar-art"><ArtPic id={preview ? "" : p.entry_id} /></span>
-              <span className="ar-who"><Avatar avatar={p.avatar} color="#ffd24a" frame={p.frame} size={34} /><b>{p.name}</b></span>
-              <span className="ar-prize">{MEDAL[place].m} +{p.gems} <Gem /></span>
+          <div key={place} className={`atr-col atr-c${place}${out ? " out" : ""}${now === place && !done ? " now" : ""}`}>
+            {p && <div className="atr-card">
+              <span className="atr-art"><ArtPic id={preview ? "" : p.entry_id} /></span>
+              <span className="atr-who"><Avatar avatar={p.avatar} color="#ffd24a" frame={p.frame} size={34} /><b>{p.name}</b></span>
+              <span className="atr-prize">{MEDAL[place].m} +{p.gems} <Gem /></span>
             </div>}
-            <div className="ar-step"><b>{place}</b></div>
+            <div className="atr-step"><b>{place}</b></div>
           </div>); })}
       </div>
-      <div className="ar-end">
-        <Link className="primary ar-btn" to="/events" onClick={onDone}>See all the art</Link>
-        <button className="ar-btn ghost" onClick={onDone}>Close</button>
+      <div className="atr-end">
+        <Link className="primary atr-btn" to="/events" onClick={onDone}>See all the art</Link>
+        <button className="atr-btn ghost" onClick={onDone}>Close</button>
       </div>
     </div>,
     document.body,
