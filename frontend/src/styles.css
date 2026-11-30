@@ -283,8 +283,8 @@ button.wide { width: 100%; }
 :root[data-skin=legendary] { --em: #121110; --gold: #ffd24a; }
 /* Legendary: black and gold */
 :root[data-skin=legendary] .hero { background-color: #000;
-  background-image: radial-gradient(1.6px 1.6px at 12% 18%, #fff 50%, transparent 100%), radial-gradient(1.2px 1.2px at 34% 62%, #ffe9a8 50%, transparent 100%), radial-gradient(2px 2px at 58% 30%, #fff 50%, transparent 100%), radial-gradient(1.3px 1.3px at 76% 74%, #ffd24a 50%, transparent 100%), radial-gradient(1.6px 1.6px at 88% 12%, #ffe9a8 50%, transparent 100%), radial-gradient(1.1px 1.1px at 22% 88%, #fff 50%, transparent 100%), radial-gradient(1.4px 1.4px at 48% 92%, #ffd24a 50%, transparent 100%), radial-gradient(1px 1px at 66% 52%, #fff 50%, transparent 100%), radial-gradient(2.2px 2.2px at 6% 50%, #ffe9a8 50%, transparent 100%), radial-gradient(1.2px 1.2px at 94% 46%, #fff 50%, transparent 100%), radial-gradient(circle at 50% 42%, #3a2a00 0%, #120c00 35%, #000 80%);
-  background-size: 240px 240px, 240px 240px, 240px 240px, 240px 240px, 240px 240px, 240px 240px, 240px 240px, 240px 240px, 240px 240px, 240px 240px, 100% 100%; background-position: 0 0; background-repeat: repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, no-repeat; color: #fff3c4; box-shadow: inset 0 -2px 0 #ffd24a66; }
+  background-image: url("/pattern-legend.svg"), radial-gradient(circle at 50% 42%, #3a2a00 0%, #120c00 35%, #000 80%);
+  background-size: 120px 240px, 100% 100%; background-position: center top, center; background-repeat: repeat, no-repeat; color: #fff3c4; box-shadow: inset 0 -2px 0 #ffd24a66; }
 :root[data-skin=legendary] .hero h1 { color: #ffe9a0; text-shadow: 0 0 18px #ffd24a55; }
 :root[data-skin=legendary] .hero .sub { color: #d8c48a; }
 :root[data-skin=legendary] nav.tabs a.active { background: linear-gradient(180deg, #ffe9a0, #e0aa20); color: #1a1200; }
