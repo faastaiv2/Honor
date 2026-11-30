@@ -4938,8 +4938,8 @@ a.atr-btn.primary { background: linear-gradient(180deg, #fff3b0, #ffc83d); color
 .hgrid:has(.me-wrap) > div:first-child { padding-right: 64px; }
 main.with-btabs { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .btabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; justify-content: space-around; align-items: stretch; gap: 2px;
-  padding: 6px max(6px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--paper, #fff) 94%, transparent);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line, #eadfca); box-shadow: 0 -4px 18px #0000000f; }
+  padding: 6px max(6px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)); background: var(--paper, #fff); transform: translateZ(0);
+  border-top: 1px solid var(--line, #eadfca); box-shadow: 0 -4px 18px #0000000f; }
 .btabs > a, .btabs > button { position: relative; flex: 1; max-width: 96px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px 2px;
   border: 0; background: none; color: var(--mute, #8a8070); font-family: inherit; font-weight: 800; font-size: 11px; line-height: 1.2; letter-spacing: -.01em; white-space: nowrap; text-decoration: none; cursor: pointer; border-radius: 14px; }
 .btabs i { font-style: normal; font-size: 23px; line-height: 1.1; filter: grayscale(1); opacity: .65; transition: transform .2s, filter .2s, opacity .2s; }
@@ -4973,7 +4973,7 @@ nav.tabs.mtop { display: none; }
 }
 
 /* The whole page wears the header's look: the theme's colour and pattern (copied from .hero in App.tsx) */
-.page-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.page-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; transform: translateZ(0); will-change: transform; contain: strict; }
 main.band { background: transparent; }
 
 /* On a dark page (the theme's colour), headings that sit straight on the background turn light */
@@ -5038,3 +5038,25 @@ main.band { background: transparent; }
 .ax-hero.page-hero .ax-chip { flex: none; }
 /* the main pages share one column width on laptops, so their headers line up */
 .cm, main .av, main .achs, main .bx { max-width: 860px; margin-inline: auto; width: 100%; }
+
+/* The welcome card is white on every theme (the page around it wears the theme) */
+:root[data-skin] .welcome-card { color: #1d1a17; background: #fff;
+  box-shadow: 0 10px 30px #0000000f, inset 0 0 0 1px #ebe5d8, inset 0 -5px 0 #f1ece2; }
+:root[data-skin] .welcome-card::before { background-image: url("/pattern-soft.svg"); opacity: .5; }
+:root[data-skin] .welcome-card .wc-salam { color: #b8862b; }
+:root[data-skin] .welcome-card .wc-hello h1 { color: #111; }
+:root[data-skin] .welcome-card .wc-title { background: #f4f0e8; color: #1d1a17; box-shadow: inset 0 0 0 1px #e6dfd0; }
+:root[data-skin] .welcome-card .ring-bg { stroke: #efe9dd; }
+:root[data-skin] .welcome-card .ring-num { fill: #111; }
+:root[data-skin] .welcome-card .ring-sub { fill: #6e665c; }
+:root[data-skin] .welcome-card .stat { background: #faf8f3; border-color: #ebe5d8; color: #1d1a17; }
+:root[data-skin] .welcome-card .fat-bar { background: #efe9dd; box-shadow: none; }
+:root[data-skin] .welcome-card .wc-week, :root[data-skin] .welcome-card .wc-chest,
+:root[data-skin] .welcome-card .wc-cheer { background: #faf8f3; box-shadow: inset 0 0 0 1px #ebe5d8; }
+:root[data-skin] .welcome-card .wk-dot { background: #f1ece2; box-shadow: inset 0 0 0 2px #e2dac9; color: #3a332c; }
+:root[data-skin] .welcome-card .wk-day.today .wk-dot { box-shadow: 0 0 0 3px #1d1a17, inset 0 0 0 2px #e2dac9; }
+:root[data-skin] .welcome-card .wk-day.today.done .wk-dot { box-shadow: 0 0 0 3px #1d1a17, 0 2px 8px #f0a02088; }
+:root[data-skin] .welcome-card .wk-day.missed .wk-dot { background: #ffe1e1; box-shadow: inset 0 0 0 2px #ff9a9a; }
+:root[data-skin] .welcome-card .wc-place.p4 { background: #f4f0e8; color: #1d1a17; box-shadow: inset 0 0 0 1px #e6dfd0; }
+:root[data-skin] .welcome-card .wc-taken { background: #ffe1e1; color: #a0101a; }
+:root[data-skin] .welcome-card .wc-crest b { color: #1d1a17; }
