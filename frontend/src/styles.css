@@ -5163,3 +5163,40 @@ main.band { background: transparent; }
 .avz-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
 .avz-acts .av-act { min-height: 48px; padding: 0 22px; font-size: 16px; }
 .avz-acts .av-goal { min-height: 44px; padding: 0 14px; font-size: .9rem; display: inline-flex; align-items: center; }
+
+/* ===== Welcome card, tidied: calm pattern, picture in its own slot, every block in the same soft panel ===== */
+:root[data-skin] .welcome-card { background:
+    linear-gradient(160deg, color-mix(in srgb, var(--em) 55%, transparent), color-mix(in srgb, var(--em) 85%, #000) 85%),
+    var(--em) url("/pattern-gold.svg") center / 90px 90px !important; padding: clamp(16px, 3vw, 26px) !important; }
+:root[data-skin=white] .welcome-card { background: linear-gradient(160deg, #2a2620cc, #1d1a17f2), #1d1a17 url("/pattern-gold.svg") center / 90px 90px !important; }
+:root[data-skin=legendary] .welcome-card { background: linear-gradient(160deg, #000000aa, #000000e6), #000 url("/pattern-legend.svg") center top / 120px 240px !important; }
+.wc2 { gap: 18px; }
+.wc2-me, .wc2-today { gap: 12px; }
+.wc2-id { display: grid !important; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 14px; }
+.wc2-id .wc-avatar { width: 104px; height: 104px; display: grid; place-items: center; }
+.wc2-id .wc-crest { right: -6px; bottom: -6px; }
+.wc2 .wc-hello h1 { font-size: clamp(1.6rem, 6vw, 2.3rem) !important; }
+.wc2 .wc-salam { font-size: 13px; }
+.wc-titles { gap: 6px; }
+.wc2 .wc-place-note { margin: 0 !important; opacity: .9; }
+/* the soft panel every block sits in */
+:root[data-skin] .welcome-card :is(.wc-progress, .wc-week, .wc-cheer, .wc2-streak, .wc-pending) {
+  background: #0000002e !important; box-shadow: inset 0 0 0 1px #ffffff26 !important; border: 0 !important; border-radius: 18px; color: #fff !important; }
+:root[data-skin] .welcome-card .wc-progress { padding: 12px 14px; margin: 0; }
+:root[data-skin] .welcome-card .wc-progress .wc-note { margin-top: 6px; }
+:root[data-skin] .welcome-card .wc2-streak small { color: #ffffffc0 !important; }
+:root[data-skin] .welcome-card .wc2-streak.on { box-shadow: inset 0 0 0 1.5px #ffb35a99 !important; background: #ff8a2a22 !important; }
+/* gems and Honor: two neat tiles side by side */
+:root[data-skin] .welcome-card .wc2-stats .stat { grid-template-columns: auto 1fr; justify-items: start; align-items: center; column-gap: 10px; row-gap: 0; padding: 10px 14px;
+  background: #0000002e; border: 0; box-shadow: inset 0 0 0 1px #ffffff26; border-radius: 18px; text-align: left; }
+.welcome-card .wc2-stats .stat .stat-ico { grid-row: span 2; font-size: 26px; }
+.welcome-card .wc2-stats .stat b { font-size: 22px; }
+.welcome-card .wc2-stats .stat small { text-align: left; }
+/* today: the ring and the streak share one row */
+.wc2-today-top { gap: 12px; }
+.wc2-today-top .wc-ring { width: 104px; }
+.welcome-card .wc-cheer { margin: 0; padding: 12px 14px; }
+/* goals: full width, one row of four */
+.wc-goals { margin-top: 16px; }
+.wc-goals .gld { margin: 0; }
+@media (max-width: 640px) { .wc2-id { grid-template-columns: 94px minmax(0, 1fr); gap: 10px; } .wc2-id .wc-avatar { width: 94px; height: 94px; } .wc2-id .wc-avatar > :first-child { transform: scale(.86); } }

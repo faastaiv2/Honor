@@ -234,11 +234,11 @@ export default function Welcome({ info }: { info: TodayInfo | null }) {
             </p>
           </div>
 
-          {p.goals && <GoalLadder goals={p.goals} balance={p.gems.balance} link />}
           <div className="wc2-stats">
             <Link to="/profile" className="stat"><span className="stat-ico"><Gem /></span><b>{p.gems.balance}</b><small>gems{p.gems.today ? ` · +${p.gems.today} today` : ""}</small></Link>
             <div className="stat"><span className="stat-ico">📈</span><b>{p.week_delta > 0 ? "+" : ""}{p.week_delta}</b><small>Honor this week</small></div>
           </div>
+          {p.pending > 0 && <p className="wc-pending">🌙 <b>+{p.pending} Honor</b> on its way: it arrives at midnight.</p>}
         </div>
 
         {/* right: today — tasks, streak, the week, a nudge */}
@@ -255,7 +255,6 @@ export default function Welcome({ info }: { info: TodayInfo | null }) {
             <div className="wc-week-head"><span>This week</span><b>{p.week_days.filter((d) => d.state === "done").length}/7 days</b></div>
             <WeekStrip days={p.week_days} />
           </div>
-          {p.pending > 0 && <p className="wc-pending">🌙 <b>+{p.pending} Honor</b> on its way: it arrives at midnight.</p>}
           {p.achievements_ready > 0 && (
             <Link to="/achievements" className="wc-ach">
               <Medal icon="star" tier="gold" size={34} />
@@ -266,6 +265,7 @@ export default function Welcome({ info }: { info: TodayInfo | null }) {
           <p className="wc-cheer">{cheer(done, of, !!day?.weekend)}</p>
         </div>
       </div>
+      {p.goals?.some((g) => g.key) && <div className="wc-goals"><GoalLadder compact goals={p.goals} balance={p.gems.balance} link /></div>}
       {claimMsg && <p className="wc-claimed" role="status">{claimMsg}</p>}
 
       {reward && <GemReward amount={reward.amount} from={reward.from} title={reward.title} chest={reward.chest} jewel={reward.jewel} sound={reward.win ? "event-win" : undefined}
