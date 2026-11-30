@@ -124,12 +124,11 @@ function SoundSlot({ k, label, when, info, onChange, onError, onDone }: {
           </label>
           <div className="an-range">
             <label className="field"><span className="field-label">Play from</span>
-              <input inputMode="decimal" placeholder="0:00.0" value={start} onChange={(e) => setStart(e.target.value)} /></label>
+              <input inputMode="decimal" placeholder="0:00" value={start} onChange={(e) => setStart(e.target.value)} /></label>
             <span aria-hidden="true">→</span>
             <label className="field"><span className="field-label">to</span>
               <input inputMode="decimal" placeholder="the end" value={end} onChange={(e) => setEnd(e.target.value)} /></label>
           </div>
-          <p className="field-hint" style={{ margin: "-4px 0 6px" }}>Tenths work too: 1.5 or 0:01.5 starts one and a half seconds in.</p>
           <label className="field"><span className="field-label">Volume · {vol}%</span>
             <input type="range" min={10} max={100} step={5} value={vol} onChange={(e) => setVol(Number(e.target.value))} /></label>
           <div className="ad-actions"><button className="primary" onClick={save}>Save</button><button className="danger" onClick={remove}>Remove sound</button></div>
