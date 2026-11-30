@@ -4971,5 +4971,4 @@ nav.tabs.mtop { display: none; }
 /* The soft pattern behind the whole page (faint), the header keeps it stronger */
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url("/pattern-soft.svg") center top / 90px 90px; opacity: .45; }
 :root[data-skin=white] main.band, main.band { background: transparent; }
-:root[data-skin=dark] body::before, :root[data-skin=northern] body::before, :root[data-skin=midnight] body::before, :root[data-skin=obsidian] body::before {
-  background-image: url("/pattern-gold.svg"); opacity: .1; }
+:root[data-tone=dark] body::before { background-image: url("/pattern-gold.svg"); opacity: .16; }

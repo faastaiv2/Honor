@@ -113,6 +113,16 @@ export default function App() {
   useEffect(() => {
     // White is the base look for everyone (sign-in, admin, new members); members can pick another theme.
     document.documentElement.dataset.skin = viewer ? info?.viewer.theme || "white" : "white";
+    // Dark page or light page? The faint background pattern is gold on dark pages and soft green on light ones.
+    const tone = () => requestAnimationFrame(() => {
+      const m = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g);
+      const lum = m ? (0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]) / 255 : 1;
+      document.documentElement.dataset.tone = lum < 0.45 ? "dark" : "light";
+    });
+    tone();
+    const mq = window.matchMedia("(prefers-color-scheme: dark)"); // the phone or laptop switched light/dark mode
+    mq.addEventListener("change", tone);
+    return () => mq.removeEventListener("change", tone);
   }, [viewer, info]);
 
   if (loading) return <p className="band note">Loading…</p>;
