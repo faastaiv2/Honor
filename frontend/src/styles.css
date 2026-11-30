@@ -4815,25 +4815,37 @@ a.atr-btn.primary { background: linear-gradient(180deg, #fff3b0, #ffc83d); color
 .ts-gems { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; } .ts-gems input { width: 70px; }
 
 /* ===== Perfect week (pw-) ===== */
-.pw { position: fixed; inset: 0; z-index: 3000; overflow: hidden; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px;
-  background: radial-gradient(110% 80% at 50% 30%, #1a2a6a, #0a1036 60%, #03051a); animation: svb-in .5s ease both; }
+.pw { position: fixed; inset: 0; z-index: 3000; overflow: hidden; color: #fff; animation: svb-in .5s ease both;
+  background: radial-gradient(120% 90% at 50% 30%, #1a2a6a, #0a1036 60%, #03051a); }
+.pw-nebula > i { position: absolute; border-radius: 50%; filter: blur(40px); opacity: .45; animation: pw-drift 12s ease-in-out infinite alternate; }
+.pw-nebula > i:nth-child(1) { left: -10%; top: 10%; width: 60vw; height: 40vh; background: #6a3ac8; }
+.pw-nebula > i:nth-child(2) { right: -15%; top: 30%; width: 55vw; height: 45vh; background: #2a6ad8; animation-delay: -4s; }
+.pw-nebula > i:nth-child(3) { left: 20%; bottom: -10%; width: 60vw; height: 35vh; background: #c84a9a; opacity: .25; animation-delay: -8s; }
+@keyframes pw-drift { to { transform: translate(4vw, -3vh) scale(1.1); } }
 .pw-dust { position: absolute; inset: 0; pointer-events: none; }
-.pw-dust > i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .55; animation: svb-tw 2.6s ease-in-out infinite; }
-.pw-kicker { position: relative; margin: 0; font-size: .78rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: #bfd0ff; }
-.pw-sky { position: relative; width: min(100%, 520px); }
-.pw-line { fill: none; stroke: #fff6c8; stroke-width: .5; stroke-dasharray: 160; stroke-dashoffset: 160; opacity: .8; }
-.pw.joined .pw-line { transition: stroke-dashoffset 1.6s ease-in-out; stroke-dashoffset: 0; filter: drop-shadow(0 0 1px #fff6c8); }
-.pw-star path { fill: #3a4a8a; transition: fill .3s; }
-.pw-star .pw-halo { fill: #fff6c8; opacity: 0; transform: scale(.2); transform-box: fill-box; transform-origin: center; transition: opacity .4s, transform .5s cubic-bezier(.3,1.6,.5,1); }
-.pw-star text { font-size: 3.2px; font-weight: 800; fill: #6a7ab0; transition: fill .3s; }
-.pw-star.on path { fill: #fff6c8; filter: drop-shadow(0 0 1.2px #ffd24a); }
-.pw-star.on .pw-halo { opacity: .25; transform: none; }
-.pw-star.on text { fill: #fff6c8; }
-.pw.joined .pw-star.on path { animation: pw-pulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes pw-pulse { 50% { transform: scale(1.25); } }
-.pw-end { position: relative; text-align: center; max-width: 340px; opacity: 0; transform: translateY(14px); transition: opacity .6s .9s, transform .6s .9s; pointer-events: none; }
+.pw-dust > i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: .6; animation: svb-tw 2.6s ease-in-out infinite; }
+.pw-shoot > i { position: absolute; top: 8%; left: 70%; width: 140px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff, transparent); opacity: 0; rotate: 160deg; animation: pw-shoot 6s 1.5s linear infinite; }
+.pw-shoot > i:nth-child(2) { top: 30%; left: 30%; animation-delay: 4.5s; animation-duration: 7s; }
+@keyframes pw-shoot { 0% { opacity: 0; transform: translateX(0); } 3% { opacity: 1; } 12% { opacity: 0; transform: translateX(-260px); } 100% { opacity: 0; transform: translateX(-260px); } }
+.pw-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pw-lines line { stroke: #fff6c8; stroke-width: .35; vector-effect: non-scaling-stroke; stroke-width: 2px; opacity: 0; stroke-dasharray: 600; stroke-dashoffset: 600; filter: drop-shadow(0 0 3px #ffd24a); }
+.pw.joined .pw-lines line { animation: pw-line 1s ease-in-out forwards; }
+@keyframes pw-line { to { stroke-dashoffset: 0; opacity: .85; } }
+.pw-star { position: absolute; width: 0; height: 0; display: grid; place-items: center; }
+.pw-star svg { position: absolute; width: 30px; height: 30px; translate: -50% -50%; left: 0; top: 0; fill: #4a5a9a; transition: fill .3s, width .5s cubic-bezier(.3,1.7,.5,1), height .5s cubic-bezier(.3,1.7,.5,1); }
+.pw-star b { position: absolute; top: 22px; left: 0; translate: -50% 0; font-size: .72rem; font-weight: 900; letter-spacing: .06em; color: #6a7ab0; transition: color .3s; white-space: nowrap; }
+.pw-glow { position: absolute; left: 0; top: 0; width: 90px; height: 90px; margin: -45px; border-radius: 50%; background: radial-gradient(circle, #fff6c8cc, #ffd24a44 40%, transparent 70%); opacity: 0; transform: scale(.2); transition: opacity .4s, transform .6s cubic-bezier(.3,1.6,.5,1); }
+.pw-star.on svg { width: 46px; height: 46px; fill: #fff6c8; filter: drop-shadow(0 0 6px #ffd24a); }
+.pw-star.on .pw-glow { opacity: 1; transform: none; }
+.pw-star.on b { color: #fff6c8; }
+.pw.joined .pw-star svg { animation: pw-pulse 1.8s ease-in-out infinite; }
+@keyframes pw-pulse { 50% { transform: scale(1.18) rotate(12deg); } }
+.pw-count { position: absolute; left: 50%; top: 74%; translate: -50% 0; font-size: 2.4rem; font-weight: 900; color: #fff6c8; text-shadow: 0 0 18px #ffd24a; transition: opacity .4s; }
+.pw.joined .pw-count { opacity: 0; }
+.pw-end { position: absolute; left: 50%; bottom: 6%; width: min(90%, 360px); translate: -50% 0; text-align: center; opacity: 0; transform: translateY(14px); transition: opacity .6s 1.2s, transform .6s 1.2s; pointer-events: none; }
 .pw.joined .pw-end { opacity: 1; transform: none; pointer-events: auto; }
-.pw-end h1 { margin: 0 0 6px; font-size: clamp(2rem, 9vw, 2.8rem); background: linear-gradient(180deg, #fffbe6, #ffd24a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pw-kicker { margin: 0 0 4px; font-size: .78rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: #bfd0ff; }
+.pw-end h1 { margin: 0 0 6px; font-size: clamp(2.2rem, 10vw, 3rem); background: linear-gradient(180deg, #fffbe6, #ffd24a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px #ffd24a66); }
 .pw-end p { margin: 0 0 14px; color: #dfe6ff; line-height: 1.45; }
 .pw-btn, .cb-btn { padding: 13px 24px; border: 0; border-radius: 16px; font-size: 1.05rem; font-weight: 900; color: #3a2300; background: linear-gradient(180deg, #fff3b0, #ffc83d); box-shadow: 0 4px 0 #b07800; cursor: pointer; }
 
