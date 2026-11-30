@@ -4920,9 +4920,18 @@ a.atr-btn.primary { background: linear-gradient(180deg, #fff3b0, #ffc83d); color
 
 /* ===== Members: bottom tab bar, "More" sheet, their picture in the top corner (bt-) ===== */
 .hgrid { position: relative; }
-.me-btn { position: absolute; top: 2px; right: 0; display: grid; place-items: center; border-radius: 50%; text-decoration: none; transition: transform .15s; }
+.me-wrap { position: absolute; top: 2px; right: 0; z-index: 70; }
+.me-btn { display: grid; place-items: center; padding: 0; border: 0; background: none; border-radius: 12px; cursor: pointer; transition: transform .15s; }
+.me-dim { position: fixed; inset: 0; z-index: 1000; background: #0002; }
+.me-menu { position: fixed; z-index: 1001; width: 220px; padding: 6px; background: var(--paper, #fff); color: var(--ink, #2a2620);
+  border: 1px solid var(--line, #eadfca); border-radius: 18px; box-shadow: 0 12px 36px #0003; animation: bt-up .2s cubic-bezier(.2,1.2,.4,1) both; }
+.me-name { display: block; padding: 8px 10px 6px; font-size: 13px; color: var(--mute, #8a8070); }
+.me-menu > a, .me-menu > button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 10px; border: 0; background: none; color: inherit; font-family: inherit;
+  font-weight: 800; font-size: 15px; text-align: left; text-decoration: none; border-radius: 12px; cursor: pointer; }
+.me-menu > a:hover, .me-menu > button:hover { background: color-mix(in srgb, var(--gold, #e0a417) 12%, transparent); }
+.me-menu i { font-style: normal; font-size: 20px; width: 26px; text-align: center; }
 .me-btn:active { transform: scale(.94); }
-.hgrid:has(.me-btn) > div:first-child { padding-right: 64px; }
+.hgrid:has(.me-wrap) > div:first-child { padding-right: 64px; }
 main.with-btabs { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .btabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; justify-content: space-around; align-items: stretch; gap: 2px;
   padding: 6px max(6px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--paper, #fff) 94%, transparent);
@@ -4951,7 +4960,7 @@ main.with-btabs { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .bt-out { color: #b04a3a !important; }
 /* Laptops and tablets: the pages go back in the top bar; phones get the bottom tab bar. */
 nav.tabs.mtop { display: none; }
-@media (min-width: 1150px) {
+@media (min-width: 1000px) {
   nav.tabs.mtop { display: flex; }
   nav.tabs.mtop > a { padding-inline: 11px; }
   nav.tabs.mtop .who { gap: 6px; }

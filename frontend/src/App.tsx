@@ -64,7 +64,9 @@ export default function App() {
   const [look, setLook] = useState<{ avatar: string; frame: string; color: string } | null>(null); // member: their picture in the top corner
   const [more, setMore] = useState(false); // member: the "More" sheet over the bottom tab bar
   const [help, setHelp] = useState(false);
-  useEffect(() => { setMore(false); }, [pathname]);
+  const [meOpen, setMeOpen] = useState(false);
+  const [mePos, setMePos] = useState<{ top: number; right: number }>({ top: 72, right: 12 }); // member: the menu under their picture (Help, Sign out)
+  useEffect(() => { setMore(false); setMeOpen(false); }, [pathname]);
   useEffect(() => {
     if (!viewer || viewer.is_admin) { setShopNew(0); setAchReady(0); return; }
     let prof: Profile | null = null;
@@ -128,9 +130,24 @@ export default function App() {
               </p>
             </div>
             {!viewer.is_admin && (
-              <NavLink to="/profile" className="me-btn" aria-label="Your picture and the Shop">
-                <Avatar avatar={look?.avatar} frame={look?.frame} color={look?.color ?? "#e0a417"} size={44} />
-              </NavLink>
+              <span className="me-wrap">
+                <button className="me-btn" aria-label="Your menu" aria-expanded={meOpen} onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  setMePos({ top: r.bottom + 8, right: Math.max(12, window.innerWidth - r.right) });
+                  setMeOpen((x) => !x);
+                }}>
+                  <Avatar avatar={look?.avatar} frame={look?.frame} color={look?.color ?? "#e0a417"} size={44} />
+                </button>
+                {meOpen && <>
+                  <div className="me-dim" onClick={() => setMeOpen(false)} aria-hidden="true" />
+                  <div className="me-menu" role="menu" style={mePos}>
+                    <b className="me-name">{viewer.name}</b>
+                    <NavLink to="/profile" role="menuitem"><i aria-hidden="true">🛍️</i>My picture &amp; Shop</NavLink>
+                    <button role="menuitem" onClick={() => { setMeOpen(false); setHelp(true); }}><i aria-hidden="true">❓</i>Help</button>
+                    <button role="menuitem" className="bt-out" onClick={signOut}><i aria-hidden="true">🚪</i>Sign out</button>
+                  </div>
+                </>}
+              </span>
             )}
             {info && !viewer.is_admin && info.bonus.on === true && (
               <div className="asma">
@@ -148,7 +165,6 @@ export default function App() {
               <NavLink to="/achievements">🏆 Achievements{achReady > 0 && <span className="nbadge" aria-label={`${achReady} ready to collect`}>{achReady}</span>}</NavLink>
               <NavLink to="/ranks">🪜 Ranks</NavLink>
               <NavLink to="/events">🎨 Events{friendsNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>
-              <span className="who"><button className="help-btn" onClick={() => setHelp(true)}>❓ Help</button><button onClick={signOut}>Sign out</button></span>
             </nav>
           )}
           {viewer.is_admin && <nav className="tabs scroll" aria-label="Sections">
@@ -207,8 +223,6 @@ export default function App() {
             <NavLink to="/achievements"><i aria-hidden="true">🏆</i>Achievements{achReady > 0 && <span className="bt-count">{achReady} ready</span>}</NavLink>
             <NavLink to="/ranks"><i aria-hidden="true">🪜</i>Ranks</NavLink>
             <NavLink to="/events"><i aria-hidden="true">🎨</i>Events{friendsNew > 0 && <em className="red-dot" aria-label="Something new" />}</NavLink>
-            <button onClick={() => { setMore(false); setHelp(true); }}><i aria-hidden="true">❓</i>Help</button>
-            <button className="bt-out" onClick={signOut}><i aria-hidden="true">🚪</i>Sign out</button>
           </div>
         )}
         <nav className="btabs" aria-label="Sections">
