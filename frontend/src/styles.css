@@ -291,7 +291,15 @@ button.wide { width: 100%; }
 :root[data-skin=legendary] .btabs .active::after { background: #ffd24a; }
 :root[data-skin=rose] { --em: #8a2f55; --gold: #ffb3c7; }
 :root[data-skin=ocean] { --em: #0b5c7a; --gold: #7fe3e0; }
-:root[data-skin=desert] { --em: #8a4b1e; --gold: #ffc46b; }
+:root[data-skin=desert] { --em: #b8602a; --gold: #ffe08a; }
+/* Desert dusk: a sunset sky over sand dunes (warm orange to purple dusk), not brown like Bronze */
+:root[data-skin=desert] .hero { background:
+    radial-gradient(circle at 78% 120%, #fff3b0 0 8%, #ffcf6a 14%, transparent 34%),
+    linear-gradient(180deg, #4a2a5a 0%, #a8466a 30%, #e2703a 62%, #f3a24a 100%) !important; }
+:root[data-skin=desert] .hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 46%; pointer-events: none;
+  background: radial-gradient(120% 100% at 20% 100%, #c8742e 0 50%, transparent 51%), radial-gradient(110% 90% at 85% 100%, #a85a22 0 48%, transparent 49%); opacity: .85; }
+:root[data-skin=desert] .page-bg { background: radial-gradient(120% 70% at 80% 0%, #ffcf6a55, transparent 60%), linear-gradient(170deg, #c2672a 0%, #8a3a4a 55%, #3a2040 100%) !important; }
+:root[data-skin=desert] :is(.page-hero, .welcome-card) { background: linear-gradient(165deg, #f08a3ad9 0%, #b8406ad9 55%, #4a2a6ae6 100%), #b8602a url("/pattern-gold.svg") center / 90px 90px !important; }
 :root[data-skin=midnight] { --em: #111a3a; --gold: #8fb4ff; color-scheme: dark; }
 
 /* ======== member home: welcome card (fun, chunky, animated) ======== */
@@ -5252,3 +5260,4 @@ main.band { background: transparent; }
 .fq-hero.page-hero { text-align: left; align-items: flex-start; }
 .fq-hero.page-hero p { margin: 0; max-width: 560px; }
 :root[data-skin=white] .page-hero.fq-hero p { color: #3a332c !important; }
+:root[data-skin=desert] .welcome-card, :root[data-skin=desert] .page-hero { background: linear-gradient(165deg, #f08a3ad9 0%, #b8406ad9 55%, #4a2a6ae6 100%), #b8602a url("/pattern-gold.svg") center / 90px 90px !important; }
