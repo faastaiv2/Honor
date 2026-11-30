@@ -4968,7 +4968,10 @@ nav.tabs.mtop { display: none; }
   main.with-btabs { padding-bottom: 0; }
 }
 
-/* The soft pattern behind the whole page (faint), the header keeps it stronger */
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url("/pattern-soft.svg") center top / 90px 90px; opacity: .45; }
-:root[data-skin=white] main.band, main.band { background: transparent; }
-:root[data-tone=dark] body::before { background-image: url("/pattern-gold.svg"); opacity: .16; }
+/* The whole page wears the header's look: the theme's colour and pattern (copied from .hero in App.tsx) */
+.page-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+main.band { background: transparent; }
+
+/* On a dark page (the theme's colour), headings that sit straight on the background turn light */
+:root[data-page=dark] :is(.ax-close h2, .ax-group-head, .ax-group-head h2, .pu-h, .lb2-head, .lb2-head h2, .lb2-week) { color: #fff8e8; }
+:root[data-page=dark] .cm-filters button.on { background: #fff; border-color: #fff; color: #2a2620; }
