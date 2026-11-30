@@ -431,6 +431,31 @@ def _theme_of(m: Member) -> str:
 RAID_GEMS = {-1: (15, 35), -2: (35, 75), -3: (75, 99)}  # gems the goblins steal at each level of the Pillar of Shame
 
 
+def shamed_members(db: Session) -> list[tuple[Member, Progress]]:
+    """Members on the Pillar of Shame right now, with their progress."""
+    cfg = get_settings_row(db)
+    members = active_members(db)
+    prog = progress_for(db, cfg, members, today_for(cfg))
+    return [(m, prog[m.id]) for m in members if tier_of_progress(prog[m.id]).key == "low"]
+
+
+def send_fall(db: Session, m: Member, p: Progress, shaytan: bool, goblins: bool) -> int:
+    """The admin sends the fall show: Shaytan's "Good job!" (optional), the goblin raid (optional, steals gems for how
+    deep they are), then the picture turns into the ogre and is chained to the pillar. Returns the gems stolen."""
+    take = 0
+    if goblins:
+        lo, hi = RAID_GEMS.get(max(p.level, -3), (75, 99))
+        balance = gems_earned(p) + gems_claimed(db, m.id) + achievement_gems(db, m.id)[0] - gems_spent(db, m.id) + gems_granted(db, m.id)
+        take = max(0, min(balance, random.randint(lo, hi)))
+        m.gems_stolen = (m.gems_stolen or 0) + take
+    owed = m.raid_owed if m.raid_owed is not None and m.raid_owed >= 0 else 0
+    m.raid_owed = owed + take
+    m.raid_opts = {"shaytan": shaytan, "goblins": goblins or bool(owed)}
+    m.raid_depth = p.level
+    db.commit()
+    return take
+
+
 def _goblin_raid(db: Session, m: Member, tier, p) -> None:
     """Falling onto the Pillar of Shame: goblins raid. Each level deeper (−I, −II, −III) brings a new, bigger raid
     (never more gems than the member has). Shown on the member's next visit (raid_owed)."""
@@ -446,20 +471,8 @@ def _goblin_raid(db: Session, m: Member, tier, p) -> None:
         if changed:
             db.commit()
         return
-    if m.seen_rank not in _RANK_ORDER:  # never seen before (a new member): no raid for where they start
-        m.raid_depth = p.level
-        db.commit()
-        return
-    if p.level >= (m.raid_depth or 0):
-        return  # not deeper than the last raid
-    lo, hi = RAID_GEMS.get(max(p.level, -3), (75, 99))
-    balance = gems_earned(p) + gems_claimed(db, m.id) + achievement_gems(db, m.id)[0] - gems_spent(db, m.id) + gems_granted(db, m.id)
-    take = max(0, min(balance, random.randint(lo, hi)))
-    m.gems_stolen = (m.gems_stolen or 0) + take
-    owed = m.raid_owed if m.raid_owed is not None and m.raid_owed >= 0 else 0
-    m.raid_owed = owed + take  # two falls before the next visit: one raid with both
-    m.raid_depth = p.level
-    db.commit()
+    # On the Pillar of Shame: nothing happens on its own. The admin sends the Shaytan cheer and the goblin raid
+    # from the Animations tab (see tests.send_fall).
 
 
 def _celebration(db: Session, m: Member, tier, p) -> dict | None:
@@ -671,7 +684,9 @@ def _profile_inner(db: Session, m: Member) -> dict:
     earned = {a["key"] for a in achs if a["unlocked"]}
     sales = active_sales(db)
     look = shown_look(m.avatar, m.frame, tier.key)
-    raid = {"stolen": m.raid_owed} if m.raid_owed is not None and m.raid_owed >= 0 else None
+    opts = m.raid_opts or {}
+    raid = ({"stolen": m.raid_owed, "shaytan": bool(opts.get("shaytan", True)), "goblins": bool(opts.get("goblins", True))}
+            if m.raid_owed is not None and m.raid_owed >= 0 else None)
     takers = db.execute(select(Member.name, GemTake.gems).join(Member, Member.id == GemTake.taker_id)
                         .where(GemTake.victim_id == m.id, GemTake.day == today_for(cfg, m)).order_by(GemTake.created_at)).all()
     gobis = db.scalars(select(Member.name).join(GobiLaunch, Member.id == GobiLaunch.launcher_id)

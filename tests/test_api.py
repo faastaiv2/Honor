@@ -785,7 +785,7 @@ def test_pillar_of_shame_locks_picture_and_frame(client, family, db):
     assert next(x for x in client.get("/api/auth/members").json() if x["name"] == "Low")["frame"] == "shame"
 
 
-def test_goblin_raid_steals_gems_once_on_falling(client, family, db):
+def test_goblin_raid_only_comes_when_the_admin_sends_it(client, family, db):
     from app.models import Member as M
     ha = auth(client, admin=True)
     m = client.post("/api/admin/members", headers=ha, json={"name": "Faller", "pin": "1234", "base_honor": 0}).json()
@@ -793,22 +793,24 @@ def test_goblin_raid_steals_gems_once_on_falling(client, family, db):
     row = db.get(M, m["id"]); row.gems_stolen = -500; db.commit()  # give them 500 gems to lose
     first = client.get("/api/board/profile", headers=h).json()
     assert first["raid"] is None and first["gems"]["balance"] == 500
+    send = lambda **k: client.post("/api/tests/fall", headers=ha, json={"member_id": m["id"], **k})
+    assert send().status_code == 400  # not on the Pillar of Shame
     fall = lambda d: client.post("/api/admin/adjustments", headers=ha, json={"member_id": m["id"], "delta": d, "note": "t"})
-    fall(-1)  # to −I: 15–35
-    one = client.get("/api/board/profile", headers=h).json()
-    assert 15 <= one["raid"]["stolen"] <= 35 and one["gems"]["balance"] == 500 - one["raid"]["stolen"]
-    seen = client.post("/api/board/profile/raid-seen", headers=h).json()
-    assert seen["raid"] is None and client.get("/api/board/profile", headers=h).json()["raid"] is None
-    fall(-1)  # deeper, to −II: 35–75
-    two = client.get("/api/board/profile", headers=h).json()
-    assert 35 <= two["raid"]["stolen"] <= 75
-    client.post("/api/board/profile/raid-seen", headers=h)
-    fall(-1)  # to −III: 75–99
-    three = client.get("/api/board/profile", headers=h).json()
-    assert 75 <= three["raid"]["stolen"] <= 99
-    client.post("/api/board/profile/raid-seen", headers=h)
-    fall(1)  # climbing to −II: no raid
+    fall(-1)  # to −I: nothing happens on its own
     assert client.get("/api/board/profile", headers=h).json()["raid"] is None
+    listed = client.get("/api/tests/fall", headers=ha).json()
+    assert [x["name"] for x in listed if not x["waiting"]].count("Faller") == 1
+    send()  # Shaytan and goblins: 15–35 at −I
+    one = client.get("/api/board/profile", headers=h).json()
+    assert 15 <= one["raid"]["stolen"] <= 35 and one["raid"]["shaytan"] and one["raid"]["goblins"]
+    assert one["gems"]["balance"] == 500 - one["raid"]["stolen"]
+    assert next(x for x in client.get("/api/tests/fall", headers=ha).json() if x["name"] == "Faller")["waiting"]
+    seen = client.post("/api/board/profile/raid-seen", headers=h).json()
+    assert seen["raid"] is None
+    fall(-1)  # to −II, sent with no Shaytan and no goblins: just the chains, nothing stolen
+    send(shaytan=False, goblins=False)
+    two = client.get("/api/board/profile", headers=h).json()
+    assert two["raid"] == {"stolen": 0, "shaytan": False, "goblins": False} and two["gems"]["balance"] == seen["gems"]["balance"]
 
 
 def test_swearing_the_oath_unlocks_the_i_swear_achievement(client, family):

@@ -1,29 +1,34 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import Avatar from "./Avatar";
 import { confetti } from "./confetti";
+import PillarChains, { type ChainState } from "./PillarChains";
 import { playSound } from "./sounds";
 
-const STEPS: [number, string][] = [[0, "storm"], [1500, "crack"], [2600, "break"], [3600, "light"], [4700, "back"]];
-
 /**
- * Off the Pillar of Shame — the storm passes: rain on the stone pillar with the ogre chained on top; golden cracks run up
- * the pillar and it breaks apart, blocks tumbling away; the clouds part, sunrays and a rainbow; their own picture floats
- * down into the light.
+ * Off the Pillar of Shame: in the storm the ogre sits chained to the pillar. The padlock glows and springs open, the
+ * chains fall loose, the ogre turns back into their own picture, the clouds part for a sunrise and a rainbow.
  */
 export default function Comeback({ name, avatar, frame, color, onDone, preview = false }: {
   name: string; avatar: string; frame: string; color: string; onDone: () => void; preview?: boolean;
 }) {
-  const [step, setStep] = useState("storm");
+  const [chains, setChains] = useState<ChainState>("held");
+  const [ogre, setOgre] = useState(true);
+  const [puff, setPuff] = useState(0);
+  const [phase, setPhase] = useState(0); // 1 rain stops, 2 sunrise, 3 back
   useEffect(() => {
     void playSound("comeback");
-    const ts = STEPS.map(([at, s]) => window.setTimeout(() => setStep(s), at));
-    ts.push(window.setTimeout(() => confetti(["#ffd24a", "#ff9a3a", "#ffffff", "#7ad86a", "#7fd0ff"]), 4900));
+    const at = (ms: number, f: () => void) => window.setTimeout(f, ms);
+    const ts = [
+      at(1500, () => { setChains("open"); setPhase(1); }),
+      at(2400, () => setChains("loose")),
+      at(3300, () => { setPuff(1); setOgre(false); }),
+      at(3900, () => setPhase(2)),
+      at(4900, () => { setPhase(3); confetti(["#ffd24a", "#ff9a3a", "#ffffff", "#7ad86a", "#7fd0ff"]); }),
+    ];
     return () => ts.forEach(clearTimeout);
   }, []);
-  const at = (s: string) => STEPS.findIndex(([, x]) => x === step) >= STEPS.findIndex(([, x]) => x === s);
   return createPortal(
-    <div className={`cb${at("light") ? " bright" : ""}${at("crack") ? " cracked" : ""}${at("break") ? " broken" : ""}${at("back") ? " back" : ""}`} dir="ltr" role="dialog" aria-modal="true" aria-label="You're back">
+    <div className={`cb${phase >= 1 ? " cracked" : ""}${phase >= 2 ? " bright" : ""}${phase >= 3 ? " back" : ""}`} dir="ltr" role="dialog" aria-modal="true" aria-label="You're back">
       <div className="cb-rays" aria-hidden="true" />
       <div className="cb-rainbow" aria-hidden="true" />
       <div className="cb-clouds" aria-hidden="true"><i /><i /><i /><i /></div>
@@ -31,23 +36,14 @@ export default function Comeback({ name, avatar, frame, color, onDone, preview =
       <div className="cb-birds" aria-hidden="true"><i>🕊️</i><i>🕊️</i></div>
       {preview && <p className="film-preview">Preview only · nothing changes</p>}
 
-      <div className="cb-stage" aria-hidden="true">
-        <div className="cb-pillar">
-          <div className="cb-ogre"><Avatar avatar="👹" color="#5a1a1a" frame="shame" size={92} /></div>
-          {[0, 1, 2, 3, 4].map((i) => <div key={i} className={`cb-block b${i}`} style={{ ["--i" as string]: i }} />)}
-          <svg className="cb-cracks" viewBox="0 0 100 260" preserveAspectRatio="none">
-            <path d="M50 260 L44 220 L56 190 L46 150 L58 110 L48 70 L54 30" /><path d="M46 150 L28 130 M58 110 L76 92 M44 220 L24 206 M56 190 L74 176" />
-          </svg>
-        </div>
-        <div className="cb-me">
-          <i className="cb-halo" />
-          <Avatar avatar={avatar} color={color} frame={frame} size={140} />
-        </div>
+      <div className="cb-stage">
+        {phase >= 3 && <i className="cb-halo" aria-hidden="true" />}
+        <PillarChains avatar={avatar} frame={frame} color={color} ogre={ogre} puff={puff} chains={chains} />
       </div>
 
       <div className="cb-end">
         <h1>Welcome back, {name}!</h1>
-        <p>The storm is over: you climbed off the Pillar of Shame. Your picture and frame are yours again. Keep shining! 🌈</p>
+        <p>The chains are off: you climbed off the Pillar of Shame. Your picture and frame are yours again. Keep shining! 🌈</p>
         <button className="cb-btn" onClick={onDone}>Let's go!</button>
       </div>
     </div>,

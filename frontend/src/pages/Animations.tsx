@@ -198,7 +198,7 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
           ))}
         </div>)}
 
-      {card("👺", "Goblin raid", "Falling onto the Pillar of Shame: goblins swarm for 15 seconds and steal gems — 15–35 at −I, 35–75 at −II, 75–99 at −III.",
+      {card("👺", "Goblin raid", "Sent from the Animations tab when someone is on the Pillar of Shame: goblins swarm for 15 seconds and steal gems (15–35 at −I, 35–75 at −II, 75–99 at −III), then their picture turns into the ogre and is chained to the pillar.",
         () => setPreview({ kind: "goblins" }),
         slot("goblins", "Raid music", "Plays through the raid, fading in and out"))}
 
@@ -343,7 +343,7 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
       {preview?.kind === "splat" && <GobiSplat by={["Preview"]} onDone={() => setPreview(null)} />}
       {preview?.kind === "shaytan" && <ShaytanScene name="Preview" offer={50} preview onDone={() => setPreview(null)} />}
       {preview?.kind === "godfather" && <GodfatherReveal name="Preview" preview onDone={() => setPreview(null)} />}
-      {preview?.kind === "goblins" && <GoblinRaid stolen={7} from={120} preview onDone={() => setPreview(null)} />}
+      {preview?.kind === "goblins" && <GoblinRaid stolen={7} from={120} preview me={{ avatar: "lion", frame: "gold", color: "#e0a417" }} onDone={() => setPreview(null)} />}
       {preview?.kind === "quest" && <QuestFilm name="Preview" preview onClose={() => setPreview(null)} />}
       {preview?.kind === "rank" && <RankUp tier={preview.tier} name="Preview" profile={null}
         reward={(info?.gems.per_rank[preview.tier.key] ?? 0) + (preview.tier.key === "legendary" ? 0 : info?.gems.per_level ?? 10)} onClose={() => setPreview(null)} />}

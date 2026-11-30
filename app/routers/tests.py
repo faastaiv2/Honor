@@ -640,6 +640,32 @@ class GoalPickIn(BaseModel):
     member_ids: list[str] = Field(default_factory=list)  # empty: everyone
 
 
+class FallIn(BaseModel):
+    member_id: str
+    shaytan: bool = True
+    goblins: bool = True
+
+
+@router.get("/fall")
+def fall_list(_: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> list[dict]:
+    """Who is on the Pillar of Shame now, and whether a fall show is already waiting for them."""
+    from app.routers.board import shamed_members
+    return [{"id": m.id, "name": m.name, "level": p.level, "waiting": m.raid_owed is not None and m.raid_owed >= 0}
+            for m, p in shamed_members(db)]
+
+
+@router.post("/fall")
+def fall_send(body: FallIn, _: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    from app.routers.board import send_fall, shamed_members
+    hit = [(m, p) for m, p in shamed_members(db) if m.id == body.member_id]
+    if not hit:
+        raise HTTPException(400, "They aren't on the Pillar of Shame")
+    if not body.shaytan and not body.goblins:
+        body.goblins = False  # just the chains
+    m, p = hit[0]
+    return {"stolen": send_fall(db, m, p, body.shaytan, body.goblins)}
+
+
 @router.post("/goal-pick")
 def send_goal_pick(body: GoalPickIn, _: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
     ms = [m for m in db.scalars(select(Member)) if not body.member_ids or m.id in body.member_ids]

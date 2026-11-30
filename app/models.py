@@ -52,6 +52,7 @@ class Member(Base):
     news_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # last read announcements
     avatar_nudge: Mapped[bool] = mapped_column(Boolean, default=False)  # the admin sent "Don't forget to set your avatar"
     likes_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # last saw who liked their posts
+    raid_opts: Mapped[dict] = mapped_column(JSON, default=dict)  # the fall show the admin sent: {"shaytan": bool, "goblins": bool}
     raid_depth: Mapped[int] = mapped_column(Integer, default=0)  # the deepest level raided on this fall (0 = not on the Pillar)
     active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # last really using the app
     active_page: Mapped[str] = mapped_column(String(40), default="")  # the page they were on then

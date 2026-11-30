@@ -197,6 +197,8 @@ export default function Tests() {
         </>}
       </Fold>
 
+      <FallAdmin act={act} />
+
       <Fold title={<>😈 Deploy Shaytan</>}>
         <p className="note">Dark clouds roll in on the member's screen and Shaytan appears with a sack of gems: he offers them to skip today's tasks.
           Each "no" brings him back with a bigger offer (then 100, then 500). If they say yes he laughs (there are no gems), vanishes in fire,
@@ -436,5 +438,34 @@ export default function Tests() {
       {cPreview && <CharityScene name={members.find((m) => m.id === cWho)?.name || "Preview"} ask={Math.max(1, Number(ask) || 20)} balance={9999} preview onDone={() => setCPreview(false)} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </section>
+  );
+}
+
+/** Someone is on the Pillar of Shame: nothing happens on its own. Send them Shaytan's "Good job!", the goblin raid, and the chains. */
+function FallAdmin({ act }: { act: (fn: () => Promise<unknown>, ok: string) => Promise<void> | void }) {
+  const [list, setList] = useState<{ id: string; name: string; level: number; waiting: boolean }[] | null>(null);
+  const [who, setWho] = useState("");
+  const [shaytan, setShaytan] = useState(true);
+  const [goblins, setGoblins] = useState(true);
+  const load = () => api.fallList().then((l) => { setList(l); setWho((w) => w || l.find((x) => !x.waiting)?.id || l[0]?.id || ""); }).catch(() => setList([]));
+  useEffect(() => { void load(); }, []);
+  const name = list?.find((x) => x.id === who)?.name;
+  return (
+    <Fold title={<>👹 Pillar of Shame show{list?.length ? ` · ${list.length}` : ""}</>}
+      note="When someone falls onto the Pillar of Shame nothing plays on its own. Send it here: Shaytan's “Good job!”, the goblin raid (steals gems for how deep they are), then their picture turns into the ogre and is chained to the pillar.">
+      {list === null ? <p className="note">Loading…</p> : list.length === 0 ? <p className="note">No one is on the Pillar of Shame right now.</p> : <>
+        <div className="ts-row">
+          <select value={who} onChange={(e) => setWho(e.target.value)} aria-label="Member">
+            {list.map((m) => <option key={m.id} value={m.id}>{m.name} ({m.level}){m.waiting ? " · waiting" : ""}</option>)}
+          </select>
+          <label className="ts-row"><input type="checkbox" checked={shaytan} onChange={(e) => setShaytan(e.target.checked)} /> 😈 Shaytan “Good job!”</label>
+          <label className="ts-row"><input type="checkbox" checked={goblins} onChange={(e) => setGoblins(e.target.checked)} /> 👺 Goblin raid</label>
+        </div>
+        <div className="ts-row">
+          <button className="ts-go" disabled={!who} onClick={() => void act(async () => { await api.sendFall(who, shaytan, goblins); await load(); }, `👹 Sent to ${name}. It plays when they open the app`)}>Send it</button>
+        </div>
+        {list.some((m) => m.waiting) && <p className="note">Waiting to see it: {list.filter((m) => m.waiting).map((m) => m.name).join(", ")}</p>}
+      </>}
+    </Fold>
   );
 }

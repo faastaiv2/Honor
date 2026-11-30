@@ -92,6 +92,7 @@ export default function Welcome({ info }: { info: TodayInfo | null }) {
   const winShown = useRef<string | null>(null);
   const raidShown = useRef(false);
   const [raid, setRaid] = useState<number | null>(null);
+  const [raidGoblins, setRaidGoblins] = useState(true);
   const [cheering, setCheering] = useState(false); // Shaytan cheers the fall before the goblins come
   const [godfather, setGodfather] = useState(false);
   const [newAch, setNewAch] = useState<NewAchievement[]>([]);
@@ -140,7 +141,7 @@ export default function Welcome({ info }: { info: TodayInfo | null }) {
       prev.current = np;
       setP(np);
       // Fell onto the Pillar of Shame: the goblins come.
-      if (np.raid && !raidShown.current) { raidShown.current = true; setRaid(np.raid.stolen); setCheering(true); }
+      if (np.raid && !raidShown.current) { raidShown.current = true; setRaid(np.raid.stolen); setRaidGoblins(np.raid.goblins !== false); setCheering(np.raid.shaytan !== false); }
       // Hit by a gobi: the cauliflower splats on the screen (10 seconds), once.
       if (np.gobi_splat?.length && !splatShown.current) {
         splatShown.current = true;
@@ -337,7 +338,8 @@ export default function Welcome({ info }: { info: TodayInfo | null }) {
         }} /></SoundGate>}
       {raid !== null && p && <SoundGate icon="😈">{cheering
         ? <ShaytanCheer name={p.member.name} onDone={() => setCheering(false)} />
-        : <GoblinRaid stolen={raid} from={p.gems.balance + raid}
+        : <GoblinRaid stolen={raid} goblins={raidGoblins} from={p.gems.balance + raid}
+          me={{ avatar: p.member.own_avatar ?? p.member.avatar, frame: p.member.own_frame ?? p.member.frame, color: t.color }}
           onDone={() => { setRaid(null); api.raidSeen().then(setP).catch(() => undefined); }} />}</SoundGate>}
       {rankUp && <SoundGate icon="🏆"><RankUp tier={rankUp.tier} name={p.member.name} profile={p} reward={rankUp.reward} onClose={() => { setRankUp(null); api.celebrated().then(setP).catch(() => undefined); }} /></SoundGate>}
       {levelUp && (

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import Gem from "./Gem";
 import GemArt from "./GemArt";
 import { playMusic, stopMusic } from "./sounds";
+import PillarChains, { type ChainState } from "./PillarChains";
 
 /**
  * The goblin raid: when a member falls onto the Pillar of Shame, a horde of goblins swarms the screen for about
@@ -58,9 +59,14 @@ function horde(): Runner[] {
   return out;
 }
 
-export default function GoblinRaid({ stolen, from, onDone, preview = false }: { stolen: number; from?: number; onDone: () => void; preview?: boolean }) {
+export default function GoblinRaid({ stolen, from, onDone, preview = false, me, goblins = true }: {
+  stolen: number; goblins?: boolean; from?: number; onDone: () => void; preview?: boolean; me?: { avatar: string; frame: string; color: string };
+}) {
   const runners = useMemo(horde, []);
-  const [stage, setStage] = useState<"raid" | "after">("raid");
+  const [stage, setStage] = useState<"raid" | "chain" | "after">(goblins ? "raid" : "chain");
+  const [ogre, setOgre] = useState(false);
+  const [puff, setPuff] = useState(0);
+  const [chains, setChains] = useState<ChainState>("off");
   const [wallet, setWallet] = useState(from ?? stolen);
   const [snatch, setSnatch] = useState<number[]>([]);
   const [took, setTook] = useState(0);
@@ -68,8 +74,15 @@ export default function GoblinRaid({ stolen, from, onDone, preview = false }: { 
   const done = useRef(false);
 
   useEffect(() => {
-    void playMusic("goblins");
     const ts: number[] = [];
+    if (!goblins && !reduced) {  // no goblins: straight to the pillar and the chains
+      ts.push(window.setTimeout(() => { setPuff(1); setOgre(true); }, 1300));
+      ts.push(window.setTimeout(() => setChains("wrap"), 2500));
+      ts.push(window.setTimeout(() => setChains("locked"), 4300));
+      ts.push(window.setTimeout(() => setStage("after"), 6600));
+      return () => ts.forEach(clearTimeout);
+    }
+    void playMusic("goblins");
     if (reduced) { setWallet((from ?? stolen) - stolen); setStage("after"); return () => stopMusic("goblins", 800); }
     // At 3 seconds they start grabbing gems out of the wallet, one by one.
     // Up to 30 grabs spread over about 10 seconds; each grab takes a handful of gems.
@@ -79,7 +92,13 @@ export default function GoblinRaid({ stolen, from, onDone, preview = false }: { 
       const taken = Math.round((stolen * (i + 1)) / grabs);
       ts.push(window.setTimeout(() => { setWallet(start - taken); setSnatch((s) => [...s, i]); setTook(taken); }, 3000 + i * every));
     }
-    ts.push(window.setTimeout(() => setStage("after"), RAID_MS));
+    // Then: their own picture on top of the Pillar of Shame turns into the ogre, and chains wrap round it and lock.
+    const c = RAID_MS;
+    ts.push(window.setTimeout(() => setStage("chain"), c));
+    ts.push(window.setTimeout(() => { setPuff(1); setOgre(true); }, c + 1300));
+    ts.push(window.setTimeout(() => setChains("wrap"), c + 2500));
+    ts.push(window.setTimeout(() => setChains("locked"), c + 4300));
+    ts.push(window.setTimeout(() => setStage("after"), c + 6600));
     return () => { ts.forEach(clearTimeout); stopMusic("goblins", 1200); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -88,9 +107,9 @@ export default function GoblinRaid({ stolen, from, onDone, preview = false }: { 
   return createPortal(
     <div className={`gbr gbr-${stage}`} role="dialog" aria-modal="true" aria-label="Goblin raid">
       <div className="gbr-sky" aria-hidden="true" />
-      <span className={`gbr-wallet${stage === "raid" && snatch.length ? " robbed" : ""}`} aria-label={`${wallet} gems`}>
+      {goblins && <span className={`gbr-wallet${stage === "raid" && snatch.length ? " robbed" : ""}`} aria-label={`${wallet} gems`}>
         <Gem size={24} /> <b>{wallet}</b>
-      </span>
+      </span>}
       {preview && <p className="film-preview">Preview only · nothing changes</p>}
 
       {stage === "raid" && <>
@@ -115,10 +134,17 @@ export default function GoblinRaid({ stolen, from, onDone, preview = false }: { 
         {stolen > 0 && took > 0 && <p className="gbr-count">−{took} <Gem size={30} /></p>}
       </>}
 
+      {stage === "chain" && (
+        <div className="gbr-pillar">
+          <h2 className="gbr-pillar-t">{chains === "locked" ? "Chained to the Pillar of Shame!" : ogre ? "Your picture is taken…" : "To the Pillar of Shame…"}</h2>
+          <PillarChains avatar={me?.avatar || "🙂"} frame={me?.frame || "plain"} color={me?.color || "#8a8a94"} ogre={ogre} puff={puff} chains={chains} />
+        </div>
+      )}
+
       {stage === "after" && (
         <div className="gbr-card">
           <div className="gbr-ogre" aria-hidden="true">👹</div>
-          <h2>{stolen > 0 ? `The goblins stole ${stolen} gems!` : "The goblins found nothing to steal… this time."}</h2>
+          <h2>{!goblins ? "Chained to the Pillar of Shame" : stolen > 0 ? `The goblins stole ${stolen} gems!` : "The goblins found nothing to steal… this time."}</h2>
           <p>You fell onto the <b>Pillar of Shame</b>. Your picture is locked to 👹 and your frame to the shame ring until you climb back to <b>Member</b>.</p>
           <p className="gbr-tip">Finish every task each day to climb back up.</p>
           <button className="gbr-ok" onClick={close}>I'll climb back 💪</button>

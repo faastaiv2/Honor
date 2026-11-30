@@ -41,7 +41,7 @@ export interface ShopPrice { target: string; kind: string; key: string; label: s
 export interface SaleInfo { id: string; target: string; label: string; percent: number; ends_at: string | null; announced: boolean }
 export interface ShopItem { sale?: SaleTag; key: string; name: string; available: boolean; price: number; tier: Tier | null; rarity?: "common" | "rare" | "epic" | "legendary"; unlock?: { key: string; name: string; text: string; tier?: string; icon?: string }; special?: "godfather" }
 export interface Profile extends Status {
-  raid?: { stolen: number } | null; avatar_nudge?: boolean; new_likes?: { names: string[]; count: number; likes: number; what: string } | null; shaytan?: ShaytanShow | null; charity?: { id: string; ask: number } | null; pigeon?: { id: string; sender: string; gems: number; message: string } | null;
+  raid?: { stolen: number; shaytan?: boolean; goblins?: boolean } | null; avatar_nudge?: boolean; new_likes?: { names: string[]; count: number; likes: number; what: string } | null; shaytan?: ShaytanShow | null; charity?: { id: string; ask: number } | null; pigeon?: { id: string; sender: string; gems: number; message: string } | null;
   bully?: { id: string; price: number; tell_price?: number; elder?: string } | null; quiz?: QuizShow | null; kitten?: { id: string } | null; resolved?: { id: string; kind: "feature" | "bug"; text: string; reply: string; link?: string }[]; achievements_new?: { key: string; name: string; icon: string; tier: string; gems: number }[]; godfather?: { is: boolean; seen: boolean }; taken_today?: { name: string; gems: number }[]; gobi_today?: string[]; gobi_splat?: string[];
   member: { id: string; name: string; avatar: string; frame: string; theme: string; shamed?: boolean; own_avatar?: string; own_frame?: string };
   week_delta: number; streak: number;
@@ -286,6 +286,8 @@ export const api = {
   deployCharity: (member_id: string, ask: number, give_back: number) => request<CharityTest>("/tests/charity", send("POST", { member_id, ask, give_back })),
   cancelCharity: (id: string) => request<void>(`/tests/charity/${id}`, send("DELETE")),
   answerCharity: (id: string, give: boolean) => request<{ answer: string; given: number; give_back: number }>(`/tests/charity/${id}/answer`, send("POST", { give })),
+  fallList: () => request<{ id: string; name: string; level: number; waiting: boolean }[]>("/tests/fall"),
+  sendFall: (member_id: string, shaytan: boolean, goblins: boolean) => request<{ stolen: number }>("/tests/fall", send("POST", { member_id, shaytan, goblins })),
   deployShaytan: (member_id: string, offer: number, cut: number) => request<ShaytanTest>("/tests/shaytan", send("POST", { member_id, offer, cut })),
   cancelTest: (id: string) => request<void>(`/tests/${id}`, { method: "DELETE" }),
   cutTest: (id: string, levels: number) => request<ShaytanTest>(`/tests/${id}/cut`, send("POST", { levels })),
