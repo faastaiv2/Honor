@@ -5209,8 +5209,8 @@ main.band { background: transparent; }
 .task-ask > div { display: flex; gap: 8px; }
 .task-line { flex-wrap: wrap; }
 .task-line > .task-ask, .task-ask { flex: 1 1 100%; }
-.task-name .task-note { display: inline-block; margin-left: 0; }
-.task-name:has(.task-note) { display: grid; justify-items: start; }
+.task-name .task-note { display: block; float: left; clear: left; margin-left: 0; } /* floated: the tick line-through doesn't cross it out */
+.task-name:has(.task-note)::after { content: ""; display: block; clear: both; }
 
 /* ===== White theme: the header cards and the welcome card are white too (light pattern, dark text) ===== */
 :root[data-skin=white] :is(.page-hero, .welcome-card) { background: #fff url("/pattern-soft.svg") center / 90px 90px !important; color: #1d1a17 !important;
