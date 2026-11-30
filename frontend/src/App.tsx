@@ -45,7 +45,7 @@ const TestsPage = lazyPage(() => import("./pages/Tests"));
 
 
 const PAGE_NAMES: Record<string, string> = { "/": "Today", "/leaderboard": "Leaderboard", "/achievements": "Achievements", "/news": "Community",
-  "/events": "Events", "/friends": "Friends quest", "/profile": "Shop", "/ranks": "Ranks" };
+  "/events": "Events", "/friends": "Quests", "/profile": "Shop", "/ranks": "Ranks" };
 
 export default function App() {
   const { viewer, loading, signOut } = useAuth();
@@ -178,7 +178,7 @@ export default function App() {
               <NavLink to="/news">💬 Community{unread > 0 && <span className="nbadge" aria-label={`${unread} new`}>{unread}</span>}</NavLink>
               <NavLink to="/achievements">🏆 Achievements{achReady > 0 && <span className="nbadge" aria-label={`${achReady} ready to collect`}>{achReady}</span>}</NavLink>
               <NavLink to="/events">🎨 Events</NavLink>
-              <NavLink to="/friends">🤝 Friends{friendsNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>
+              <NavLink to="/friends">🤝 Quests{friendsNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>
               <NavLink to="/ranks">🪜 Ranks</NavLink>
               <NavLink to="/profile">🛍️ Shop{shopNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>
             </nav>
@@ -189,7 +189,7 @@ export default function App() {
             {!viewer.is_admin && <NavLink to="/achievements">Achievements{achReady > 0 && <i className="red-dot" aria-label={`${achReady} ready to collect`} />}</NavLink>}
             <NavLink to="/news">Community{unread > 0 && <span className="nbadge" aria-label={`${unread} new`}>{unread}</span>}</NavLink>
             <NavLink to="/events">Events</NavLink>
-            <NavLink to="/friends">Friends</NavLink>
+            <NavLink to="/friends">Quests</NavLink>
             {viewer.is_admin ? <NavLink to="/history">History</NavLink> : <NavLink to="/profile">Shop{shopNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>}
             <NavLink to="/ranks">Ranks</NavLink>
             {viewer.is_admin && <NavLink to="/tasks">Tasks</NavLink>}
@@ -240,7 +240,7 @@ export default function App() {
           <div className="bt-sheet" role="dialog" aria-label="More">
             <NavLink to="/achievements"><i aria-hidden="true">🏆</i>Achievements{achReady > 0 && <span className="bt-count">{achReady} ready</span>}</NavLink>
             <NavLink to="/events"><i aria-hidden="true">🎨</i>Events</NavLink>
-            <NavLink to="/friends"><i aria-hidden="true">🤝</i>Friends quest{friendsNew > 0 && <em className="red-dot" aria-label="Something new" />}</NavLink>
+            <NavLink to="/friends"><i aria-hidden="true">🤝</i>Quests{friendsNew > 0 && <em className="red-dot" aria-label="Something new" />}</NavLink>
             <NavLink to="/ranks"><i aria-hidden="true">🪜</i>Ranks</NavLink>
           </div>
         )}
