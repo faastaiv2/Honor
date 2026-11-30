@@ -289,20 +289,28 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
         })}
       </section>}
 
-      {/* the try-on bar */}
-      {sel && (
-        <div className="av-try" role="dialog" aria-label={`Trying on ${sel.item.name}`}>
-          <span className="av-try-face">
-            {sel.kind === "theme" ? <ThemePreview k={sel.item.key} /> : <Avatar avatar={look.avatar} color={t.color} frame={look.frame} size={52} />}
-          </span>
-          <span className="av-try-name"><b>{sel.item.name}</b><small>{sel.kind === "avatar" ? (sel.item.rarity ?? "picture") : sel.kind}</small></span>
-          {action(sel.kind, sel.item)}
-          {sel.kind === "avatar" && sel.item.rarity && !sel.item.available && !sel.item.unlock && sel.item.price > 0 && (goalMap[sel.item.rarity as Rarity] === sel.item.key
-            ? <span className="av-goal on">🎯 Goal</span>
-            : <button className="av-goal" onClick={async () => { try { setP(await api.setGoals({ [sel.item.rarity!]: sel.item.key })); setToast(`🎯 ${sel.item.name} is your ${sel.item.rarity} goal`); } catch (e) { setError(e instanceof Error ? e.message : "Could not set the goal"); } }}>🎯 Goal</button>)}
-          <button className="av-try-x" aria-label="Stop trying on" onClick={() => setSel(null)}>×</button>
+      {/* tap an item: it opens up big, with what you can do with it */}
+      {sel && <>
+        {sel.kind !== "theme" && <div className="avz-dim" onClick={() => setSel(null)} aria-hidden="true" />}
+        <div className={`av-try av-zoom k-${sel.kind}${sel.item.rarity ? ` r-${sel.item.rarity}` : ""}`} role="dialog" aria-label={sel.item.name}>
+          <button className="av-try-x" aria-label="Close" onClick={() => setSel(null)}>×</button>
+          <div className="avz-art">
+            {sel.kind === "theme" ? <ThemePreview k={sel.item.key} />
+              : sel.kind === "frame" ? <Avatar avatar={mine.avatar} color={t.color} frame={sel.item.key} size={120} />
+              : <RarityBadge pic={sel.item.key} rarity={sel.item.rarity} size={150} />}
+          </div>
+          <div className="avz-info">
+            <b>{sel.item.name}</b>
+            <small>{sel.kind === "avatar" ? `${sel.item.rarity ?? "picture"} picture` : sel.kind === "frame" ? "Frame" : "Theme · the app is wearing it now"}</small>
+          </div>
+          <div className="avz-acts">
+            {action(sel.kind, sel.item)}
+            {sel.kind === "avatar" && sel.item.rarity && !sel.item.available && !sel.item.unlock && sel.item.price > 0 && (goalMap[sel.item.rarity as Rarity] === sel.item.key
+              ? <span className="av-goal on">🎯 Goal</span>
+              : <button className="av-goal" onClick={async () => { try { setP(await api.setGoals({ [sel.item.rarity!]: sel.item.key })); setToast(`🎯 ${sel.item.name} is your ${sel.item.rarity} goal`); } catch (e) { setError(e instanceof Error ? e.message : "Could not set the goal"); } }}>🎯 Make it my goal</button>)}
+          </div>
         </div>
-      )}
+      </>}
       {error && <p className="err" role="alert">{error}</p>}
       {bought && (() => {
         const { kind, item } = bought;
