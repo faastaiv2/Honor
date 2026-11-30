@@ -163,7 +163,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
         </div>
       )}
 
-      {p.goals?.some((g) => g.key) ? <GoalLadder goals={p.goals} balance={p.gems.balance} onChange={() => setPicking(true)} />
+      {p.goals?.some((g) => g.key) ? <GoalLadder goals={p.goals} balance={p.gems.balance} onChange={() => setPicking(true)} onBuy={(key) => { const it = p.avatars.find((x) => x.key === key); if (it) void buy("avatar", it); }} />
         : <button className="gl-hint" onClick={() => setPicking(true)}>🎯 <b>Pick your goals</b>: a picture to save for in each rarity</button>}
       {(picking || p.goal_pick) && <GoalPicker pics={pickPics} start={goalMap}
         onClose={() => { setPicking(false); if (p.goal_pick) void api.setGoals({}, true).then(setP).catch(() => undefined); }}

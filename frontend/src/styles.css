@@ -4766,3 +4766,6 @@ a.atr-btn.primary { background: linear-gradient(180deg, #fff3b0, #ffc83d); color
 @media (prefers-reduced-motion: reduce) { .atr *, .atr { animation-duration: .01s !important; transition-duration: .01s !important; } }
 .atr { direction: ltr; }
 .ev-anon { width: 26px; height: 26px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--soft); font-size: 15px; }
+.gld-buy { display: inline-flex; align-items: center; justify-content: center; gap: 3px; width: 100%; margin-top: 2px; padding: 6px 4px; min-height: 0; border: 0; border-radius: 10px;
+  font-size: .78rem; font-weight: 900; color: #3a2300; background: linear-gradient(180deg, #fff3b0, #ffc83d); box-shadow: 0 2px 0 #b07800; cursor: pointer; }
+.gld-buy:disabled { background: #00000010; color: var(--mute); box-shadow: none; cursor: default; opacity: 1; }
