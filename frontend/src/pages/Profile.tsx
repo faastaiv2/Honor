@@ -139,7 +139,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
         <div className="av-hero">
           <div className="av-figure">
             <div className="av-glow" aria-hidden="true" />
-            <Avatar avatar={look.avatar} color={t.color} frame={look.frame} size={104} />
+            <Avatar avatar={look.avatar} color={t.color} frame={look.frame} size={96} />
             <div className="av-pedestal" aria-hidden="true" />
           </div>
           <div className="av-who">

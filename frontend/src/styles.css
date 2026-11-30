@@ -4987,7 +4987,9 @@ main.band { background: transparent; }
 @media (min-width: 760px) { .page-hero { min-height: 210px; padding: 24px 28px !important; } }
 /* Shop: picture on the left, name and rank on the right */
 .av-stage.page-hero .av-hero { display: flex; flex-direction: row; align-items: center; gap: 18px; text-align: left; margin: 0; padding: 0; }
-.av-stage.page-hero .av-figure { flex: none; width: 112px; height: 112px; margin: 0; display: grid; place-items: center; }
+.av-stage.page-hero .av-figure { flex: none; width: 140px; height: 140px; margin: 0; padding: 0 !important; display: grid; place-items: center; }
+.av-stage.page-hero .av-figure > .fx, .av-stage.page-hero .av-figure > .avatar { grid-area: 1 / 1; }
+.av-stage.page-hero .av-glow { grid-area: 1 / 1; }
 .av-stage.page-hero .av-pedestal { display: none; }
 .av-stage.page-hero .av-glow { inset: -10px; }
 .av-stage.page-hero .av-who { flex: 1; min-width: 0; text-align: left; align-items: flex-start; }
@@ -5039,27 +5041,6 @@ main.band { background: transparent; }
 /* the main pages share one column width on laptops, so their headers line up */
 .cm, main .av, main .achs, main .bx { max-width: 860px; margin-inline: auto; width: 100%; }
 
-/* The welcome card is white on every theme (the page around it wears the theme) */
-:root[data-skin] .welcome-card { color: #1d1a17; background: #fff;
-  box-shadow: 0 10px 30px #0000000f, inset 0 0 0 1px #ebe5d8, inset 0 -5px 0 #f1ece2; }
-:root[data-skin] .welcome-card::before { background-image: url("/pattern-soft.svg"); opacity: .5; }
-:root[data-skin] .welcome-card .wc-salam { color: #b8862b; }
-:root[data-skin] .welcome-card .wc-hello h1 { color: #111; }
-:root[data-skin] .welcome-card .wc-title { background: #f4f0e8; color: #1d1a17; box-shadow: inset 0 0 0 1px #e6dfd0; }
-:root[data-skin] .welcome-card .ring-bg { stroke: #efe9dd; }
-:root[data-skin] .welcome-card .ring-num { fill: #111; }
-:root[data-skin] .welcome-card .ring-sub { fill: #6e665c; }
-:root[data-skin] .welcome-card .stat { background: #faf8f3; border-color: #ebe5d8; color: #1d1a17; }
-:root[data-skin] .welcome-card .fat-bar { background: #efe9dd; box-shadow: none; }
-:root[data-skin] .welcome-card .wc-week, :root[data-skin] .welcome-card .wc-chest,
-:root[data-skin] .welcome-card .wc-cheer { background: #faf8f3; box-shadow: inset 0 0 0 1px #ebe5d8; }
-:root[data-skin] .welcome-card .wk-dot { background: #f1ece2; box-shadow: inset 0 0 0 2px #e2dac9; color: #3a332c; }
-:root[data-skin] .welcome-card .wk-day.today .wk-dot { box-shadow: 0 0 0 3px #1d1a17, inset 0 0 0 2px #e2dac9; }
-:root[data-skin] .welcome-card .wk-day.today.done .wk-dot { box-shadow: 0 0 0 3px #1d1a17, 0 2px 8px #f0a02088; }
-:root[data-skin] .welcome-card .wk-day.missed .wk-dot { background: #ffe1e1; box-shadow: inset 0 0 0 2px #ff9a9a; }
-:root[data-skin] .welcome-card .wc-place.p4 { background: #f4f0e8; color: #1d1a17; box-shadow: inset 0 0 0 1px #e6dfd0; }
-:root[data-skin] .welcome-card .wc-taken { background: #ffe1e1; color: #a0101a; }
-:root[data-skin] .welcome-card .wc-crest b { color: #1d1a17; }
 /* All page headers share the Community bar's shading, in each theme's own colours */
 .page-hero { color: #fff;
   background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--gold) 55%, transparent), transparent 60%),
@@ -5082,3 +5063,26 @@ main.band { background: transparent; }
 @media (max-width: 999px) {
   main.with-btabs ~ .av-try, .with-btabs .av-try, .with-btabs .bx-trybar { bottom: calc(78px + env(safe-area-inset-bottom)); }
 }
+
+/* The home screen's welcome card wears the same shading as the page headers, in the theme's colours */
+:root[data-skin] .welcome-card { color: #fff;
+  background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--gold) 55%, transparent), transparent 60%),
+    linear-gradient(135deg, var(--em), color-mix(in srgb, var(--em) 60%, #000));
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--em) 30%, transparent); }
+:root[data-skin] .welcome-card::before { background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.14) 45%, transparent 60%); background-size: 250% 100%;
+  animation: cm-shine 6s ease-in-out infinite; opacity: 1; }
+:root[data-skin] .welcome-card .wc-hello h1 { color: #fff; }
+:root[data-skin] .welcome-card .wc-salam { color: color-mix(in srgb, var(--gold) 70%, #fff); }
+:root[data-skin] .welcome-card :is(.wc-title, .wc-place.p4) { background: #ffffff26; color: #fff; box-shadow: inset 0 0 0 1px #ffffff40; }
+:root[data-skin] .welcome-card .stat { background: #ffffff1f; border-color: #ffffff33; color: #fff; }
+:root[data-skin] .welcome-card :is(.wc-week, .wc-chest, .wc-cheer) { background: #ffffff1f; box-shadow: inset 0 0 0 1px #ffffff2e; color: #fff; }
+:root[data-skin] .welcome-card .ring-bg { stroke: #ffffff2e; }
+:root[data-skin] .welcome-card .ring-num { fill: #fff; }
+:root[data-skin] .welcome-card .ring-sub { fill: #ffffffb0; }
+:root[data-skin] .welcome-card .fat-bar { background: #00000030; }
+:root[data-skin] .welcome-card .wc2-today { border-left-color: #ffffff33; border-top-color: #ffffff33; }
+:root[data-skin] .welcome-card .wk-dot { background: #ffffff1f; box-shadow: inset 0 0 0 2px #ffffff40; color: #fff; }
+:root[data-skin] .welcome-card .wk-day.today .wk-dot { box-shadow: 0 0 0 3px #fff, inset 0 0 0 2px #ffffff40; }
+:root[data-skin] .welcome-card .wc-crest b { color: var(--tc); }
+@media (prefers-reduced-motion: reduce) { :root[data-skin] .welcome-card::before { animation: none; } }
+@media (max-width: 420px) { .av-stage.page-hero .av-figure { width: 120px; height: 120px; } .av-stage.page-hero .av-hero { gap: 12px; } }
