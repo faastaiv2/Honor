@@ -100,7 +100,7 @@ export default function GoalPicker({ pics, start = {}, preview = false, onFinish
           <div className="gp-foot">
             <Slots goals={goals} pics={pics} at={step} />
             <div className="gp-btns">
-              <button className="gp-skip" onClick={() => setStep((s) => s + 1)} disabled={locking}>{open.length ? "Skip" : "Next"}</button>
+              {open.length === 0 && <button className="gp-go" onClick={() => setStep((s) => s + 1)}>Next ›</button>}
               {open.length > 0 && <button className="gp-go" disabled={!pick || locking} onClick={lock}>{locking ? "Locked in! ✨" : "Lock it in 🔒"}</button>}
             </div>
           </div>
