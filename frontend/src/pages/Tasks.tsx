@@ -175,14 +175,14 @@ function TaskRow({ t, first, last, groups, onSaved, onError }: { t: TaskDef; fir
 type Mode = "normal" | "off" | "less";
 
 /** Set up a special period: name, dates, and what happens to each task. */
-function PeriodEditor({ tasks, people, initial, onSave, onCancel, onDelete }: { tasks: TaskDef[]; people: AdminMember[]; initial?: Period; onSave: (p: PeriodIn) => Promise<void>; onCancel: () => void; onDelete?: () => void }) {
+function PeriodEditor({ tasks: allTasks, people, ranks, initial, onSave, onCancel, onDelete }: { tasks: TaskDef[]; people: AdminMember[]; ranks: Record<string, { rank: string; quest: boolean }>; initial?: Period; onSave: (p: PeriodIn) => Promise<void>; onCancel: () => void; onDelete?: () => void }) {
   const today = new Date().toISOString().slice(0, 10);
   const [name, setName] = useState(initial?.name ?? "Ramadan");
   const [start, setStart] = useState(initial?.start ?? today);
   const [end, setEnd] = useState(initial?.end ?? today);
-  const [modes, setModes] = useState<Record<string, Mode>>(() => Object.fromEntries(tasks.map((t) => [t.key,
+  const [modes, setModes] = useState<Record<string, Mode>>(() => Object.fromEntries(allTasks.map((t) => [t.key,
     initial?.off.includes(t.key) ? "off" : initial && t.key in initial.numbers ? "less" : "normal"])));
-  const [nums, setNums] = useState<Record<string, string>>(() => Object.fromEntries(tasks.map((t) => [t.key,
+  const [nums, setNums] = useState<Record<string, string>>(() => Object.fromEntries(allTasks.map((t) => [t.key,
     String(initial?.numbers[t.key] ?? Math.max(1, Math.round((t.number_today ?? 2) / 2)))])));
   const [sure, setSure] = useState(false);
   const [who, setWho] = useState<string[]>(initial?.members ?? []); // empty = everyone
@@ -191,6 +191,18 @@ function PeriodEditor({ tasks, people, initial, onSave, onCancel, onDelete }: { 
     const next = w.includes(id) ? w.filter((x) => x !== id) : [...w, id];
     return next.length === people.length ? [] : next; // all picked = everyone
   });
+  // Only the tasks the chosen members actually have now (a rank's new tasks, the quest's tasks), plus any already set.
+  const RANKS = ["bronze", "silver", "gold", "platinum", "emerald", "sapphire", "ruby", "diamond", "obsidian", "legendary"];
+  const pick = who.length ? who : people.map((m) => m.id);
+  const has = (t: TaskDef) => {
+    if (initial && (initial.off.includes(t.key) || t.key in initial.numbers)) return true;
+    if (!t.min_rank) return true;
+    return pick.some((id) => { const r = ranks[id]; if (!r) return true;
+      if (t.min_rank === "legendary") return r.quest || r.rank === "legendary";
+      return Math.max(0, RANKS.indexOf(r.rank)) >= RANKS.indexOf(t.min_rank); });
+  };
+  const tasks = allTasks.filter(has);
+  const hidden = allTasks.length - tasks.length;
   const groups = [...new Set(tasks.map((t) => t.group))];
   const setAll = (keys: string[], m: Mode) => setModes((x) => ({ ...x, ...Object.fromEntries(keys.map((k) => [k, m])) }));
   const off = tasks.filter((t) => modes[t.key] === "off").length, less = tasks.filter((t) => modes[t.key] === "less").length;
@@ -222,6 +234,7 @@ function PeriodEditor({ tasks, people, initial, onSave, onCancel, onDelete }: { 
         <span className="field-hint">{everyone ? "Applies to all members" : `Only for ${people.filter((m) => who.includes(m.id)).map((m) => m.name).join(", ")}`}</span>
       </div>
       <p className="note" style={{ margin: 0 }}>{days} day{days === 1 ? "" : "s"} · {off} paused · {less} lighter. Everything is back to normal the day after.</p>
+      {hidden > 0 && <p className="note" style={{ margin: 0 }}>Showing the {tasks.length} tasks {everyone ? "the family has" : "they have"} right now. {hidden} more only start at a higher rank or on the Legendary quest.</p>}
       <div className="pd-quick">
         <span>Quick:</span>
         <button type="button" onClick={() => setAll(tasks.filter((t) => t.fitness).map((t) => t.key), "off")}>Pause all fitness</button>
@@ -259,7 +272,9 @@ function Periods({ tasks, onError, onSaved }: { tasks: TaskDef[]; onError: (s: s
   const [list, setList] = useState<Period[] | null>(null);
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [people, setPeople] = useState<AdminMember[]>([]);
+  const [ranks, setRanks] = useState<Record<string, { rank: string; quest: boolean }>>({});
   useEffect(() => { api.members().then((ms) => setPeople(ms.filter((m) => m.active))).catch(() => undefined); }, []);
+  useEffect(() => { api.leaderboard().then((b) => setRanks(Object.fromEntries(b.rows.map((r) => [r.member.id, { rank: r.tier.key, quest: !!r.quest?.active }])))).catch(() => undefined); }, []);
   const reload = useCallback(() => { api.periods().then(setList).catch((e) => onError(msg(e))); }, [onError]);
   useEffect(reload, [reload]);
   const today = new Date().toISOString().slice(0, 10);
@@ -272,13 +287,13 @@ function Periods({ tasks, onError, onSaved }: { tasks: TaskDef[]; onError: (s: s
         <div><h3>Special periods</h3><p className="note">Pause tasks or make them lighter for a while, like in Ramadan or on a trip.</p></div>
         {editing === null && <button onClick={() => setEditing("new")}>＋ Add period</button>}
       </div>
-      {editing === "new" && <PeriodEditor tasks={tasks} people={people} onCancel={() => setEditing(null)} onSave={(b) => run(() => api.addPeriod(b), `${b.name} added`)} />}
+      {editing === "new" && <PeriodEditor tasks={tasks} people={people} ranks={ranks} onCancel={() => setEditing(null)} onSave={(b) => run(() => api.addPeriod(b), `${b.name} added`)} />}
       {list?.length === 0 && editing !== "new" && <p className="note">No special periods. Every task runs as normal.</p>}
       <ul className="pd-list">
         {list?.map((p) => {
           const state = today < p.start ? "coming" : today > p.end ? "over" : "now";
           return editing === p.id ? (
-            <li key={p.id}><PeriodEditor tasks={tasks} people={people} initial={p} onCancel={() => setEditing(null)}
+            <li key={p.id}><PeriodEditor tasks={tasks} people={people} ranks={ranks} initial={p} onCancel={() => setEditing(null)}
               onSave={(b) => run(() => api.editPeriod(p.id, b), "Period saved")} onDelete={() => run(() => api.deletePeriod(p.id), "Period deleted")} /></li>
           ) : (
             <li key={p.id} className={`pd-item ${state}`}>
