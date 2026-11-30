@@ -5103,7 +5103,8 @@ main.band { background: transparent; }
   box-shadow: 0 0 0 1.5px #ffd24a88, 0 12px 34px #0008 !important; }
 :root[data-skin=legendary] :is(.page-hero, .welcome-card) :is(h1, h2) { color: #ffe9a0 !important; }
 /* Smoother scrolling: shop previews stay still; the one you hover or pick comes alive */
-.av-item:not(:hover):not(.sel) *, .av-item:not(:hover):not(.sel) *::before, .av-item:not(:hover):not(.sel) *::after { animation: none !important; }
+.av-shelf:not(.frame) .av-item:not(:hover):not(.sel) *, .av-shelf:not(.frame) .av-item:not(:hover):not(.sel) *::before, .av-shelf:not(.frame) .av-item:not(:hover):not(.sel) *::after { animation: none !important; }
+/* (the Frames tab keeps every frame moving: only about two dozen of them) */
 
 /* ===== Swapped look: the page wears the theme's shading, the header cards and welcome card wear the theme's pattern ===== */
 .page-bg { background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--gold) 45%, transparent), transparent 55%),
