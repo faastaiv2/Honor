@@ -5047,7 +5047,7 @@ main.band { background: transparent; }
 .bx-hero.page-hero .bx-kicker { margin: 0; }
 .ax-hero.page-hero .ax-chip { flex: none; }
 /* the main pages share one column width on laptops, so their headers line up */
-.cm, main .av, main .achs, main .bx { max-width: 860px; margin-inline: auto; width: 100%; }
+.cm, main .av, main .achs, main .bx, main .fq { max-width: 860px; margin-inline: auto; width: 100%; }
 
 /* All page headers share the Community bar's shading, in each theme's own colours */
 .page-hero { color: #fff;
@@ -5249,3 +5249,6 @@ main.band { background: transparent; }
 :root[data-skin=white] .welcome-card .wc2-today { border-color: #ebe5d8; }
 :root[data-skin=white] .welcome-card .wc-place.p4, :root[data-skin=white] .welcome-card .wc-title { background: #f4f0e8; color: #1d1a17; box-shadow: inset 0 0 0 1px #e6dfd0; }
 :root[data-skin=white] .welcome-card :is(.wc-title, .wc-place.p4) { background: #f4f0e8 !important; color: #1d1a17 !important; box-shadow: inset 0 0 0 1px #e6dfd0 !important; }
+.fq-hero.page-hero { text-align: left; align-items: flex-start; }
+.fq-hero.page-hero p { margin: 0; max-width: 560px; }
+:root[data-skin=white] .page-hero.fq-hero p { color: #3a332c !important; }

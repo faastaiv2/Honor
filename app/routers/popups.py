@@ -12,7 +12,7 @@ from app.models import CustomPopup, Member
 router = APIRouter(prefix="/popups", tags=["popups"])
 
 STYLES = {"sky", "party", "gold", "night", "mint", "alert"}
-PAGES = {"", "/", "/leaderboard", "/achievements", "/news", "/events", "/events?tab=friends", "/profile", "/ranks", "/ranks?rank=legendary", "/ranks?rank=quest"}
+PAGES = {"", "/", "/leaderboard", "/achievements", "/news", "/events", "/events?tab=friends", "/friends", "/profile", "/ranks", "/ranks?rank=legendary", "/ranks?rank=quest"}
 
 
 def _out(p: CustomPopup) -> dict:

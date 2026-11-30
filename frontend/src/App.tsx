@@ -30,6 +30,7 @@ function lazyPage(load: () => Promise<Page>) {
 
 // Pages a member doesn't need straight away load when first opened (a smaller first download).
 const Events = lazyPage(() => import("./pages/Events"));
+const FriendsPage = lazyPage(() => import("./pages/Friends"));
 const AdminHome = lazyPage(() => import("./pages/AdminHome"));
 const Achievements = lazyPage(() => import("./pages/Achievements"));
 const Admin = lazyPage(() => import("./pages/Admin"));
@@ -44,7 +45,7 @@ const TestsPage = lazyPage(() => import("./pages/Tests"));
 
 
 const PAGE_NAMES: Record<string, string> = { "/": "Today", "/leaderboard": "Leaderboard", "/achievements": "Achievements", "/news": "Community",
-  "/events": "Events", "/profile": "Shop", "/ranks": "Ranks" };
+  "/events": "Events", "/friends": "Friends quest", "/profile": "Shop", "/ranks": "Ranks" };
 
 export default function App() {
   const { viewer, loading, signOut } = useAuth();
@@ -176,7 +177,8 @@ export default function App() {
               <NavLink to="/leaderboard">🏅 Leaderboard</NavLink>
               <NavLink to="/news">💬 Community{unread > 0 && <span className="nbadge" aria-label={`${unread} new`}>{unread}</span>}</NavLink>
               <NavLink to="/achievements">🏆 Achievements{achReady > 0 && <span className="nbadge" aria-label={`${achReady} ready to collect`}>{achReady}</span>}</NavLink>
-              <NavLink to="/events">🎨 Events{friendsNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>
+              <NavLink to="/events">🎨 Events</NavLink>
+              <NavLink to="/friends">🤝 Friends{friendsNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>
               <NavLink to="/ranks">🪜 Ranks</NavLink>
               <NavLink to="/profile">🛍️ Shop{shopNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>
             </nav>
@@ -186,7 +188,8 @@ export default function App() {
             {!viewer.is_admin && <NavLink to="/leaderboard">Leaderboard</NavLink>}
             {!viewer.is_admin && <NavLink to="/achievements">Achievements{achReady > 0 && <i className="red-dot" aria-label={`${achReady} ready to collect`} />}</NavLink>}
             <NavLink to="/news">Community{unread > 0 && <span className="nbadge" aria-label={`${unread} new`}>{unread}</span>}</NavLink>
-            <NavLink to="/events">Events{friendsNew > 0 && <i className="red-dot" aria-label="Friends quest: something new" />}</NavLink>
+            <NavLink to="/events">Events</NavLink>
+            <NavLink to="/friends">Friends</NavLink>
             {viewer.is_admin ? <NavLink to="/history">History</NavLink> : <NavLink to="/profile">Shop{shopNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>}
             <NavLink to="/ranks">Ranks</NavLink>
             {viewer.is_admin && <NavLink to="/tasks">Tasks</NavLink>}
@@ -236,7 +239,8 @@ export default function App() {
         {more && (
           <div className="bt-sheet" role="dialog" aria-label="More">
             <NavLink to="/achievements"><i aria-hidden="true">🏆</i>Achievements{achReady > 0 && <span className="bt-count">{achReady} ready</span>}</NavLink>
-            <NavLink to="/events"><i aria-hidden="true">🎨</i>Events{friendsNew > 0 && <em className="red-dot" aria-label="Something new" />}</NavLink>
+            <NavLink to="/events"><i aria-hidden="true">🎨</i>Events</NavLink>
+            <NavLink to="/friends"><i aria-hidden="true">🤝</i>Friends quest{friendsNew > 0 && <em className="red-dot" aria-label="Something new" />}</NavLink>
             <NavLink to="/ranks"><i aria-hidden="true">🪜</i>Ranks</NavLink>
           </div>
         )}
@@ -245,7 +249,7 @@ export default function App() {
           <NavLink to="/leaderboard"><i aria-hidden="true">🏅</i>Leaderboard</NavLink>
           <NavLink to="/news"><i aria-hidden="true">💬</i>Community{unread > 0 && <b className="bt-badge" aria-label={`${unread} new`}>{unread}</b>}</NavLink>
           <NavLink to="/profile"><i aria-hidden="true">🛍️</i>Shop{shopNew > 0 && <b className="bt-badge new" aria-label="Something new">New</b>}</NavLink>
-          <button className={`${more || ["/ranks", "/achievements", "/events"].includes(pathname) ? " active" : ""}`} aria-expanded={more} onClick={() => setMore((x) => !x)}>
+          <button className={`${more || ["/ranks", "/achievements", "/events", "/friends"].includes(pathname) ? " active" : ""}`} aria-expanded={more} onClick={() => setMore((x) => !x)}>
             <i aria-hidden="true">☰</i>More{(achReady > 0 || friendsNew > 0) && <b className="bt-badge dot" aria-label="Something new" />}
           </button>
         </nav>
@@ -267,7 +271,7 @@ export default function App() {
             <Route path="/ranks" element={<Benefits info={info} />} />
             <Route path="/benefits" element={<Navigate to="/ranks" />} />
             <Route path="/events" element={<Events />} />
-            <Route path="/friends" element={<Navigate to="/events?tab=friends" />} />
+            <Route path="/friends" element={<FriendsPage />} />
             <Route path="/polls" element={<Navigate to="/news" />} />
             <Route path="/legendary" element={<Navigate to="/ranks?rank=quest" />} />
             <Route path="/news" element={<NewsPage admin={viewer.is_admin} />} />

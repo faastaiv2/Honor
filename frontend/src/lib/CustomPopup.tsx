@@ -8,7 +8,7 @@ export const POPUP_STYLES: { key: string; name: string }[] = [
 export const POPUP_PAGES: { link: string; name: string }[] = [
   { link: "", name: "No page (just close)" }, { link: "/", name: "Today" }, { link: "/leaderboard", name: "Leaderboard" },
   { link: "/achievements", name: "Achievements" }, { link: "/news", name: "Community" }, { link: "/events", name: "Events" },
-  { link: "/events?tab=friends", name: "Friends quest" }, { link: "/profile", name: "Shop" }, { link: "/ranks", name: "Ranks" },
+  { link: "/friends", name: "Friends quest" }, { link: "/profile", name: "Shop" }, { link: "/ranks", name: "Ranks" },
   { link: "/ranks?rank=quest", name: "Legendary Quest" },
 ];
 

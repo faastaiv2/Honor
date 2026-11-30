@@ -308,8 +308,8 @@ export default function Friends() {
 
   return (
     <section className="fq">
-      <div className="fq-hero">
-        <h2>Friends Quest</h2>
+      <div className="fq-hero page-hero">
+        <h2>🤝 Friends Quest</h2>
         <p>Read together with your friend, seal your count in an envelope, and win gems together. Nobody sees the other envelopes until they're opened!</p>
       </div>
       {error && <p className="err">{error}</p>}

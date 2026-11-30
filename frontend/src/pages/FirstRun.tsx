@@ -302,5 +302,5 @@ function FriendIntroPop({ data, onDone }: { data: FriendIntroData; onDone: () =>
   const nav = useNavigate();
   const calm = useCalm(true);
   if (!calm) return null;
-  return <FriendIntro data={data} onDone={(go) => { onDone(); if (go) nav("/events?tab=friends"); }} />;
+  return <FriendIntro data={data} onDone={(go) => { onDone(); if (go) nav("/friends"); }} />;
 }
