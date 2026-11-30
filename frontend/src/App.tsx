@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import Items from "./pages/Items";
 import FirstRun from "./pages/FirstRun";
 import HelpButton, { HelpDialog } from "./lib/Help";
@@ -151,7 +152,7 @@ export default function App() {
                 }}>
                   <Avatar avatar={look?.avatar} frame={look?.frame} color={look?.color ?? "#e0a417"} size={44} />
                 </button>
-                {meOpen && <>
+                {meOpen && createPortal(<>
                   <div className="me-dim" onClick={() => setMeOpen(false)} aria-hidden="true" />
                   <div className="me-menu" role="menu" style={mePos}>
                     <b className="me-name">{viewer.name}</b>
@@ -159,7 +160,7 @@ export default function App() {
                     <button role="menuitem" onClick={() => { setMeOpen(false); setHelp(true); }}><i aria-hidden="true">❓</i>Help</button>
                     <button role="menuitem" className="bt-out" onClick={signOut}><i aria-hidden="true">🚪</i>Sign out</button>
                   </div>
-                </>}
+                </>, document.body)}
               </span>
             )}
             {info && !viewer.is_admin && info.bonus.on === true && (

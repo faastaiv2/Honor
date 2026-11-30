@@ -82,6 +82,7 @@ class DayLog(Base):
     task_excuses: Mapped[dict] = mapped_column(JSON, default=dict)  # task -> reason it was excused that day
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # when every task got done
     watched: Mapped[list] = mapped_column(JSON, default=list)  # tasks whose video (▶ Watch) was opened that day
+    task_notes: Mapped[dict] = mapped_column(JSON, default=dict)  # task -> what they did (e.g. Assistance: "washed the dishes")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
     updated_by: Mapped[str] = mapped_column(String(120), default="")
 

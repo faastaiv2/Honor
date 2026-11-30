@@ -139,6 +139,9 @@ def _prev_ticks(db: Session, member_id: str, d: date) -> list:
     return list(prev.tasks) if prev else []
 
 
+ASK_TASKS = {"assist": "What did you do to help?"}  # tasks that ask what was done when ticked
+
+
 def _day_view(db: Session, member: Member, d: date, v: Viewer) -> dict:
     cfg = get_settings_row(db)
     today = today_for(cfg, member)
@@ -164,6 +167,8 @@ def _day_view(db: Session, member: Member, d: date, v: Viewer) -> dict:
         if t.link_on(d):
             item["link"] = t.link_on(d)
             item["watched"] = t.key in set(log.watched or []) if log else False
+        if t.key in ASK_TASKS:  # ticking it asks what they did
+            item |= {"ask": ASK_TASKS[t.key], "note": (log.task_notes or {}).get(t.key, "") if log else ""}
         if t.next_day:  # ticked tonight for tomorrow; today got last night's
             item |= {"next_day": True, "counted_today": t.key in counted}
         groups.setdefault(t.group, []).append(item)
@@ -807,6 +812,30 @@ def watched(body: WatchIn, v: Viewer = Depends(current_viewer), db: Session = De
         log.watched = [*(log.watched or []), body.task]
     db.commit()
     return {"watched": log.watched}
+
+
+class NoteIn(BaseModel):
+    member_id: str
+    date: date
+    task: str
+    note: str = Field(min_length=2, max_length=160)
+
+
+@router.post("/task-note")
+def task_note(body: NoteIn, v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
+    """What they did for a task that asks (Assistance): saved with the day, shown under the task."""
+    if not v.is_admin and v.id != body.member_id:
+        raise HTTPException(403, "Only for yourself")
+    if body.task not in ASK_TASKS:
+        raise HTTPException(400, "That task doesn't ask")
+    m = _member_or_404(db, body.member_id)
+    log = db.scalar(select(DayLog).where(DayLog.member_id == m.id, DayLog.day == body.date))
+    if not log:
+        log = DayLog(member_id=m.id, day=body.date, tasks=[], excuse="", late={}, task_excuses={}, watched=[])
+        db.add(log)
+    log.task_notes = {**(log.task_notes or {}), body.task: body.note.strip()}
+    db.commit()
+    return {"note": body.note.strip()}
 
 
 @router.post("/profile/raid-seen")

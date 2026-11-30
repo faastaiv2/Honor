@@ -248,12 +248,6 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
       )}
       {!powerTab && nameTab && p.name_styles && <NameStudio p={p} setP={setP} setToast={setToast} setError={setError} fresh={fresh} />}
       {!nameTab && !powerTab && <section className={`av-shelf ${tab}${guide && tab === "avatar" ? " guiding" : ""}`}>
-        {tab === "avatar" && (
-          <button className={`av-item plain${!mine.avatar ? " on" : ""}`} disabled={shamed} onClick={() => use("avatar", "", "Plain picture")}>
-            <span className="av-face">👤</span><span className="av-name">Plain</span>
-            <span className="av-state">{!mine.avatar ? "✓ Wearing" : "Free"}</span>
-          </button>
-        )}
         {items.map((it, idx) => {
           const kind = tab;
           const head = kind === "avatar" && (idx === 0 || items[idx - 1].rarity !== it.rarity) ? RARITY.find((r) => r.key === it.rarity) : null;
