@@ -175,10 +175,10 @@ export default function App() {
               <NavLink to="/" end>☀️ Today</NavLink>
               <NavLink to="/leaderboard">🏅 Leaderboard</NavLink>
               <NavLink to="/news">💬 Community{unread > 0 && <span className="nbadge" aria-label={`${unread} new`}>{unread}</span>}</NavLink>
-              <NavLink to="/profile">🛍️ Shop{shopNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>
               <NavLink to="/achievements">🏆 Achievements{achReady > 0 && <span className="nbadge" aria-label={`${achReady} ready to collect`}>{achReady}</span>}</NavLink>
               <NavLink to="/events">🎨 Events{friendsNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>
               <NavLink to="/ranks">🪜 Ranks</NavLink>
+              <NavLink to="/profile">🛍️ Shop{shopNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>
             </nav>
           )}
           {viewer.is_admin && <nav className="tabs scroll" aria-label="Sections">
