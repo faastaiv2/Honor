@@ -204,7 +204,13 @@ export default function App() {
           <NavLink to="/leaderboard"><i aria-hidden="true">🏅</i>Leaderboard</NavLink>
           <NavLink to="/news"><i aria-hidden="true">💬</i>Community{unread > 0 && <b className="bt-badge" aria-label={`${unread} new`}>{unread}</b>}</NavLink>
           <NavLink to="/profile"><i aria-hidden="true">🛍️</i>Shop{shopNew > 0 && <b className="bt-badge new" aria-label="Something new">New</b>}</NavLink>
-          <button className={more || ["/ranks", "/achievements", "/events"].includes(pathname) ? "active" : ""} aria-expanded={more} onClick={() => setMore((x) => !x)}>
+          {/* Wide screens: everything in the bar. Phones: these live under More. */}
+          <NavLink to="/achievements" className="bt-wide"><i aria-hidden="true">🏆</i>Achievements{achReady > 0 && <b className="bt-badge" aria-label={`${achReady} ready`}>{achReady}</b>}</NavLink>
+          <NavLink to="/ranks" className="bt-wide"><i aria-hidden="true">🪜</i>Ranks</NavLink>
+          <NavLink to="/events" className="bt-wide"><i aria-hidden="true">🎨</i>Events{friendsNew > 0 && <b className="bt-badge new" aria-label="Something new">New</b>}</NavLink>
+          <button className="bt-wide" onClick={() => setHelp(true)}><i aria-hidden="true">❓</i>Help</button>
+          <button className="bt-wide bt-out" onClick={signOut}><i aria-hidden="true">🚪</i>Sign out</button>
+          <button className={`bt-narrow${more || ["/ranks", "/achievements", "/events"].includes(pathname) ? " active" : ""}`} aria-expanded={more} onClick={() => setMore((x) => !x)}>
             <i aria-hidden="true">☰</i>More{(achReady > 0 || friendsNew > 0) && <b className="bt-badge dot" aria-label="Something new" />}
           </button>
         </nav>
