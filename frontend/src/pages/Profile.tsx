@@ -134,12 +134,12 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
   return (
     <div className="av">
       {/* the dressing room */}
-      <section className="av-stage" style={{ ["--tc" as string]: t.color }}>
+      <section className="av-stage page-hero" style={{ ["--tc" as string]: t.color }}>
         <div className="av-stage-light" aria-hidden="true" />
         <div className="av-hero">
           <div className="av-figure">
             <div className="av-glow" aria-hidden="true" />
-            <Avatar avatar={look.avatar} color={t.color} frame={look.frame} size={150} />
+            <Avatar avatar={look.avatar} color={t.color} frame={look.frame} size={104} />
             <div className="av-pedestal" aria-hidden="true" />
           </div>
           <div className="av-who">

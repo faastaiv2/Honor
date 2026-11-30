@@ -131,9 +131,10 @@ export default function App() {
       document.documentElement.dataset.tone = lum < 0.45 ? "dark" : "light";
     });
     tone();
-    const mq = window.matchMedia("(prefers-color-scheme: dark)"); // the phone or laptop switched light/dark mode
-    mq.addEventListener("change", tone);
-    return () => mq.removeEventListener("change", tone);
+    // A theme being tried on in the Shop (or unlocked in a rank-up) changes the skin: follow it straight away.
+    const watch = new MutationObserver(tone);
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-skin"] });
+    return () => watch.disconnect();
   }, [viewer, info, pathname]);
 
   if (loading) return <p className="band note">Loading…</p>;

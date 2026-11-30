@@ -142,7 +142,7 @@ export default function NewsPage({ admin }: { admin: boolean }) {
 
   return (
     <section className="cm">
-      <div className="cm-hero">
+      <div className="cm-hero page-hero">
         <div className="cm-hero-top">
           <h2>🏘️ Community</h2>
           <span className="cm-stats"><b>{items?.length ?? 0}</b> posts · <b>{totalLikes}</b> ❤️</span>

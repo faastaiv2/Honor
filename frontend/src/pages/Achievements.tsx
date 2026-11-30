@@ -100,7 +100,7 @@ export default function Achievements() {
 
   return (
     <div className="achs ax">
-      <section className="ax-hero">
+      <section className="ax-hero page-hero">
         <div className="ax-ring-wrap">
           <Ring pct={pct} />
           <span className="ax-ring-num"><b>{pct}%</b><small>{data.unlocked}/{data.total}</small></span>
@@ -109,13 +109,13 @@ export default function Achievements() {
           <h1>Achievements</h1>
           <div className="ax-chips">
             <span className="ax-chip"><Gem /> <b>{earned}</b> collected</span>
-            <span className="ax-chip"><Gem /> <b>{left}</b> still to win</span>
+            <span className="ax-chip"><Gem /> <b>{left}</b> to win</span>
           </div>
           <div className="ax-tiers">
             {TIERS.map((t) => {
               const all = data.items.filter((a) => a.tier === t), got = all.filter((a) => a.unlocked).length;
               return all.length ? <button key={t} className={`ax-tierbtn t-${t}${tier === t ? " on" : ""}`} onClick={() => setTier(tier === t ? "all" : t)} aria-pressed={tier === t}>
-                <Medal icon="star" tier={t} size={22} /><span>{TIER_NAME[t]}</span><b>{got}/{all.length}</b></button> : null;
+                <Medal icon="star" tier={t} size={22} /><span className="ax-tiername">{TIER_NAME[t]}</span><b>{got}/{all.length}</b></button> : null;
             })}
           </div>
         </div>

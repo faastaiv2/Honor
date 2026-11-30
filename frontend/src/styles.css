@@ -4979,3 +4979,62 @@ main.band { background: transparent; }
 /* On a dark page (the theme's colour), headings that sit straight on the background turn light */
 :root[data-page=dark] :is(.ax-close h2, .ax-group-head, .ax-group-head h2, .pu-h, .lb2-head, .lb2-head h2, .lb2-week) { color: #fff8e8; }
 :root[data-page=dark] .cm-filters button.on { background: #fff; border-color: #fff; color: #2a2620; }
+
+/* ===== Page headers: Community, Shop, Achievements and Ranks share one size and shape ===== */
+.page-hero { position: relative; box-sizing: border-box; min-height: 200px; padding: 20px !important; border-radius: 24px !important; margin-bottom: 14px;
+  display: flex !important; flex-direction: column; justify-content: center; gap: 10px; overflow: hidden; }
+.page-hero :is(h1, h2):first-of-type { margin: 0; font: 400 clamp(28px, 7vw, 34px)/1.05 Marcellus, Georgia, serif !important; }
+@media (min-width: 760px) { .page-hero { min-height: 210px; padding: 24px 28px !important; } }
+/* Shop: picture on the left, name and rank on the right */
+.av-stage.page-hero .av-hero { display: flex; flex-direction: row; align-items: center; gap: 18px; text-align: left; margin: 0; padding: 0; }
+.av-stage.page-hero .av-figure { flex: none; width: 112px; height: 112px; margin: 0; display: grid; place-items: center; }
+.av-stage.page-hero .av-pedestal { display: none; }
+.av-stage.page-hero .av-glow { inset: -10px; }
+.av-stage.page-hero .av-who { flex: 1; min-width: 0; text-align: left; align-items: flex-start; }
+.av-stage.page-hero .av-who > * { margin-block: 2px; }
+.av-stage.page-hero .av-chips { justify-content: flex-start; flex-wrap: wrap; }
+.av-stage.page-hero .av-bar { width: 100%; }
+.av-stage.page-hero .av-trying { margin: 4px 0 0; }
+/* Achievements: ring, title, one row of rarities, then Collect all */
+.ax-hero.page-hero { display: grid !important; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; row-gap: 12px; }
+.ax-hero.page-hero .ax-ring-wrap { width: 96px; height: 96px; }
+.ax-hero.page-hero .ax-ring-wrap svg { width: 96px; height: 96px; }
+.ax-hero.page-hero .ax-hero-main { display: grid; gap: 8px; min-width: 0; text-align: left; }
+.ax-hero.page-hero .ax-chips, .ax-hero.page-hero .ax-tiers { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; }
+.ax-hero.page-hero .ax-tierbtn { padding: 3px 8px 3px 4px; gap: 4px; }
+.ax-hero.page-hero .ax-tiername { display: none; }
+.ax-hero.page-hero .ax-all { grid-column: 1 / -1; width: 100%; margin: 0; min-height: 0; padding-block: 8px; }
+@media (min-width: 760px) { .ax-hero.page-hero .ax-tiername { display: inline; } .ax-hero.page-hero { grid-template-columns: auto minmax(0, 1fr) auto; } .ax-hero.page-hero .ax-all { grid-column: auto; width: auto; } }
+/* Ranks: crest, title, progress, then the two perks */
+.bx-hero.page-hero .bx-hero-row { display: flex; align-items: center; gap: 16px; text-align: left; }
+.bx-hero.page-hero .bx-hero-icon { flex: none; }
+.bx-hero.page-hero .bx-hero-txt { flex: 1; min-width: 0; text-align: left; }
+.bx-hero.page-hero .bx-hero-txt > * { margin-block: 2px; }
+.bx-hero.page-hero .bx-hero-chips { justify-content: flex-start; margin: 0; }
+/* Community: title and stats on top, the family below */
+.cm-hero.page-hero .cm-family { margin-top: 4px; }
+/* page headers, phones: keep everything side by side and small */
+.bx-hero.page-hero .bx-hero-row { flex-direction: row !important; text-align: left !important; }
+.bx-hero.page-hero .bx-progress { margin-inline: 0 !important; }
+.bx-hero.page-hero .bx-hero-chips { justify-content: flex-start !important; gap: 6px; }
+.bx-hero.page-hero .bx-hero-chips span { padding: 4px 10px; font-size: 12px; }
+.bx-hero.page-hero .bx-hero-chips b { font-weight: 800; }
+.av-stage.page-hero .av-chips { flex-wrap: nowrap; gap: 6px; justify-content: flex-start !important; }
+.av-stage.page-hero .av-chips > span { padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+.av-stage.page-hero .av-rank, .av-stage.page-hero .av-next { justify-content: flex-start !important; text-align: left; }
+.av-stage.page-hero .av-bar { margin: 0 !important; width: 100% !important; }
+.ax-hero.page-hero .ax-chips { flex-wrap: nowrap; }
+.ax-hero.page-hero .ax-chip { padding: 3px 9px; font-size: 12px; white-space: nowrap; }
+.ax-hero.page-hero .ax-tiers { flex-wrap: nowrap; }
+.ax-hero.page-hero .ax-tierbtn { font-size: 12px; }
+.ax-hero.page-hero .ax-tierbtn svg, .ax-hero.page-hero .ax-tierbtn .medal { width: 18px; height: 18px; }
+.ax-hero.page-hero .ax-all { padding: 6px 12px !important; border-radius: 16px; }
+.ax-hero.page-hero .ax-all .ru-collect-gem { width: 34px; height: 34px; }
+.ax-hero.page-hero .ax-all .ru-collect-text b { font-size: 17px; }
+.ax-hero.page-hero .ax-all .ru-collect-text small { font-size: 12px; }
+@media (max-width: 560px) { .ax-hero.page-hero .ax-ring-wrap { width: 84px; height: 84px; } .ax-hero.page-hero .ax-ring-wrap svg { width: 84px; height: 84px; } }
+.bx-hero.page-hero .bx-hero-sub { font-size: 14px; line-height: 1.3; }
+.bx-hero.page-hero .bx-kicker { margin: 0; }
+.ax-hero.page-hero .ax-chip { flex: none; }
+/* the main pages share one column width on laptops, so their headers line up */
+.cm, main .av, main .achs, main .bx { max-width: 860px; margin-inline: auto; width: 100%; }

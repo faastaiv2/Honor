@@ -120,10 +120,10 @@ export default function Benefits({ info }: { info: TodayInfo | null }) {
 
   return (
     <div className="bx">
-      <section className="bx-hero" style={{ ["--tc" as string]: current?.color ?? "#b06a2c" }}>
+      <section className="bx-hero page-hero" style={{ ["--tc" as string]: current?.color ?? "#b06a2c" }}>
         <div className="bx-hero-glow" aria-hidden="true" />
         <div className="bx-hero-row">
-          <span className="bx-hero-icon"><RankIcon rank={current?.key ?? "bronze"} size={110} /></span>
+          <span className="bx-hero-icon"><RankIcon rank={current?.key ?? "bronze"} size={84} /></span>
           <div className="bx-hero-txt">
             <p className="bx-kicker">{current ? "Your rank" : "Ranks"}</p>
             <h1>{current ? current.name : "Climb the ranks"}</h1>
