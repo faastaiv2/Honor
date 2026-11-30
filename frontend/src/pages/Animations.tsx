@@ -118,7 +118,7 @@ function SoundSlot({ k, label, when, info, onChange, onError, onDone }: {
           <label className="field an-when"><span className="field-label">{base !== undefined ? "Starts at (seconds into the film)" : `Delay after ${MOMENT[k] ?? "the moment"} (seconds)`}</span>
             <input inputMode="decimal" value={atSec} onChange={(e) => setAtSec(e.target.value)} />
             <span className="field-hint">{base !== undefined
-              ? (k === "quest-thunder" ? `Normally 9.2 s (and again 2.3 s later). Now: ${atSec || 0} s and ${(Number(atSec) + 2.3).toFixed(1)} s`
+              ? (k === "quest-thunder" ? `Plays once at this second of the film (the lightning is at 9.2 s). Now: ${atSec || 0} s`
                 : `Normally ${base} s.${k === "quest-crack" ? " The crest breaks at 13 s." : ""}`)
               : "0 = right on the moment"}</span>
           </label>
@@ -181,7 +181,7 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
         "35 seconds: giving up Obsidian, the shatter, the road to L, then the To Be a Legend award.",
         () => setPreview({ kind: "quest" }),
         <>{slot("quest-music", "Music", "Plays through the whole film, fading in and out")}
-          {slot("quest-thunder", "Thunder", "Plays with the lightning: at 9 seconds and again at 11.5 seconds")}
+          {slot("quest-thunder", "Thunder", "Plays once, at the second you choose in ⚙ (“Starts at”)")}
           {slot("quest-crack", "Crest shatters", "Plays once, 13 seconds in, when Obsidian breaks")}</>)}
 
       {card(<RankIcon rank={rank} size={44} />, "Rank-up film",

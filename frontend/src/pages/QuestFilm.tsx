@@ -69,7 +69,7 @@ export default function QuestFilm({ name, onClose, preview = false }: { name: st
     at(9000, () => setAct(2));
     [9200, 9900, 10500, 11000, 11500, 11900, 12300, 12600].forEach((t) => at(t, () => e.lightning()));
     const t0 = performance.now(), elapsed = () => performance.now() - t0;
-    [9200, 11500].forEach((t) => void scheduleSound("quest-thunder", t, elapsed)); // the first strike and the biggest (+ the parent's timing)
+    void scheduleSound("quest-thunder", 9200, elapsed); // once, at the time the parent set (9.2 s unless changed on the Audio page)
     void scheduleSound("quest-crack", 13000, elapsed);
     at(10200, () => quake(1));
     at(11800, () => quake(1));
