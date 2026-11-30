@@ -316,7 +316,7 @@ export default function Friends() {
       {admin && (making ? <NewQuest people={people} onMade={() => { setMaking(false); void load(); notifyChanged(); }} />
         : <button className="primary fq-make" onClick={() => setMaking(true)}>➕ New Friends quest</button>)}
       {items === null ? <p className="note">Loading…</p> : items.length === 0 ? (
-        <div className="card news-empty"><span>🤝</span><p>{admin ? "No Friends quest yet. Start one above!" : "No Friends quest right now. The admin will pair you up soon!"}</p></div>
+        <div className="card news-empty"><span>🤝</span><p>{admin ? "No Friends quest yet. Start one above!" : "New quest coming soon"}</p></div>
       ) : (
         <>
           {open.map((q) => admin ? <AdminQuest key={q.id} q={q} onChange={() => void load()} />
