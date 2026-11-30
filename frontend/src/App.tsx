@@ -176,8 +176,8 @@ export default function App() {
               <NavLink to="/news">💬 Community{unread > 0 && <span className="nbadge" aria-label={`${unread} new`}>{unread}</span>}</NavLink>
               <NavLink to="/profile">🛍️ Shop{shopNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>
               <NavLink to="/achievements">🏆 Achievements{achReady > 0 && <span className="nbadge" aria-label={`${achReady} ready to collect`}>{achReady}</span>}</NavLink>
-              <NavLink to="/ranks">🪜 Ranks</NavLink>
               <NavLink to="/events">🎨 Events{friendsNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>
+              <NavLink to="/ranks">🪜 Ranks</NavLink>
             </nav>
           )}
           {viewer.is_admin && <nav className="tabs scroll" aria-label="Sections">
@@ -235,8 +235,8 @@ export default function App() {
         {more && (
           <div className="bt-sheet" role="dialog" aria-label="More">
             <NavLink to="/achievements"><i aria-hidden="true">🏆</i>Achievements{achReady > 0 && <span className="bt-count">{achReady} ready</span>}</NavLink>
-            <NavLink to="/ranks"><i aria-hidden="true">🪜</i>Ranks</NavLink>
             <NavLink to="/events"><i aria-hidden="true">🎨</i>Events{friendsNew > 0 && <em className="red-dot" aria-label="Something new" />}</NavLink>
+            <NavLink to="/ranks"><i aria-hidden="true">🪜</i>Ranks</NavLink>
           </div>
         )}
         <nav className="btabs" aria-label="Sections">

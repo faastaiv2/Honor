@@ -182,6 +182,19 @@ export default function NewsPage({ admin }: { admin: boolean }) {
         </form>
       )}
 
+      {admin && (() => {
+        const todo = (items ?? []).filter((n) => !n.liked && !n.reactions).length;
+        return (
+          <div className="cm-likeall-row">
+            <button className="cm-likeall" disabled={todo === 0} onClick={async () => {
+              setItems((xs) => xs && xs.map((x) => x.liked || x.reactions ? x : { ...x, liked: true, likes: x.likes + 1 }));
+              try { const r = await api.likeAllNews(); setToast(r.liked ? `❤️ Liked ${r.liked} post${r.liked === 1 ? "" : "s"}` : "Everything is already liked"); } catch { setError("Could not like them all"); }
+              load();
+            }}>❤️ Like all{todo > 0 ? ` (${todo})` : " ✓"}</button>
+          </div>
+        );
+      })()}
+
       <div className="cm-filters" role="tablist" aria-label="Show">
         {FILTERS.filter((f) => f.key === "all" || count(f.key) > 0).map((f) => (
           <button key={f.key} role="tab" aria-selected={filter === f.key} className={filter === f.key ? "on" : ""} onClick={() => setFilter(f.key)}>

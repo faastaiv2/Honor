@@ -1802,3 +1802,16 @@ def test_perfect_week_and_comeback(client, family, db):
     client.post("/api/board/comeback-seen", headers=h)
     db.expire_all()
     assert not m.comeback
+
+
+def test_admin_likes_every_post_at_once(client, family):
+    ha, h = auth(client, admin=True), auth(client, family["A"])
+    for t in ("One", "Two", "Three"):
+        client.post("/api/news", headers=ha, json={"title": t, "body": "b"})
+    first = client.get("/api/news", headers=ha).json()["items"][0]
+    client.post(f"/api/news/{first['id']}/like", headers=ha)  # already liked one
+    assert client.post("/api/news/like-all", headers=h).status_code in (401, 403)  # members can't
+    r = client.post("/api/news/like-all", headers=ha).json()
+    items = client.get("/api/news", headers=ha).json()["items"]
+    assert r["liked"] == len(items) - 1 and all(i["liked"] for i in items)
+    assert client.post("/api/news/like-all", headers=ha).json()["liked"] == 0

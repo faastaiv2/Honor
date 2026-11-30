@@ -218,6 +218,7 @@ export const api = {
   watched: (member_id: string, date: string, task: string) =>
     request<{ watched: string[] }>("/board/watched", send("POST", { member_id, date, task })),
   news: () => request<{ items: News[]; unread: number; family?: { id: string; name: string; avatar: string; frame: string }[] }>("/news"),
+  likeAllNews: () => request<{ liked: number }>("/news/like-all", send("POST", {})),
   likeNews: (id: string, reaction = "") => request<{ likes: number; liked: boolean; likers: string[] }>(`/news/${encodeURIComponent(id)}/like`, send("POST", reaction ? { reaction } : {})),
   newsSeen: () => request<{ unread: number }>("/news/seen", send("POST", {})),
   addNews: (body: NewsIn) => request<News>("/news", send("POST", body)),

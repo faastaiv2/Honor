@@ -121,6 +121,20 @@ class ReactIn(BaseModel):
     reaction: str = ""
 
 
+@router.post("/like-all")
+def like_all(v: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    """Admin: ❤️ every post they haven't liked yet (posts that take 👎 😤 😠 instead are left alone)."""
+    mine = set(db.scalars(select(PostLike.post_id).where(PostLike.who == _who(v))))
+    n = 0
+    for a in db.scalars(select(Announcement)):
+        if a.id in mine or a.kind in REACTION_KINDS:
+            continue
+        db.add(PostLike(post_id=a.id, who=_who(v), name=v.name, reaction=""))
+        n += 1
+    db.commit()
+    return {"liked": n}
+
+
 @router.post("/{news_id}/like")
 def like(news_id: str, body: ReactIn | None = None, v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
     """❤️ a post, or take the ❤️ back. On "left the kitten" posts: 👎 😤 or 😠 instead (one each; the same again takes it back)."""
