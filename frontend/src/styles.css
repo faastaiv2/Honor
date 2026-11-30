@@ -4949,13 +4949,12 @@ main.with-btabs { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .bt-sheet .red-dot { position: static; margin-left: auto; }
 .bt-count { margin-left: auto; padding: 2px 8px; border-radius: 99px; background: #e0242f; color: #fff; font-size: 11px; font-weight: 900; }
 .bt-out { color: #b04a3a !important; }
-.btabs .bt-wide { display: none; }
-@media (min-width: 760px) {
-  .btabs .bt-wide { display: flex; }
-  .btabs .bt-narrow, .bt-sheet, .bt-dim { display: none !important; }
-  .btabs { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); bottom: 14px; border-radius: 22px;
-    border: 1px solid var(--line, #eadfca); padding: 6px 10px 8px; gap: 4px; }
-  .btabs > a, .btabs > button { flex: none; width: auto; max-width: none; min-width: 74px; padding: 4px 10px 2px; font-size: 12px; }
-  .btabs > a:hover, .btabs > button:hover { background: color-mix(in srgb, var(--gold, #e0a417) 10%, transparent); }
-  .btabs .bt-out { color: #b04a3a !important; }
+/* Laptops and tablets: the pages go back in the top bar; phones get the bottom tab bar. */
+nav.tabs.mtop { display: none; }
+@media (min-width: 1150px) {
+  nav.tabs.mtop { display: flex; }
+  nav.tabs.mtop > a { padding-inline: 11px; }
+  nav.tabs.mtop .who { gap: 6px; }
+  .btabs, .bt-sheet, .bt-dim { display: none !important; }
+  main.with-btabs { padding-bottom: 0; }
 }
