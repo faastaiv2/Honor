@@ -53,7 +53,7 @@ export interface Profile extends Status {
   streak_info: StreakInfo;
   name_style?: string; name_styles?: { key: string; name: string; price: number; owned: boolean; rank?: string | null; sale?: SaleTag }[];
   savers?: number; saver_price?: number; saver_was?: number; sale_news?: SaleInfo | null; popup?: PopupData | null;
-  comeback?: boolean; perfect_week?: string | null;
+  comeback?: boolean; perfect_week?: string | null; gifts?: { freeze?: number; saver?: number } | null;
   celebration?: { id: string; kind: "eid_fitr" | "eid_adha" | "ramadan"; message: string; gems: number } | null;
   art_results?: { id: string; title: string; day: string; places: { place: number; entry_id: string; art: string; gems: number; member_id: string; name: string; avatar: string; frame: string }[] } | null;
   goals?: { rarity: string; key: string | null; name?: string; price?: number; owned?: boolean; remaining?: number }[]; goal_pick?: boolean;
@@ -146,7 +146,7 @@ export class ApiError extends Error {
 
 export type RankSoundKey = `rankup-music-${"bronze" | "silver" | "gold" | "platinum" | "emerald" | "sapphire" | "ruby" | "diamond" | "obsidian" | "legendary"}`;
 export type SoundKey = RankSoundKey | "quest-music" | "quest-thunder" | "quest-crack" | "rankup-music" | "chest" | "gems" | "gems-crack" | "collect" | "achievement" | "event-win" | "goblins" | "godfather"
-  | "shaytan-arrive" | "shaytan-offer1" | "shaytan-offer2" | "shaytan-offer3" | "shaytan-grumble" | "shaytan-laugh" | "shaytan-goodjob" | "shaytan-flee" | "shaytan-cut" | "gobi-splat" | "charity-ask" | "charity-thanks" | "charity-reveal" | "pigeon-coo" | "pigeon-scroll" | "bully-taunt" | "bully-sorry" | "bully-cry" | "owl-hoot" | "quiz-right" | "quiz-wrong" | "kitten-meow" | "kitten-drink" | "kitten-pharaoh" | "tell-thunder" | "tell-zap" | "buy-common" | "buy-rare" | "buy-epic" | "buy-legendary" | "streak-7" | "streak-30" | "streak-50" | "streak-100" | "friends-roll" | "friends-match" | "saver-buy" | "cheer-laugh" | "charity-laugh" | "freeze-buy" | "goal-pick" | "results-drum" | "results-reveal" | "results-first" | "eid-music" | "perfect-week" | "comeback";
+  | "shaytan-arrive" | "shaytan-offer1" | "shaytan-offer2" | "shaytan-offer3" | "shaytan-grumble" | "shaytan-laugh" | "shaytan-goodjob" | "shaytan-flee" | "shaytan-cut" | "gobi-splat" | "charity-ask" | "charity-thanks" | "charity-reveal" | "pigeon-coo" | "pigeon-scroll" | "bully-taunt" | "bully-sorry" | "bully-cry" | "owl-hoot" | "quiz-right" | "quiz-wrong" | "kitten-meow" | "kitten-drink" | "kitten-pharaoh" | "tell-thunder" | "tell-zap" | "buy-common" | "buy-rare" | "buy-epic" | "buy-legendary" | "streak-7" | "streak-30" | "streak-50" | "streak-100" | "friends-roll" | "friends-match" | "saver-buy" | "cheer-laugh" | "charity-laugh" | "freeze-buy" | "goal-pick" | "results-drum" | "results-reveal" | "results-first" | "eid-music" | "perfect-week" | "comeback" | "gift";
 export interface MusicInfo { has: boolean; start: number; end: number; offset_ms: number; volume: number; size: number; updated: string | null }
 
 export const token = {
@@ -342,6 +342,7 @@ export const api = {
   saleSeen: (id: string) => request<{ ok: boolean }>(`/sales/${id}/seen`, send("POST", {})),
   setGoals: (goals: Record<string, string>, done = false) => request<Profile>("/board/goals", send("POST", { goals, done })),
   perfectWeekSeen: (week: string) => request<{ ok: boolean }>("/board/perfect-week-seen", send("POST", { week })),
+  giftsSeen: () => request<{ ok: boolean }>("/board/gifts-seen", send("POST", {})),
   comebackSeen: () => request<{ ok: boolean }>("/board/comeback-seen", send("POST", {})),
   sendCelebration: (b: { kind: string; message: string; gems: number; member_ids: string[] }) => request<{ ok: boolean }>("/tests/celebrations", send("POST", b)),
   celebrations: () => request<{ id: string; title: string; gems: number; seen: string[]; waiting: string[]; created_at: string }[]>("/tests/celebrations"),

@@ -1,3 +1,4 @@
+import GiftShow from "../lib/GiftShow";
 import { useEffect, useRef, useState } from "react";
 import { StreakMilestone } from "../lib/Streak";
 import FriendIntro from "../lib/FriendIntro";
@@ -50,7 +51,7 @@ const MOMENT: Partial<Record<SoundKey, string>> = {
   achievement: "the reward appears", "event-win": "the prize chest appears",
 };
 
-type Preview = { kind: "goblins" } | { kind: "quest" } | { kind: "rank"; tier: Tier } | { kind: "chest" } | { kind: "gems" } | { kind: "achievement" } | { kind: "win" } | { kind: "godfather" } | { kind: "shaytan" } | { kind: "splat" } | { kind: "cheer" } | { kind: "charity" } | { kind: "pigeon" } | { kind: "bully" } | { kind: "quiz" } | { kind: "kitten" } | { kind: "buy"; rarity: Rarity } | { kind: "streak"; days: number } | { kind: "friends" } | { kind: "saver" } | { kind: "freeze" } | { kind: "results" } | { kind: "eid" } | { kind: "perfect" } | { kind: "comeback" };
+type Preview = { kind: "goblins" } | { kind: "quest" } | { kind: "rank"; tier: Tier } | { kind: "chest" } | { kind: "gems" } | { kind: "achievement" } | { kind: "win" } | { kind: "godfather" } | { kind: "shaytan" } | { kind: "splat" } | { kind: "cheer" } | { kind: "charity" } | { kind: "pigeon" } | { kind: "bully" } | { kind: "quiz" } | { kind: "kitten" } | { kind: "buy"; rarity: Rarity } | { kind: "streak"; days: number } | { kind: "friends" } | { kind: "saver" } | { kind: "freeze" } | { kind: "results" } | { kind: "eid" } | { kind: "perfect" } | { kind: "comeback" } | { kind: "gift"; g: "freeze" | "saver" };
 
 /** One sound slot: upload, test, start point, volume, remove. */
 function SoundSlot({ k, label, when, info, onChange, onError, onDone }: {
@@ -302,6 +303,12 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
 
       {card("🌅", "Comeback", "Climbing off the Pillar of Shame: the chains snap, the ogre picture falls away, the sun rises and their own picture comes back.",
         () => setPreview({ kind: "comeback" }), slot("comeback", "Comeback", "Plays as the chains strain and snap"))}
+      {card("🎁", "Gift from you", "When you give someone a Streak Freeze or Task Saver on the Members page: a gift box drops in, bursts open and the present rises out. Plays the next time they open the app.",
+        () => setPreview({ kind: "gift", g: "freeze" }), slot("gift", "Gift box", "Plays as the box drops and opens"))}
+      <div className="row" style={{ gap: 8, margin: "-6px 0 12px" }}>
+        <button onClick={() => setPreview({ kind: "gift", g: "freeze" })}>❄️ Watch: Streak Freeze gift</button>
+        <button onClick={() => setPreview({ kind: "gift", g: "saver" })}>⏰ Watch: Task Saver gift</button>
+      </div>
 
       {card("🌙", "Eid and Ramadan night", "Sent from the Animations tab: stars, the crescent rising over a mosque, lanterns lighting up one by one, the greeting in Arabic and English, fireworks for Eid, and a gift box of gems.",
         () => setPreview({ kind: "eid" }),
@@ -323,6 +330,7 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
         art={<RarityBadge pic={{ common: "otter", rare: "redpanda", epic: "moonrabbit", legendary: "pegasus" }[preview.rarity]} rarity={preview.rarity} size={96} />}
         onClose={() => setPreview(null)} />}
       {preview?.kind === "perfect" && <PerfectWeek preview name="Preview" onDone={() => setPreview(null)} />}
+      {preview?.kind === "gift" && <GiftShow preview freeze={preview.g === "freeze" ? 1 : 0} saver={preview.g === "saver" ? 1 : 0} onDone={() => setPreview(null)} />}
       {preview?.kind === "comeback" && <Comeback preview name="Preview" avatar="lion" frame="gold" color="#e0a417" onDone={() => setPreview(null)} />}
       {preview?.kind === "eid" && <EidShow preview c={{ id: "p", kind: "eid_fitr", message: "", gems: 50 }} name="Preview" onCollect={() => 50} onDone={() => setPreview(null)} />}
       {preview?.kind === "results" && <ArtResults preview onDone={() => setPreview(null)} show={{ id: "p", title: "Art Tournament", day: "", places: [

@@ -1,3 +1,4 @@
+import GiftShow from "../lib/GiftShow";
 import Comeback from "../lib/Comeback";
 import PerfectWeek from "../lib/PerfectWeek";
 import EidShow from "../lib/EidShow";
@@ -93,6 +94,9 @@ export default function FirstRun() {
   if (p.resolved?.length) return <ResolvedPop item={p.resolved[0]} onDone={() => { const r = p.resolved![0]; setP({ ...p, resolved: p.resolved!.slice(1) }); api.feedbackSeen(r.id).catch(() => undefined); }} />;
   if (p.new_likes) return <LikesPop likes={p.new_likes} onDone={() => { setP({ ...p, new_likes: null }); api.likesSeen().catch(() => undefined); }} />;
   if (p.friend_intro) { const fi = p.friend_intro; return <FriendIntroPop data={fi} onDone={() => { setP({ ...p, friend_intro: null }); api.friendIntroSeen(fi.id).catch(() => undefined); }} />; }
+  if (p.gifts && ((p.gifts.freeze ?? 0) > 0 || (p.gifts.saver ?? 0) > 0)) { const g = p.gifts; return <GiftShow freeze={g.freeze} saver={g.saver}
+    have={{ freeze: p.streak_info ? `${p.streak_info.freezes}/${p.streak_info.freeze_max}` : undefined, saver: g.saver ? `${p.savers ?? 0}/${p.saver_max ?? 3}` : undefined }}
+    onDone={() => { setP({ ...p, gifts: null }); api.giftsSeen().catch(() => undefined); }} />; }
   if (p.comeback) return <Comeback name={p.member.name} avatar={p.member.avatar} frame={p.member.frame} color={p.tier.color} onDone={() => { setP({ ...p, comeback: false }); api.comebackSeen().catch(() => undefined); }} />;
   if (p.perfect_week) { const wk = p.perfect_week; return <PerfectWeek name={p.member.name} onDone={() => { setP({ ...p, perfect_week: null }); api.perfectWeekSeen(wk).catch(() => undefined); }} />; }
   if (p.celebration) { const cel = p.celebration; return <EidShow c={cel} name={p.member.name} onCollect={async () => { const r = await api.collectCelebration(cel.id); notifyChanged(); return r.gems; }} onDone={() => setP({ ...p, celebration: null })} />; }

@@ -61,6 +61,7 @@ KEYS = {
     "saver-buy",       # a Task Saver is bought: the clock rewinds
     "perfect-week",    # seven stars light up: a perfect week
     "comeback",        # off the Pillar of Shame: the chains break, the sun rises
+    "gift",            # the admin gave a power-up: the gift box opens
     "eid-music",       # the Eid / Ramadan night show
     "results-drum",    # the art results show: the drumroll
     "results-reveal",  # 3rd and 2nd place are revealed

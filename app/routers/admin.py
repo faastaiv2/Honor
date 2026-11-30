@@ -246,6 +246,9 @@ def change_powerups(member_id: str, body: PowerUpIn, _: Viewer = Depends(require
     n = body.delta if body.delta > 0 else -min(-body.delta, have)
     for _ in range(abs(n)):
         db.add(Purchase(member_id=m.id, item=f"{body.kind}:{'gift' if n > 0 else 'take'}-{secrets.token_hex(6)}", price=0))
+    g = dict(m.gifts or {})  # a gift box shows on their next visit (taking one away is silent)
+    g[body.kind] = max(0, g.get(body.kind, 0) + n)
+    m.gifts = {k: v for k, v in g.items() if v > 0}
     db.commit()
     return _powerups(db, m)
 

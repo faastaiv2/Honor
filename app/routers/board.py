@@ -626,6 +626,15 @@ def perfect_week_seen(body: WeekIn, v: Viewer = Depends(current_viewer), db: Ses
     return {"ok": True}
 
 
+@router.post("/gifts-seen")
+def gifts_seen(v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
+    if v.kind == "member":
+        m = db.get(Member, v.id)
+        m.gifts = {}
+        db.commit()
+    return {"ok": True}
+
+
 @router.post("/comeback-seen")
 def comeback_seen(v: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> dict:
     if v.kind == "member":
@@ -665,6 +674,7 @@ def _profile(db: Session, m: Member) -> dict:
     from app.routers.tests import celebration_for
     out["celebration"] = celebration_for(db, m.id)
     out["comeback"] = bool(m.comeback) and out["tier"]["key"] != "low"
+    out["gifts"] = dict(m.gifts or {}) or None
     out["perfect_week"] = _perfect_week(db, m)
     return out
 
