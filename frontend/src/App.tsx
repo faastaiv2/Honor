@@ -115,17 +115,8 @@ export default function App() {
     document.documentElement.dataset.skin = viewer ? info?.viewer.theme || "white" : "white";
     // Dark page or light page? The faint background pattern is gold on dark pages and soft green on light ones.
     const tone = () => requestAnimationFrame(() => {
-      // The whole page wears the header's look (the theme's colour and pattern).
-      const hero = document.querySelector(".hero");
-      const bg = document.querySelector<HTMLElement>(".page-bg");
-      if (hero && bg) {
-        const h = getComputedStyle(hero);
-        bg.style.backgroundColor = h.backgroundColor; bg.style.backgroundImage = h.backgroundImage;
-        bg.style.backgroundSize = h.backgroundSize; bg.style.backgroundPosition = h.backgroundPosition; bg.style.backgroundRepeat = h.backgroundRepeat;
-        const c = h.backgroundColor.match(/[\d.]+/g);
-        const dark = c && +(c[3] ?? 1) > 0 ? (0.299 * +c[0] + 0.587 * +c[1] + 0.114 * +c[2]) / 255 < 0.6 : !!h.backgroundImage.match(/gradient/);
-        document.documentElement.dataset.page = dark ? "dark" : "light";
-      }
+      // The page behind everything is the theme's shading (styles.css .page-bg); only White is a light page.
+      document.documentElement.dataset.page = document.documentElement.dataset.skin === "white" ? "light" : "dark";
       const m = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g);
       const lum = m ? (0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]) / 255 : 1;
       document.documentElement.dataset.tone = lum < 0.45 ? "dark" : "light";

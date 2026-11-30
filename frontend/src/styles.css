@@ -5104,3 +5104,17 @@ main.band { background: transparent; }
 :root[data-skin=legendary] :is(.page-hero, .welcome-card) :is(h1, h2) { color: #ffe9a0 !important; }
 /* Smoother scrolling: shop previews stay still; the one you hover or pick comes alive */
 .av-item:not(:hover):not(.sel) *, .av-item:not(:hover):not(.sel) *::before, .av-item:not(:hover):not(.sel) *::after { animation: none !important; }
+
+/* ===== Swapped look: the page wears the theme's shading, the header cards and welcome card wear the theme's pattern ===== */
+.page-bg { background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--gold) 45%, transparent), transparent 55%),
+  linear-gradient(160deg, var(--em), color-mix(in srgb, var(--em) 55%, #000)); }
+:root[data-skin=white] .page-bg { background: linear-gradient(160deg, #fffdf7, #efe7d6); }
+:root[data-skin=legendary] .page-bg { background: radial-gradient(circle at 50% 30%, #3a2a00 0%, #120c00 40%, #000 85%); }
+:root[data-skin]:not([data-skin=white]) .hero { background: transparent !important; box-shadow: none !important; }
+:root[data-skin]:not([data-skin=white]) .hero::before, :root[data-skin]:not([data-skin=white]) .hero::after { display: none; }
+:root[data-skin] .page-hero, :root[data-skin] .welcome-card { background: var(--em) url("/pattern-gold.svg") center / 90px 90px !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent), 0 14px 34px #0005 !important; }
+:root[data-skin=white] .page-hero, :root[data-skin=white] .welcome-card { background: #1d1a17 url("/pattern-gold.svg") center / 90px 90px !important; }
+:root[data-skin=midnight] .page-hero, :root[data-skin=midnight] .welcome-card { background: #0b1230 url("/pattern-gold.svg") center / 90px 90px !important; }
+:root[data-skin=legendary] .page-hero, :root[data-skin=legendary] .welcome-card { background: #000 url("/pattern-legend.svg") center top / 120px 240px !important;
+  box-shadow: 0 0 0 1.5px #ffd24a88, 0 12px 34px #0008 !important; }
