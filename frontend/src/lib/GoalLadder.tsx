@@ -5,7 +5,7 @@ import { RARITY_NAME, type Rarity } from "./GoalPicker";
 import RarityBadge from "./RarityBadge";
 
 /** The four goals (Common → Legendary): each picture with a progress bar and how many gems are left. */
-export default function GoalLadder({ goals, balance, link = false, onChange, onBuy }: { goals: NonNullable<Profile["goals"]>; balance: number; link?: boolean; onChange?: () => void; onBuy?: (key: string) => void }) {
+export default function GoalLadder({ goals, balance, link = false, compact = false, onChange, onBuy }: { goals: NonNullable<Profile["goals"]>; balance: number; link?: boolean; compact?: boolean; onChange?: () => void; onBuy?: (key: string) => void }) {
   if (!goals.some((g) => g.key)) return null;
   const body = (
     <div className="gld-grid">
@@ -25,7 +25,7 @@ export default function GoalLadder({ goals, balance, link = false, onChange, onB
     </div>
   );
   return (
-    <section className="gld" aria-label="My goals">
+    <section className={`gld${compact ? " compact" : ""}`} aria-label="My goals">
       <div className="gld-head"><b><span aria-hidden="true">🎯</span> My goals</b>
         {onChange ? <button onClick={onChange}>Change</button> : link ? <Link to="/profile" className="gld-more">Shop ›</Link> : null}</div>
       {link ? <Link to="/profile" className="gld-link">{body}</Link> : body}

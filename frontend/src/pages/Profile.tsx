@@ -38,6 +38,7 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
   const [p, setP] = useState<Profile | null>(null);
   const [tab, setTab] = useState<Kind>("avatar");
   const [nameTab, setNameTab] = useState(false);
+  const [powerTab, setPowerTab] = useState(false); // the Power-ups shelf (Streak Freeze, Task Saver)
   const [error, setError] = useState("");
   const [toast, setToast] = useToast();
   const [sel, setSel] = useState<{ kind: Kind; item: ShopItem } | null>(null);
@@ -163,17 +164,42 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
         </div>
       )}
 
-      {p.goals?.some((g) => g.key) ? <GoalLadder goals={p.goals} balance={p.gems.balance} onChange={() => setPicking(true)} onBuy={(key) => { const it = p.avatars.find((x) => x.key === key); if (it) void buy("avatar", it); }} />
-        : <button className="gl-hint" onClick={() => setPicking(true)}>🎯 <b>Pick your goals</b>: a picture to save for in each rarity</button>}
       {(picking || p.goal_pick) && <GoalPicker pics={pickPics} start={goalMap}
         onClose={() => { setPicking(false); if (p.goal_pick) void api.setGoals({}, true).then(setP).catch(() => undefined); }}
         onFinish={async (g) => { try { setP(await api.setGoals(g as Record<string, string>, true)); setPicking(false); setToast("🎯 Your goals are set!"); } catch (e) { setError(e instanceof Error ? e.message : "Could not save your goals"); } }} />}
       {(p.sales_on ?? 0) > 0 && (
         <div className="sale-banner" role="status"><span aria-hidden="true">🏷️</span><b>Sale on now!</b><small>Look for the red tags</small></div>
       )}
+      {/* the shop */}
+      <div className="av-tabs" role="tablist" aria-label="Shop">
+        {TABS.map((x) => (
+          <button key={x.kind} role="tab" aria-selected={!nameTab && !powerTab && tab === x.kind} className={`av-tab${!nameTab && !powerTab && tab === x.kind ? " on" : ""}`} onClick={() => { setTab(x.kind); setNameTab(false); setPowerTab(false); setSel(null); }}>
+            <span className="av-tab-ico" aria-hidden="true">{x.icon}</span>
+            <b>{x.label}</b>
+            <small>{owned(x.kind)}/{sorted[x.kind].length}</small>
+            {newIn(x.kind) > 0 && <i className="red-dot" aria-label={`${newIn(x.kind)} new`} />}
+          </button>
+        ))}
+        {p.name_styles && (
+          <button role="tab" aria-selected={nameTab && !powerTab} className={`av-tab${nameTab && !powerTab ? " on" : ""}`} onClick={() => { setNameTab(true); setPowerTab(false); setSel(null); }}>
+            <span className="av-tab-ico" aria-hidden="true">✨</span>
+            <b>Name style</b>
+            <small>{p.name_styles.filter((x) => x.owned).length}/{p.name_styles.length}</small>
+            {newIn("name") > 0 && <i className="red-dot" aria-label={`${newIn("name")} new`} />}
+          </button>
+        )}
+        {(p.streak_info || p.saver_price !== undefined) && (
+          <button role="tab" aria-selected={powerTab} className={`av-tab pu-tab${powerTab ? " on" : ""}`} onClick={() => { setPowerTab(true); setSel(null); }}>
+            <span className="av-tab-ico" aria-hidden="true">⚡</span>
+            <b>Power-ups</b>
+            <small>{(p.streak_info?.freezes ?? 0) + (p.savers ?? 0)} owned</small>
+          </button>
+        )}
+      </div>
+      {powerTab && <>
       {(p.streak_info || p.saver_price !== undefined) && (
         <section className="pu" aria-label="Power-ups">
-          <h3 className="pu-h">⚡ Power-ups</h3>
+          <p className="pu-intro">Power-ups protect your streak and your tasks. Buy them now, they wait until you need them.</p>
           <div className="pu-grid">
             {p.streak_info && (() => { const si = p.streak_info, full = si.freezes >= si.freeze_max; return (
               <div className="pu-card pu-freeze">
@@ -206,28 +232,13 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
           </div>
         </section>
       )}
+      </>}
+      {!powerTab && !nameTab && tab === "avatar" && <>
+      {p.goals?.some((g) => g.key) ? <GoalLadder compact goals={p.goals} balance={p.gems.balance} onChange={() => setPicking(true)} onBuy={(key) => { const it = p.avatars.find((x) => x.key === key); if (it) void buy("avatar", it); }} />
+        : <button className="gl-hint" onClick={() => setPicking(true)}>🎯 <b>Pick your goals</b>: a picture to save for in each rarity</button>}
+      </>}
 
-      {/* the shop */}
-      <div className="av-tabs" role="tablist" aria-label="Shop">
-        {TABS.map((x) => (
-          <button key={x.kind} role="tab" aria-selected={!nameTab && tab === x.kind} className={`av-tab${!nameTab && tab === x.kind ? " on" : ""}`} onClick={() => { setTab(x.kind); setNameTab(false); setSel(null); }}>
-            <span className="av-tab-ico" aria-hidden="true">{x.icon}</span>
-            <b>{x.label}</b>
-            <small>{owned(x.kind)}/{sorted[x.kind].length}</small>
-            {newIn(x.kind) > 0 && <i className="red-dot" aria-label={`${newIn(x.kind)} new`} />}
-          </button>
-        ))}
-        {p.name_styles && (
-          <button role="tab" aria-selected={nameTab} className={`av-tab${nameTab ? " on" : ""}`} onClick={() => { setNameTab(true); setSel(null); }}>
-            <span className="av-tab-ico" aria-hidden="true">✨</span>
-            <b>Name style</b>
-            <small>{p.name_styles.filter((x) => x.owned).length}/{p.name_styles.length}</small>
-            {newIn("name") > 0 && <i className="red-dot" aria-label={`${newIn("name")} new`} />}
-          </button>
-        )}
-      </div>
-
-      {guide && tab === "avatar" && (
+      {guide && tab === "avatar" && !nameTab && !powerTab && (
         <div className="av-guide" role="status">
           <span className="av-guide-hand" aria-hidden="true">👇</span>
           <p>{sel?.kind === "avatar" && sel.item.available ? <>Nice pick! Now press <b>Wear it</b> ✨</>
@@ -235,8 +246,8 @@ export default function ProfilePage({ info }: { info: TodayInfo | null }) {
           <button aria-label="Close" onClick={() => setGuide(false)}>✕</button>
         </div>
       )}
-      {nameTab && p.name_styles && <NameStudio p={p} setP={setP} setToast={setToast} setError={setError} fresh={fresh} />}
-      {!nameTab && <section className={`av-shelf ${tab}${guide && tab === "avatar" ? " guiding" : ""}`}>
+      {!powerTab && nameTab && p.name_styles && <NameStudio p={p} setP={setP} setToast={setToast} setError={setError} fresh={fresh} />}
+      {!nameTab && !powerTab && <section className={`av-shelf ${tab}${guide && tab === "avatar" ? " guiding" : ""}`}>
         {tab === "avatar" && (
           <button className={`av-item plain${!mine.avatar ? " on" : ""}`} disabled={shamed} onClick={() => use("avatar", "", "Plain picture")}>
             <span className="av-face">👤</span><span className="av-name">Plain</span>
