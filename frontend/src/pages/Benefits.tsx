@@ -39,6 +39,22 @@ function Stat({ icon, big, label, note, tone = "" }: { icon: React.ReactNode; bi
   );
 }
 
+/** Try a rank's theme on: the whole app changes to it until you stop (or leave the page). */
+function TryTheme({ k, name }: { k: string; name: string }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    const before = document.documentElement.dataset.skin;
+    document.documentElement.dataset.skin = k;
+    return () => { document.documentElement.dataset.skin = before; };
+  }, [on, k]);
+  useEffect(() => { setOn(false); }, [k]);
+  return <>
+    <button className="bx-try" onClick={() => setOn((x) => !x)} aria-pressed={on}>{on ? "Stop" : "👁 Preview"}</button>
+    {on && <div className="bx-trybar" role="status"><span>👁 Previewing the <b>{name}</b> theme</span><button onClick={() => setOn(false)}>Stop</button></div>}
+  </>;
+}
+
 function RankDetail({ t, state, needed, avatar }: { t: Tier; state: "done" | "here" | "ahead" | ""; needed?: number; avatar: string }) {
   const [games, gamesNote] = gameText(t);
   const [mu, muNote] = makeUpText(t);
@@ -76,6 +92,7 @@ function RankDetail({ t, state, needed, avatar }: { t: Tier; state: "done" | "he
               <div className="bx-unlock">
                 <ThemePreview k={t.theme.key} />
                 <div><b>{t.theme.name}</b><small>App theme</small></div>
+                <TryTheme k={t.theme.key} name={t.theme.name} />
               </div>
             )}
           </div>

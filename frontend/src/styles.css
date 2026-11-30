@@ -5071,3 +5071,14 @@ main.band { background: transparent; }
 .page-hero > .av-stage-light, .page-hero > .bx-hero-glow, .page-hero::before { display: none !important; }
 .page-hero > * { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .page-hero::after { animation: none !important; } }
+/* Ranks: try a rank's theme on */
+.bx-unlock > div { flex: 1; min-width: 0; }
+.bx-try { flex: none; padding: 7px 12px; min-height: 0; border-radius: 99px; font-weight: 800; font-size: 13px; background: color-mix(in srgb, var(--tc) 14%, var(--paper)); border: 1px solid color-mix(in srgb, var(--tc) 40%, var(--line)); color: var(--ink); }
+.bx-try[aria-pressed=true] { background: var(--tc); color: #fff; border-color: var(--tc); }
+.bx-trybar { position: fixed; left: 0; right: 0; margin: 0 auto; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 65; width: min(460px, calc(100vw - 20px)); box-sizing: border-box;
+  display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 18px; background: #1d1a17; color: #fff; box-shadow: 0 10px 30px #0005; animation: bt-up .25s cubic-bezier(.2,1.2,.4,1) both; }
+.bx-trybar span { flex: 1; } .bx-trybar button { padding: 8px 16px; min-height: 0; border-radius: 12px; border: 0; font-weight: 800; background: #fff; color: #1d1a17; }
+/* phones: the try-on bars sit above the bottom tab bar */
+@media (max-width: 999px) {
+  main.with-btabs ~ .av-try, .with-btabs .av-try, .with-btabs .bx-trybar { bottom: calc(78px + env(safe-area-inset-bottom)); }
+}
