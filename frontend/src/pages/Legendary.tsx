@@ -13,8 +13,8 @@ import QuestFilm from "./QuestFilm";
 const RULES: [string, string][] = [
   ["⬇️", "Give up your 🔮 Obsidian title and start again at Bronze I."],
   ["✅", "Finish every task and the quest bonus, every single day."],
-  ["⚠️", "One missed day ends the quest. You keep climbing normally, capped at XLIX."],
-  ["👑", "Reach L and you become Legendary, the highest honor of all."],
+  ["⚠️", "One missed day ends the quest. You keep climbing normally, capped at XCIX."],
+  ["👑", "Reach C and you become Legendary, the highest honor of all."],
 ];
 
 /** "Give up Obsidian?" — the last check before the quest starts. */
@@ -34,9 +34,9 @@ function QuestConfirm({ tier, onYes, onNo }: { tier: { key: string; name: string
         <h2 id="qc-title">Give up {tier.name}?</h2>
         <ul className="qc-rules">
           <li><span>⬇️</span><span>Your {tier.name} title is gone. You start again at <b>Bronze I</b>.</span></li>
-          <li><span>✅</span><span>Finish <b>every task and the bonus, every day</b>, all the way to L.</span></li>
+          <li><span>✅</span><span>Finish <b>every task and the bonus, every day</b>, all the way to C.</span></li>
           <li><span>⚠️</span><span><b>One missed day</b> ends the quest.</span></li>
-          <li><span>👑</span><span>Reach L and you become <b>Legendary</b>, the highest honor.</span></li>
+          <li><span>👑</span><span>Reach C and you become <b>Legendary</b>, the highest honor.</span></li>
         </ul>
         <button className="qc-yes" onClick={onYes}>Yes, give up my {tier.name} title and start</button>
         <button className="qc-no" onClick={onNo}>Not now</button>
@@ -61,7 +61,7 @@ function MyQuest({ info, onStart }: { info: QuestInfo; onStart: () => void }) {
         <div className="lq-track-fill" style={{ width: `${pct}%` }} />
         <span className="lq-track-crown" aria-hidden="true">👑</span>
       </div>
-      <p className="lq-track-text"><b>{st.label}</b> of L · {Math.max(0, me.goal - me.level)} to go</p>
+      <p className="lq-track-text"><b>{st.label}</b> of C · {Math.max(0, me.goal - me.level)} to go</p>
     </div>
   );
   if (st.can_start_quest) return (
@@ -73,7 +73,7 @@ function MyQuest({ info, onStart }: { info: QuestInfo; onStart: () => void }) {
   const toObs = Math.max(0, Math.min(100, Math.round((Math.max(0, me.level) / 49) * 100)));
   return (
     <div className="lq-me lq-locked">
-      <div className="lq-me-top"><span className="lq-lock" aria-hidden="true">🔒</span><div><b>Locked until 🔮 Obsidian</b><p>Reach XLIX to unlock the quest. You're at {st.label}.</p></div></div>
+      <div className="lq-me-top"><span className="lq-lock" aria-hidden="true">🔒</span><div><b>Locked until 🔮 Obsidian</b><p>Reach Obsidian (XCIII) to unlock the quest. You're at {st.label}.</p></div></div>
       <div className="lq-track"><div className="lq-track-fill" style={{ width: `${toObs}%` }} /></div>
     </div>
   );

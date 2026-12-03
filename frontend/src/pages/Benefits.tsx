@@ -251,7 +251,7 @@ export default function Benefits({ info }: { info: TodayInfo | null }) {
           <div><b>−1 Honor cut 👺</b><p>A weekday ends with <b>less than half</b> of your tasks done (and no excuse). Tasks made up in time count as done.</p></div>
           <div><b>Excused days</b><p>Write a reason on the day (sick, injury): exercise tasks are excused and nothing is cut.</p></div>
           <div><b>Weekends (Fri &amp; Sat)</b><p>Screen time allowed. Tasks are optional: earn, never lose.</p></div>
-          <div><b><RankIcon rank="legendary" /> Legendary</b><p>From <RankIcon rank="obsidian" /> Obsidian, give up the title, restart at I and finish every task and bonus every day until L. Missing tasks 3 weekdays in a row loses it for good.</p></div>
+          <div><b><RankIcon rank="legendary" /> Legendary</b><p>From <RankIcon rank="obsidian" /> Obsidian, give up the title, restart at I and finish every task and bonus every day until C. Missing tasks 3 weekdays in a row loses it for good.</p></div>
         </div>
         <p className="note">Weeks run Sunday to Saturday. Days change at midnight{info ? `, ${info.rules.timezone} time` : ""}.</p>
       </section>

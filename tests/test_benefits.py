@@ -52,8 +52,8 @@ def _make_up(client, h, m, day, on, keys):
         return put_day(client, h, m, day, done + keys)
 
 
-BASE = {"bronze": 1, "silver": 4, "gold": 8, "platinum": 13, "emerald": 19, "sapphire": 25, "ruby": 32, "diamond": 40,
-        "obsidian": 47}
+BASE = {"bronze": 1, "silver": 7, "gold": 15, "platinum": 25, "emerald": 37, "sapphire": 49, "ruby": 63, "diamond": 79,
+        "obsidian": 93}
 
 
 def _setup(client, db, family, rank, missed_day, missing, today):

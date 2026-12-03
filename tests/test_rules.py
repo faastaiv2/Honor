@@ -10,13 +10,13 @@ MON, TUE, WED, THU, FRI, SAT, SUN = (date(2026, 11, 23) + timedelta(days=i) for 
 
 
 def test_tier_boundaries_match_the_table():
-    expect = {1: "bronze", 3: "bronze", 4: "silver", 7: "silver", 8: "gold", 12: "gold", 13: "platinum", 18: "platinum",
-              19: "emerald", 24: "emerald", 25: "sapphire", 31: "sapphire", 32: "ruby", 39: "ruby",
-              40: "diamond", 46: "diamond", 47: "obsidian", 49: "obsidian", 0: "member", -1: "low", -3: "low"}
+    expect = {1: "bronze", 6: "bronze", 7: "silver", 14: "silver", 15: "gold", 24: "gold", 25: "platinum", 36: "platinum",
+              37: "emerald", 48: "emerald", 49: "sapphire", 62: "sapphire", 63: "ruby", 78: "ruby",
+              79: "diamond", 92: "diamond", 93: "obsidian", 99: "obsidian", 0: "member", -1: "low", -3: "low"}
     for level, key in expect.items():
         assert tier_for(level, False).key == key, level
-    assert tier_for(60, False).key == "obsidian"  # no Legendary without the quest
-    assert tier_for(50, True).key == "legendary"
+    assert tier_for(120, False).key == "obsidian"  # no Legendary without the quest
+    assert tier_for(100, True).key == "legendary"
 
 
 def test_week_starts_on_sunday():
@@ -68,36 +68,36 @@ def run(base, days, quest=(), today=None, start=MON, **kw):
     return simulate(base, logs, {}, list(quest), start, today, 5, **kw)
 
 
-def test_level_is_capped_at_49_without_legendary():
-    p = run(48, [FULL] * 5)
-    assert p.level == 49 and not p.legendary
+def test_level_is_capped_at_99_without_legendary():
+    p = run(98, [FULL] * 5)
+    assert p.level == 99 and not p.legendary
 
 
 def test_quest_restarts_at_one_and_reaches_legendary_when_perfect():
-    p = run(47, [FULL] * 26, quest=[MON])
-    assert p.legendary and p.level >= 50 and p.legendary_since is not None
+    p = run(93, [FULL] * 52, quest=[MON])
+    assert p.legendary and p.level >= 100 and p.legendary_since is not None
 
 
 def test_one_imperfect_day_breaks_the_quest():
-    days = [FULL] * 3 + [[k for k in FULL if k != "bonus"]] + [FULL] * 40
-    p = run(47, days, quest=[MON])
+    days = [FULL] * 3 + [[k for k in FULL if k != "bonus"]] + [FULL] * 80
+    p = run(93, days, quest=[MON])
     assert not p.legendary and p.quest_broken_on == THU and p.quest_start is None
 
 
 def test_a_recorded_quest_start_always_restarts_at_one():
     # Only Obsidian members can start the quest (the server checks when it starts), so a recorded start is trusted:
     # it restarts at I even if a parent's change that same morning is what made them Obsidian.
-    p = run(40, [FULL] * 2, quest=[MON])
+    p = run(80, [FULL] * 2, quest=[MON])
     assert p.level == 5 and p.quest_start == MON
 
 
 def test_legendary_is_lost_after_three_missed_weekdays_and_never_returns():
     start = date(2026, 11, 1)  # a Sunday
-    days = [FULL] * 26 + [[]] * 5 + [FULL] * 30
-    p = run(47, days, quest=[start], start=start)
+    days = [FULL] * 52 + [[]] * 5 + [FULL] * 30
+    p = run(93, days, quest=[start], start=start)
     assert p.banned and not p.legendary and p.demoted_on is not None
-    assert p.level == 49  # climbs back to the Diamond cap, never Legendary again
-    again = run(47, days + [FULL] * 3, quest=[start, start + timedelta(days=70)], start=start)
+    assert p.level == 99  # climbs back to the Obsidian cap, never Legendary again
+    again = run(93, days + [FULL] * 3, quest=[start, start + timedelta(days=100)], start=start)
     assert not again.legendary and again.quest_start is None
 
 
@@ -109,17 +109,17 @@ def test_week_delta_counts_only_this_week():
 
 
 def test_gems_from_tasks_levels_and_ranks():
-    # base 7 (Silver). Monday: all 17 (+1 level: VIII = new Gold rank). The bonus gives no Honor off the quest.
-    p = run(7, [FULL])
+    # base 14 (Silver). Monday: all 17 (+1 level: XV = new Gold rank). The bonus gives no Honor off the quest.
+    p = run(14, [FULL])
     assert p.gems_tasks == 18 * 5
-    assert p.gems_levels == 10 + 100  # VIII, and Gold (100) reached for the first time
-    assert p.best_level == 8 and p.streak == 1
+    assert p.gems_levels == 10 + 100  # XV, and Gold (100) reached for the first time
+    assert p.best_level == 15 and p.streak == 1
 
 
 def test_no_gems_twice_for_the_same_level():
     # up 1, down 1 (empty weekday), up 1 again: only levels never reached before pay
-    p = run(12, [FULL, ["mulk"], FULL, FULL])  # Surah Mulk read the night before counts for the next day
-    assert p.level == 14 and p.gems_levels == (10 + 150) + 0 + 0 + 10  # XIII (+Platinum, 150); XIII again (nothing); XIV
+    p = run(24, [FULL, ["mulk"], FULL, FULL])  # Surah Mulk read the night before counts for the next day
+    assert p.level == 26 and p.gems_levels == (10 + 150) + 0 + 0 + 10  # XXV (+Platinum, 150); XXV again (nothing); XXVI
 
 
 def test_streak_skips_weekends_and_resets_on_a_missed_weekday():
@@ -163,8 +163,8 @@ def test_level_never_goes_below_minus_three():
 
 
 def test_quest_prize_and_quest_day_gems_follow_the_settings():
-    base = run(47, [FULL] * 26, quest=[MON])
-    more = run(47, [FULL] * 26, quest=[MON], legendary_gems=50, quest_day_gems=3)
+    base = run(93, [FULL] * 52, quest=[MON])
+    more = run(93, [FULL] * 52, quest=[MON], legendary_gems=50, quest_day_gems=3)
     assert more.legendary and more.gems_levels == base.gems_levels - 1000 + 50 + 3 * more.quest_days
 
 
@@ -209,3 +209,18 @@ def test_a_streak_freeze_saves_one_missed_weekday():
     yes = run(5, days, freezes=[MON])
     assert no.streak < yes.streak and yes.freezes_used == 1 and yes.freezes_left == 0
     assert any(v == "freeze" for v in yes.streak_days.values())
+
+
+def test_switch_to_the_new_scale_keeps_everyone_at_their_rank(monkeypatch):
+    """On the switch day every level doubles (Legendary moved from L to C): same rank, no extra gems, history intact."""
+    import app.tiers as tiers
+    monkeypatch.setattr(tiers, "RESCALE_DAY", MON + timedelta(days=2))  # Wednesday
+    p = run(10, [FULL, FULL])  # Mon and Tue on the old scale: 10 -> 12 (old Gold); "today" is Wednesday, the switch
+    before = run(10, [FULL, FULL, FULL])  # Wed is the first day on the new scale
+    monkeypatch.setattr(tiers, "RESCALE_DAY", date(2000, 1, 1))
+    assert p.level == 24 and tiers.tier_for(24, False).key == "gold"  # 12 (old Gold) shows as 24 (Gold) from the switch on
+    # 12 doubles to 24 (still Gold), then Wednesday's +1 makes 25 (Platinum on the new scale)
+    assert before.level == 25 and tiers.tier_for(24, False).key == "gold"
+    assert before.history[MON + timedelta(days=2)] == 1  # the doubling isn't counted as a gain
+    # gems: XI and XII paid on the old scale (10 each), then only XXV (+ Platinum) after the switch: no gems for the jump
+    assert before.gems_levels == 10 + 10 + 10 + 150

@@ -79,7 +79,7 @@ export default function QuestFilm({ name, onClose, preview = false }: { name: st
     // Act 4 (15.2s): the fall. Bronze I rises from the embers.
     at(15200, () => { setAct(4); e.emit("ember", 34, 4000, BRONZE); e.burst("crystal", 60, PURPLE); });
     at(16400, () => e.burst("ring", 30, BRONZE));
-    // Act 5 (19.6s): the road. Fifty levels of light climb to the Legendary crest.
+    // Act 5 (19.6s): the road. A hundred levels of light climb to the Legendary crest.
     at(19600, () => { setAct(5); e.emit("gold", 120, 4600, GOLDS); e.emit("streak", 3, 4600, ["#fff2b8"]); });
     // Act 6 (24.6s): the ascension. The crest descends in a storm of gold.
     at(24600, () => { setAct(6); quake(1); e.burst("ring", 60, GOLDS); e.burst("sparkle", 260, GOLDS); e.emit("gold", 160, 3600, GOLDS); });
@@ -136,19 +136,19 @@ export default function QuestFilm({ name, onClose, preview = false }: { name: st
           <p className="qf-pro p1">Some choose comfort.</p>
           <p className="qf-pro p2">A few choose <b>legend</b>.</p>
           <div className="qf-levels" aria-hidden="true">
-            {["I", "V", "X", "XV", "XX", "XXV", "XXX", "XXXV", "XL", "XLV", "L"].map((n, i) => (
+            {["I", "X", "XX", "XXX", "XL", "L", "LX", "LXX", "LXXX", "XC", "C"].map((n, i) => (
               <span key={n} style={{ bottom: `${6 + i * 7.2}%`, fontSize: `${30 - i * 1.7}px`, animationDelay: `${0.3 + i * 0.32}s` }}>{n}</span>
             ))}
           </div>
-          <p className="qf-line l1">{name}, you stand at the summit: <b>Obsidian · XLIX</b></p>
+          <p className="qf-line l1">{name}, you stand at the summit: <b>Obsidian · XCIX</b></p>
           <p className="qf-line l2">…and you give it all up.</p>
           <p className="qf-line l3">Back to <b>Bronze I</b>.</p>
-          <p className="qf-line l5">Fifty levels. Every task. Every bonus. <b>Every day.</b></p>
+          <p className="qf-line l5">A hundred levels. Every task. Every bonus. <b>Every day.</b></p>
           <p className="qf-line l4">The road to Legend begins.</p>
           <div className="qf-title" aria-label={TITLE}>
             {TITLE.split("").map((ch, i) => <span key={i} style={{ animationDelay: `${0.25 + i * 0.07}s` }}>{ch === " " ? " " : ch}</span>)}
           </div>
-          <p className="qf-oath">Every task · every bonus · every day · until <b>L</b></p>
+          <p className="qf-oath">Every task · every bonus · every day · until <b>C</b></p>
         </div>
       )}
 

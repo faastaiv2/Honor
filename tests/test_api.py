@@ -54,8 +54,8 @@ def test_member_marks_own_day_and_scores(client, family, db):
         board = client.get("/api/board/leaderboard", headers=h).json()
     rows = board["rows"]
     alpha = next(r for r in rows if r["member"]["name"] == "Alpha")
-    # base 10; 22 and 23 Nov were empty weekdays: -1 each; today's +1 arrives at midnight
-    assert alpha["level"] == 10 - 2 and alpha["pending"] == 1 and alpha["is_me"]
+    # base 17; 22 and 23 Nov were empty weekdays: -1 each; today's +1 arrives at midnight
+    assert alpha["level"] == 17 - 2 and alpha["pending"] == 1 and alpha["is_me"]
     assert alpha["tier"]["name"] == "Gold" and alpha["week_delta"] == -2
     assert rows[0]["member"]["name"] == "Sierra" and rows[0]["rank"] == 1
     assert board["week"] == {"number": 1, "start": "2026-11-22", "days_left": 4}  # scoring began 22 Nov
@@ -158,7 +158,7 @@ def put_day(client, h, member, day, tasks, excuse=""):
 
 def test_makeup_depends_on_rank(client, family, db):
     """Bravo (Good Honor) may make up 1 task the next day; Sierra (Highest Honor) 2."""
-    family["B"].base_honor, family["S"].base_honor = 7, 28  # after Sun/Mon cuts: V (Good) and XXVI (Highest)
+    family["B"].base_honor, family["S"].base_honor = 13, 56  # after Sun/Mon cuts: XI (Silver) and LIV (Sapphire)
     db.commit()
     mon, tue = date(2026, 11, 23), TODAY
     hb, hs = auth(client, family["B"]), auth(client, family["S"])
@@ -201,7 +201,7 @@ def test_lowest_rank_cannot_make_up(client, family, db):
 
 def test_legendary_quest_flow(client, family, db):
     from app.models import Member
-    m = Member(name="Delta", code="D", base_honor=48, pin_hash=family["A"].pin_hash, created_at=family["A"].created_at)
+    m = Member(name="Delta", code="D", base_honor=94, pin_hash=family["A"].pin_hash, created_at=family["A"].created_at)
     db.add(m)
     db.commit()
     h = auth(client, m)
@@ -210,9 +210,9 @@ def test_legendary_quest_flow(client, family, db):
         assert client.post("/api/board/quest", headers=auth(client, family["B"]), json={"member_id": m.id}).status_code == 403
         lb = client.get("/api/board/leaderboard", headers=h).json()["rows"]
         me = next(r for r in lb if r["is_me"])
-        # 22 & 23 Nov were empty: 48 - 2 = 46 (Supreme), so no quest yet
-        assert me["level"] == 46 and not me["can_start_quest"]
-    m.base_honor = 49
+        # 22 & 23 Nov were empty: 94 - 2 = 92 (Diamond), so no quest yet
+        assert me["level"] == 92 and not me["can_start_quest"]
+    m.base_honor = 97
     db.commit()
     a, b = at_today()
     with a, b:
@@ -438,7 +438,7 @@ def test_rank_up_show_is_owed_once_and_follows_the_member(client, family):
     with a, b:
         first = client.get("/api/board/profile", headers=h).json()
         assert first["celebrate"] is None  # where you start gets no show
-        client.post("/api/admin/adjustments", headers=ha, json={"member_id": family["B"].id, "delta": 6})
+        client.post("/api/admin/adjustments", headers=ha, json={"member_id": family["B"].id, "delta": 7})
         prof = client.get("/api/board/profile", headers=h).json()
         assert prof["tier"]["key"] == "gold"
         assert prof["celebrate"]["tier"] == "gold" and prof["celebrate"]["reward"] >= 0
@@ -447,9 +447,9 @@ def test_rank_up_show_is_owed_once_and_follows_the_member(client, family):
         assert client.post("/api/board/profile/celebrated", headers=h).json()["celebrate"] is None
         assert client.get("/api/board/profile", headers=h).json()["celebrate"] is None
         # Dropping a rank is noted silently; climbing back earns the show again.
-        client.post("/api/admin/adjustments", headers=ha, json={"member_id": family["B"].id, "delta": -6})
+        client.post("/api/admin/adjustments", headers=ha, json={"member_id": family["B"].id, "delta": -7})
         assert client.get("/api/board/profile", headers=h).json()["celebrate"] is None
-        client.post("/api/admin/adjustments", headers=ha, json={"member_id": family["B"].id, "delta": 6})
+        client.post("/api/admin/adjustments", headers=ha, json={"member_id": family["B"].id, "delta": 7})
         assert client.get("/api/board/profile", headers=h).json()["celebrate"]["tier"] == "gold"
 
 
@@ -458,7 +458,7 @@ def test_new_member_climbing_before_first_login_gets_the_show(client, family):
     a, b = at_today()
     with a, b:
         m = client.post("/api/admin/members", headers=ha, json={"name": "Tango", "pin": "1234", "base_honor": 2}).json()
-        client.post("/api/admin/adjustments", headers=ha, json={"member_id": m["id"], "delta": 3})
+        client.post("/api/admin/adjustments", headers=ha, json={"member_id": m["id"], "delta": 6})
         tok = client.post("/api/auth/member", json={"member_id": m["id"], "pin": "1234"}).json()["token"]
         prof = client.get("/api/board/profile", headers={"Authorization": "Bearer " + tok}).json()
     assert prof["tier"]["key"] == "silver" and prof["celebrate"]["tier"] == "silver"
@@ -571,10 +571,10 @@ def test_oath_needs_i_swear_and_the_tour_is_remembered(client, family):
 
 def test_quest_resets_to_one_even_after_a_parent_raised_them_today(client, family, db):
     ha = auth(client, admin=True)
-    m = family["B"]  # Bravo, base 5
+    m = family["B"]  # Bravo, base 10
     a, b = at_today()
     with a, b, patch("app.routers.admin.today_for", return_value=TODAY):
-        client.post("/api/admin/adjustments", headers=ha, json={"member_id": m.id, "delta": 44, "note": "to Obsidian"})
+        client.post("/api/admin/adjustments", headers=ha, json={"member_id": m.id, "delta": 85, "note": "to Obsidian"})
         from app.models import Adjustment
         for adj in db.query(Adjustment).all():  # made this morning (the test clock is fixed on TODAY)
             adj.created_at = datetime(TODAY.year, TODAY.month, TODAY.day, 9, tzinfo=timezone.utc)
@@ -636,9 +636,9 @@ def test_same_level_earlier_finisher_ranks_higher(client, family, db):
     with a, b, patch("app.routers.admin.today_for", return_value=TODAY):
         for code in ("A", "B", "S"):
             mulk_last_night(db, family[code])
-        # Make Bravo and Sierra level with Alpha (base 10, 26 -> 5, 26).
-        client.patch(f"/api/admin/members/{family['B'].id}", headers=ha, json={"base_honor": 10})
-        client.patch(f"/api/admin/members/{family['S'].id}", headers=ha, json={"base_honor": 10})
+        # Make Bravo and Sierra level with Alpha (base 17).
+        client.patch(f"/api/admin/members/{family['B'].id}", headers=ha, json={"base_honor": 17})
+        client.patch(f"/api/admin/members/{family['S'].id}", headers=ha, json={"base_honor": 17})
         rows = client.get("/api/board/leaderboard", headers=ha).json()["rows"]
         assert sorted(r["rank"] for r in rows) == [1, 2, 3]  # nobody shares a place
         put_day(client, auth(client, family["S"]), family["S"], TODAY, ALL)  # Sierra finishes first
@@ -1436,7 +1436,7 @@ def test_quest_info_shows_prize_tasks_and_people(client, family):
     client.put("/api/admin/settings", headers=ha, json={"legendary_gems": 700})
     client.patch("/api/admin/tasks/push", headers=ha, json={"quest_number": 88})
     r = client.get("/api/board/quest-info", headers=h).json()
-    assert r["prize"] == 700 and r["goal"] == 50 and r["me"]["goal"] == 50
+    assert r["prize"] == 700 and r["goal"] == 100 and r["me"]["goal"] == 100
     assert any("88" in t["label"] for t in r["tasks"] if t["key"] == "push")
     assert client.get("/api/board/quest-info", headers=ha).json()["me"] is None
 

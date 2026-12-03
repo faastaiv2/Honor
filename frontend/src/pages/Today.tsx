@@ -35,13 +35,13 @@ function Perks({ view, canAct }: { view: DayView; canAct: boolean }) {
         <div>
           <b>{st.tier.name} · {st.label}</b>
           <div className="note" style={{ margin: 0 }}>
-            {st.next ? <>{st.next.needed} more to <RankIcon rank={st.next.name} /> {st.next.name}</> : st.legendary ? "The highest honor" : st.tier.key === "obsidian" ? "XLIX is the top without the Legendary quest" : ""}
+            {st.next ? <>{st.next.needed} more to <RankIcon rank={st.next.name} /> {st.next.name}</> : st.legendary ? "The highest honor" : st.tier.key === "obsidian" ? "XCIX is the top without the Legendary quest" : ""}
           </div>
         </div>
       </div>
       <p><span aria-hidden="true">🎮</span> {st.tier.games}</p>
       <p><span aria-hidden="true">🎁</span> {st.tier.benefits}</p>
-      {st.quest.active && <p className="quest"><RankIcon rank="legendary" /> Legendary quest, day {st.quest.days + 1}: finish every task <b>and</b> the bonus every day until L.</p>}
+      {st.quest.active && <p className="quest"><RankIcon rank="legendary" /> Legendary quest, day {st.quest.days + 1}: finish every task <b>and</b> the bonus every day until C.</p>}
       {st.quest.broken_on && !st.quest.active && st.tier.key !== "bronze" && <p className="note">The last Legendary quest ended on {fmt(st.quest.broken_on, { day: "numeric", month: "short" })}.</p>}
       {st.banned && <p className="note">Legendary Honor was lost and cannot be received again.</p>}
       {(st.can_start_quest || st.quest.active) && canAct && (

@@ -177,7 +177,7 @@ export default function Animations({ info }: { info: TodayInfo | null }) {
       {error && <p className="err banner" role="alert">{error}</p>}
 
       {card(<RankIcon rank="legendary" size={44} />, "Legendary quest film",
-        "35 seconds: giving up Obsidian, the shatter, the road to L, then the To Be a Legend award.",
+        "35 seconds: giving up Obsidian, the shatter, the road to C, then the To Be a Legend award.",
         () => setPreview({ kind: "quest" }),
         <>{slot("quest-music", "Music", "Plays through the whole film, fading in and out")}
           {slot("quest-thunder", "Thunder", "Plays once, at the second you choose in ⚙ (“Starts at”)")}

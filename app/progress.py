@@ -1,10 +1,10 @@
 """Walk a member's days in order and work out their level, Legendary status and quest.
 
 Rules (from the family's Honor rules):
-- Without Legendary the highest level is XLIX (🔮 Obsidian).
+- Without Legendary the highest level is XCIX (🔮 Obsidian).
 - To earn 👑 Legendary an 🔮 Obsidian member gives up the title, restarts at I (🥉 Bronze),
   and must finish every task and the bonus on every single day until reaching L.
-  One imperfect day breaks the quest: they keep climbing normally, capped at XLIX again.
+  One imperfect day breaks the quest: they keep climbing normally, capped at XCIX again.
 - A Legendary member who does not complete their tasks on 3 days in a row (weekdays; the weekend
   is optional) is demoted to 🔮 Obsidian (XLVII) and can never receive Legendary again.
 
@@ -18,15 +18,17 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 from app import scoring
+import app.tiers as _tiers
 from app.tiers import (FULL_DAY_PAID, FULL_DAY_UNTIL, CAP_WITHOUT_LEGENDARY, GEMS_FOR_FULL_DAY, GEMS_FOR_LEGENDARY, GEMS_NEW_RATES_FROM, GEMS_PER_LEVEL,
-                       GEMS_PER_TASK, GEMS_PER_TASK_BEFORE, RANK_GEMS, LEGENDARY_LEVEL, LOW_FLOOR, OBSIDIAN_FLOOR, tier_for)
+                       GEMS_PER_TASK, GEMS_PER_TASK_BEFORE, RANK_GEMS, LEGENDARY_LEVEL, LOW_FLOOR, OBSIDIAN_FLOOR, tier_for,
+                       RESCALE_DAY, OLD_LEGENDARY_LEVEL, OLD_OBSIDIAN_FLOOR, OLD_CAP, on_old_scale)
 
 
 _GEM_KEYS = set(scoring.REQUIRED) | {"bonus"}
 
 
 def _ranks_upto(level: int) -> list[str]:
-    return [] if level < 1 else list(dict.fromkeys(tier_for(lv, False).key for lv in range(1, min(level, 49) + 1)))
+    return [] if level < 1 else list(dict.fromkeys(tier_for(lv, False).key for lv in range(1, min(level, CAP_WITHOUT_LEGENDARY) + 1)))
 
 
 @dataclass
@@ -81,13 +83,20 @@ def simulate(base: int, logs: dict[date, tuple[list, str]], adjustments: dict[da
     fz_i = 0
     starts = set(quest_starts)
     p.level += sum(v for d, v in adjustments.items() if d < score_from)
-    p.level = max(LOW_FLOOR, min(p.level, CAP_WITHOUT_LEGENDARY))
+    p.level = max(LOW_FLOOR, min(p.level, OLD_CAP if score_from < _tiers.RESCALE_DAY else CAP_WITHOUT_LEGENDARY))
     quest_active = False
     misses = 0
     gem_keys = ({t.key for t in tasks} | {"bonus"}) if tasks is not None else _GEM_KEYS
     best = p.level
-    reached = {t for t in _ranks_upto(best)}
+    reached = {t for t in _ranks_upto(on_old_scale(best, score_from))}  # (a start before the switch is on the old scale)
     for d in scoring.date_range(score_from, today):
+        old = d < _tiers.RESCALE_DAY  # before the switch: the old scale (Legendary at L)
+        cap, legend_at, obs_floor = (OLD_CAP, OLD_LEGENDARY_LEVEL, OLD_OBSIDIAN_FLOOR) if old else (CAP_WITHOUT_LEGENDARY, LEGENDARY_LEVEL, OBSIDIAN_FLOOR)
+        if d == _tiers.RESCALE_DAY and d > score_from:  # the switch: levels double, same rank, no extra level gems
+            if p.level > 0:
+                p.level *= 2
+            if best > 0:
+                best *= 2
         if d in starts and not p.legendary and not p.banned:  # checked when the quest was started
             p.level = 1
             quest_active, p.quest_start, p.quest_broken_on, p.quest_days = True, d, None, 0
@@ -97,7 +106,7 @@ def simulate(base: int, logs: dict[date, tuple[list, str]], adjustments: dict[da
         prev = logs.get(d - timedelta(days=1), ([], ""))[0]
         # Tasks are set by the highest rank reached so far (they don't get easier after a fall).
         # On the Legendary quest (and once Legendary) tasks are set as for the Legendary rank.
-        r_i = scoring.RANK_ORDER.index("legendary") if p.legendary or quest_active else max(1, scoring.rank_index(tier_for(min(best, CAP_WITHOUT_LEGENDARY), False).key))
+        r_i = scoring.RANK_ORDER.index("legendary") if p.legendary or quest_active else max(1, scoring.rank_index(tier_for(on_old_scale(min(best, cap), d), False).key))
         p.day_rank[d] = r_i
         if quest_active:
             p.quest_days_on.add(d)
@@ -140,7 +149,7 @@ def simulate(base: int, logs: dict[date, tuple[list, str]], adjustments: dict[da
                 p.gems_levels += quest_day_gems
             else:
                 quest_active, p.quest_broken_on, p.quest_start = False, d, None
-        if quest_active and p.level >= LEGENDARY_LEVEL and perfect:
+        if quest_active and p.level >= legend_at and perfect:
             p.legendary, p.legendary_since, quest_active, p.quest_start = True, d, False, None
             p.gems_levels += legendary_gems
 
@@ -148,14 +157,14 @@ def simulate(base: int, logs: dict[date, tuple[list, str]], adjustments: dict[da
             misses = 0 if s.gain else misses + 1
             if misses >= 3:
                 p.legendary, p.banned, p.demoted_on = False, True, d
-                p.level = OBSIDIAN_FLOOR
+                p.level = obs_floor
                 misses = 0
         if not p.legendary:
-            p.level = min(p.level, CAP_WITHOUT_LEGENDARY)
+            p.level = min(p.level, cap)
         if p.level > best:  # rewards for new levels and ranks, once each
             for lvl in range(best + 1, p.level + 1):
                 p.gems_levels += GEMS_PER_LEVEL
-                rank = tier_for(min(lvl, CAP_WITHOUT_LEGENDARY), False).key
+                rank = tier_for(on_old_scale(min(lvl, cap), d), False).key
                 if rank not in reached:
                     reached.add(rank)
                     p.gems_levels += RANK_GEMS[rank]

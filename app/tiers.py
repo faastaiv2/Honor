@@ -14,9 +14,13 @@ from datetime import date
 
 WED, THU = 2, 3
 
-LEGENDARY_LEVEL = 50
-OBSIDIAN_FLOOR = 47  # the top rank below Legendary (XLVII–XLIX)
-CAP_WITHOUT_LEGENDARY = 49
+LEGENDARY_LEVEL = 100
+OBSIDIAN_FLOOR = 93  # the top rank below Legendary (XCIII–XCIX)
+CAP_WITHOUT_LEGENDARY = 99
+# On this day the scale doubled (Legendary moved from L to C). Days before it are worked out on the old scale, and at
+# the start of it every level above 0 doubles, so each member stays at exactly the rank they had.
+RESCALE_DAY = date(2026, 12, 2)
+OLD_LEGENDARY_LEVEL, OLD_OBSIDIAN_FLOOR, OLD_CAP = 50, 47, 49
 
 
 @dataclass(frozen=True)
@@ -39,30 +43,30 @@ class Tier:
 TIERS: list[Tier] = [
     Tier("low", -10**6, -1, "👺", "Low Honor", "#b4322a", "0 mins", "None"),
     Tier("member", 0, 0, "🛡️", "Member", "#ffffff", "0 mins", "None"),  # where new members start
-    Tier("bronze", 1, 3, "🥉", "Bronze", "#b0703a", "0 mins / week (after finishing tasks)", "None"),
-    Tier("silver", 4, 7, "🥈", "Silver", "#8a97a3", "10 mins / Sunday (after finishing tasks)",
+    Tier("bronze", 1, 6, "🥉", "Bronze", "#b0703a", "0 mins / week (after finishing tasks)", "None"),
+    Tier("silver", 7, 14, "🥈", "Silver", "#8a97a3", "10 mins / Sunday (after finishing tasks)",
          "Can miss up to 1 task and make up next day", next_day=1),
-    Tier("gold", 8, 12, "🥇", "Gold", "#d4a017", "15 mins / Sunday (after finishing tasks)",
+    Tier("gold", 15, 24, "🥇", "Gold", "#d4a017", "15 mins / Sunday (after finishing tasks)",
          "Can miss up to 1 task and make up next day", next_day=1),
-    Tier("platinum", 13, 18, "💠", "Platinum", "#5f9eb0", "20 mins / Sunday (after finishing tasks)",
+    Tier("platinum", 25, 36, "💠", "Platinum", "#5f9eb0", "20 mins / Sunday (after finishing tasks)",
          "Can miss up to 1 task and make up next day + miss a task on Thursday and make up on Fri or Sat",
          next_day=1, mid_days=(THU,), mid_cap=1),
-    Tier("emerald", 19, 24, "🍀", "Emerald", "#1e9e6a", "25 mins / Sunday + Monday (after finishing tasks)",
+    Tier("emerald", 37, 48, "🍀", "Emerald", "#1e9e6a", "25 mins / Sunday + Monday (after finishing tasks)",
          "Can miss up to 1 task and make up next day + miss a task on Thursday and make up on Fri or Sat",
          next_day=1, mid_days=(THU,), mid_cap=1),
-    Tier("sapphire", 25, 31, "🔷", "Sapphire", "#1f5fbf", "30 mins / Sunday + Monday (after finishing tasks)",
+    Tier("sapphire", 49, 62, "🔷", "Sapphire", "#1f5fbf", "30 mins / Sunday + Monday (after finishing tasks)",
          "Can miss up to 2 tasks and make up next day + miss a task on Thursday and make up on Fri or Sat",
          next_day=2, mid_days=(THU,), mid_cap=1),
-    Tier("ruby", 32, 39, "♦️", "Ruby", "#c0294a", "40 mins / Sunday + Monday + Tuesday (after finishing tasks)",
+    Tier("ruby", 63, 78, "♦️", "Ruby", "#c0294a", "40 mins / Sunday + Monday + Tuesday (after finishing tasks)",
          "Can miss up to 2 tasks and make up next day + miss a task on Thursday and make up on Fri or Sat",
          next_day=2, mid_days=(THU,), mid_cap=1),
-    Tier("diamond", 40, 46, "💎", "Diamond", "#3ba7cf", "50 mins / Sunday + Monday + Tuesday (after finishing tasks)",
+    Tier("diamond", 79, 92, "💎", "Diamond", "#3ba7cf", "50 mins / Sunday + Monday + Tuesday (after finishing tasks)",
          "Can miss up to 2 tasks and make up next day + miss a task on Wed or Thursday and make up on Fri or Sat",
          next_day=2, mid_days=(WED, THU), mid_cap=1),
-    Tier("obsidian", 47, 49, "🔮", "Obsidian", "#3a2c52", "60 mins / Sunday + Monday + Tuesday (after finishing tasks)",
+    Tier("obsidian", 93, 99, "🔮", "Obsidian", "#3a2c52", "60 mins / Sunday + Monday + Tuesday (after finishing tasks)",
          "Can miss up to 3 tasks and make up next day + miss up to 2 tasks on Wed and Thu and make up on Fri and Sat",
          next_day=3, mid_days=(WED, THU), mid_cap=2, mid_each=True),
-    Tier("legendary", 50, None, "👑", "Legendary", "#b8860b", "Unlimited / day (before finishing tasks, anytime)",
+    Tier("legendary", 100, None, "👑", "Legendary", "#b8860b", "Unlimited / day (before finishing tasks, anytime)",
          "Can miss up to 15 tasks a week and make up on the weekend or any day", weekly_any=15),
 ]
 BY_KEY = {t.key: t for t in TIERS}
@@ -73,6 +77,11 @@ SHAME_AVATAR, SHAME_FRAME = "👹", "shame"  # locked on while a member is on th
 def shown_look(avatar: str, frame: str, tier_key: str) -> tuple[str, str]:
     """The picture and frame others see: on the Pillar of Shame they are locked to the ogre and the shame ring."""
     return (SHAME_AVATAR, SHAME_FRAME) if tier_key == "low" else (avatar, frame)
+
+
+def on_old_scale(level: int, d: date) -> int:
+    """A level from a day before the switch, put on today's scale (so its rank is looked up right)."""
+    return level * 2 if d < RESCALE_DAY and level > 0 else level
 
 
 def tier_for(level: int, legendary: bool) -> Tier:

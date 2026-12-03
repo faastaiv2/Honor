@@ -17,6 +17,14 @@ from app.ratelimit import login_limiter  # noqa: E402
 from app.security import hash_secret  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _new_scale(monkeypatch):
+    """The tests check today's scale (Legendary at C): the switch from the old scale is put long before their dates."""
+    import datetime as _dt
+    import app.tiers as tiers
+    monkeypatch.setattr(tiers, "RESCALE_DAY", _dt.date(2000, 1, 1))
+
+
 @pytest.fixture()
 def db():
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
@@ -48,7 +56,7 @@ def family(db):
     db.add(Admin(email="parent@example.com", name="Parent", password_hash=hash_secret("parent-password-1")))
     joined = datetime(2026, 11, 1, tzinfo=timezone.utc)  # long before the test days
     ms = [Member(name=n, code=c, base_honor=b, sort_order=i, pin_hash=hash_secret("1234"), created_at=joined)
-          for i, (n, c, b) in enumerate([("Alpha", "A", 10), ("Bravo", "B", 5), ("Sierra", "S", 26)])]
+          for i, (n, c, b) in enumerate([("Alpha", "A", 17), ("Bravo", "B", 10), ("Sierra", "S", 52)])]
     db.add_all(ms)
     db.commit()
     return {m.code: m for m in ms}
