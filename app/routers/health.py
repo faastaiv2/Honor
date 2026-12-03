@@ -25,6 +25,13 @@ def health() -> dict:
         out["database"] = "ok"
     except Exception as e:  # report the kind of failure only, never the address
         out["database"] = f"cannot connect ({type(e).__name__})"
+        try:  # which kinds of address the database host has from here (counts only, no names)
+            import socket
+            host = engine.url.host or ""
+            fams = {a[0] for a in socket.getaddrinfo(host, 5432, 0, socket.SOCK_STREAM)} if host and not host.startswith("/") else set()
+            out["database_route"] = {"ipv4": socket.AF_INET in fams, "ipv6": socket.AF_INET6 in fams}
+        except Exception as e2:  # noqa: BLE001
+            out["database_route"] = f"lookup failed ({type(e2).__name__})"
     out["setup"] = "done" if _state["ready"] else "not done yet"
     if STARTUP_PROBLEMS:
         out["status"] = "needs setup"

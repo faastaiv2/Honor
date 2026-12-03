@@ -28,6 +28,9 @@ def run_migrations_online() -> None:
     connect_args = {} if url.startswith("sqlite") else {"prepare_threshold": None, "connect_timeout": 15}
     connectable = engine_from_config(config.get_section(config.config_ini_section, {}), prefix="sqlalchemy.",
                                      poolclass=pool.NullPool, connect_args=connect_args)
+    if not url.startswith("sqlite"):
+        from app.db import prefer_ipv4
+        prefer_ipv4(connectable)  # the same IPv4 route as the app (see app/db.py)
     with connectable.connect() as connection:
         context.configure(connection=connection, target_metadata=target_metadata, render_as_batch=True)
         with context.begin_transaction():

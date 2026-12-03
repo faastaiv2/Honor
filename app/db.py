@@ -18,24 +18,28 @@ engine = create_engine(settings.database_url, connect_args=_connect_args, pool_p
     create_engine(settings.database_url, connect_args=_connect_args, pool_pre_ping=True)
 
 
-if not settings.database_url.startswith("sqlite"):
+
+def prefer_ipv4(eng) -> None:
+    """Connect over IPv4. The database host can also answer with an IPv6 address, which Vercel's servers can't
+    reach ("Cannot assign requested address"). The host name is still used for TLS, so only the route changes."""
     import socket
 
     from sqlalchemy import event
 
-    @event.listens_for(engine, "do_connect")
-    def _prefer_ipv4(dialect, conn_rec, cargs, cparams):  # noqa: ARG001
-        """Connect over IPv4. The database host can also answer with an IPv6 address, which Vercel's servers can't
-        reach ("Cannot assign requested address"). The host name is still used for TLS, so this is only the route."""
-        host = engine.url.host
+    @event.listens_for(eng, "do_connect")
+    def _ipv4(dialect, conn_rec, cargs, cparams):  # noqa: ARG001
+        host = cparams.get("host") or eng.url.host
         if not host or host.startswith("/") or host in ("localhost", "127.0.0.1") or "hostaddr" in cparams:
             return
         try:
-            ip = socket.getaddrinfo(host, engine.url.port or 5432, socket.AF_INET, socket.SOCK_STREAM)[0][4][0]
+            ip = socket.getaddrinfo(host, eng.url.port or 5432, socket.AF_INET, socket.SOCK_STREAM)[0][4][0]
         except OSError:
             return  # no IPv4 address found: leave it to the normal lookup
         cparams["hostaddr"] = ip
 
+
+if not settings.database_url.startswith("sqlite"):
+    prefer_ipv4(engine)
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
