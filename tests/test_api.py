@@ -484,8 +484,10 @@ def test_special_period_pauses_and_shrinks_tasks(client, family, db):
                         "end": (TODAY + timedelta(days=29)).isoformat(), "off": ["lap", "jj"], "numbers": {"push": 5}})
         assert r.status_code == 201, r.text
         view = client.get(f"/api/board/day?member_id={family['A'].id}", headers=h).json()
-        keys = [t["key"] for g in view["groups"] for t in g["tasks"]]
+        keys = [t["key"] for g in view["groups"] for t in g["tasks"] if not t.get("paused")]
+        paused = {t["key"]: t["paused"] for g in view["groups"] for t in g["tasks"] if t.get("paused")}
         assert "lap" not in keys and "jj" not in keys and view["score"]["of"] == 15
+        assert set(paused) == {"lap", "jj"} and all(paused.values())  # shown crossed out, with the period's name
         push = next(t for g in view["groups"] for t in g["tasks"] if t["key"] == "push")
         assert push["label"].startswith("5 ") and view["periods"][0]["name"] == "Ramadan"
         done = [k for k in ALL if k not in ("lap", "jj")]
@@ -504,7 +506,7 @@ def test_special_period_for_chosen_members_only(client, family, db):
         r = client.post("/api/admin/periods", headers=ha, json={"name": "Sick week", "start": TODAY.isoformat(),
                         "end": TODAY.isoformat(), "off": ["lap"], "members": [family["A"].id]})
         assert r.status_code == 201 and r.json()["members"] == [family["A"].id]
-        keys = lambda m: [t["key"] for g in client.get(f"/api/board/day?member_id={m.id}", headers=ha).json()["groups"] for t in g["tasks"]]
+        keys = lambda m: [t["key"] for g in client.get(f"/api/board/day?member_id={m.id}", headers=ha).json()["groups"] for t in g["tasks"] if not t.get("paused")]
         assert "lap" not in keys(family["A"]) and "lap" in keys(family["B"])
         assert client.post("/api/admin/periods", headers=ha, json={"name": "x", "start": TODAY.isoformat(),
                            "end": TODAY.isoformat(), "off": ["lap"], "members": ["nobody"]}).status_code == 400
@@ -1868,3 +1870,38 @@ def test_zikr_asks_who_or_alone_and_admin_can_reset_an_answer(client, family, db
         v = client.get(f"/api/board/day?member_id={m.id}&date={TODAY}", headers=h).json()
         zikr = next(t for g in v["groups"] for t in g["tasks"] if t["key"] == "zikr")
         assert zikr["note"] == "" and not zikr["done"]
+
+
+def test_weekly_report_and_backup(client, family, db):
+    ha, h = auth(client, admin=True), auth(client, family["A"])
+    assert client.get("/api/admin/report", headers=h).status_code == 403
+    mulk_last_night(db, family["A"])
+    a, b = at_today()
+    with a, b, patch("app.routers.report.today_for", return_value=TODAY):
+        put_day(client, h, family["A"], TODAY, ALL)
+        client.post("/api/board/task-note", headers=h, json={"member_id": family["A"].id, "date": TODAY.isoformat(), "task": "assist", "note": "washed the dishes"})
+        r = client.get(f"/api/admin/report?week={TODAY}", headers=ha).json()
+    assert r["week"]["start"] == "2026-11-22" and r["week"]["end"] == "2026-11-28"
+    alpha = next(x for x in r["members"] if x["member"]["name"] == "Alpha")
+    assert len(alpha["days"]) == 7 and alpha["missed"] == 2  # Sunday and Monday were empty
+    tue = next(x for x in alpha["days"] if x["date"] == TODAY.isoformat())
+    assert tue["notes"]["assist"] == "washed the dishes" and tue["state"] in ("done", "today")
+    bk = client.get("/api/admin/backup", headers=ha)
+    assert bk.status_code == 200 and "attachment" in bk.headers["content-disposition"]
+    tables = bk.json()["tables"]
+    assert any(m["name"] == "Alpha" for m in tables["members"]) and "pin_hash" in tables["members"][0]
+    assert client.get("/api/admin/backup", headers=h).status_code == 403
+
+
+def test_special_period_renames_a_task(client, family, db):
+    ha, h = auth(client, admin=True), auth(client, family["A"])
+    a, b = at_today()
+    with a, b:
+        r = client.post("/api/admin/periods", headers=ha, json={"name": "Ramadan", "start": TODAY.isoformat(), "end": TODAY.isoformat(),
+                                                               "labels": {"fajr": "Fajr + Taraweeh", "jj": "{n} gentle jumping jacks"}})
+        assert r.status_code == 201 and r.json()["labels"]["fajr"] == "Fajr + Taraweeh"
+        view = client.get(f"/api/board/day?member_id={family['A'].id}&date={TODAY}", headers=h).json()
+        labels = {t["key"]: t["label"] for g in view["groups"] for t in g["tasks"]}
+        assert labels["fajr"] == "Fajr + Taraweeh" and labels["jj"].endswith("gentle jumping jacks") and labels["jj"][0].isdigit()
+        day_after = client.get(f"/api/board/day?member_id={family['A'].id}&date={TODAY - timedelta(days=1)}", headers=h).json()
+        assert {t["key"]: t["label"] for g in day_after["groups"] for t in g["tasks"]}["fajr"] == "Fajr"

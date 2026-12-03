@@ -1,0 +1,50 @@
+name: Weekly backup
+
+# A full copy of the live database (everything, uploaded sounds and pictures too), every Sunday night,
+# kept for 90 days under Actions → Weekly backup → the run → Artifacts.
+# Needs one repository secret: BACKUP_DATABASE_URL (the Neon connection string). Without it the job just says so.
+
+on:
+  schedule:
+    - cron: "17 2 * * 0"  # Sundays 02:17 UTC
+  workflow_dispatch: {}    # or run it by hand: Actions → Weekly backup → Run workflow
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the secret is set
+        id: check
+        env:
+          URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: |
+          if [ -z "$URL" ]; then
+            echo "::warning::No BACKUP_DATABASE_URL secret yet: add it in Settings → Secrets and variables → Actions."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Dump the database
+        if: steps.check.outputs.ok == 'true'
+        env:
+          URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: |
+          stamp=$(date -u +%Y-%m-%d)
+          mkdir -p backup
+          docker run --rm -e URL="$URL" -v "$PWD/backup:/out" postgres:17 \
+            sh -c 'pg_dump "$URL" --no-owner --no-privileges -Fc -f /out/honor-'"$stamp"'.dump'
+          ls -lh backup
+          test -s backup/honor-$stamp.dump
+
+      - name: Keep it for 90 days
+        if: steps.check.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: honor-backup-${{ github.run_number }}
+          path: backup/*.dump
+          retention-days: 90
+          if-no-files-found: error

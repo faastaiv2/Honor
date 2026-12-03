@@ -175,6 +175,16 @@ def _day_view(db: Session, member: Member, d: date, v: Viewer) -> dict:
         if t.next_day:  # ticked tonight for tomorrow; today got last night's
             item |= {"next_day": True, "counted_today": t.key in counted}
         groups.setdefault(t.group, []).append(item)
+    order = {t.key: n for n, t in enumerate(load_tasks(db))}
+    # Tasks a special period pauses: shown crossed out (and can't be ticked), with the period's name.
+    if periods:
+        live = {t.key for t in specs}
+        for t in scoring.day_plan(load_tasks(db), None, d, rank_i, quest=bonus_on):
+            if t.key in live:
+                continue
+            why = next((x.name for x in periods if t.key in (x.off or [])), "a special period")
+            groups.setdefault(t.group, []).append({"key": t.key, "label": t.label_on(d), "done": False, "fitness": t.fitness,
+                                                   "late": False, "excused": None, "paused": why})
     count, dhikr = scoring.bonus_parts(i)
     s = scoring.score_day(d, counted, excuse, today, cfg.cut_misses, specs, skip, bonus_on=bonus_on)
     own = v.is_admin or v.id == member.id
@@ -194,7 +204,7 @@ def _day_view(db: Session, member: Member, d: date, v: Viewer) -> dict:
         "date": d.isoformat(), "today": today.isoformat(), "weekend": scoring.is_weekend(d),
         "pledge": None if scoring.is_weekend(d) else
         {"key": "gate", "label": scoring.task_label("gate", i), "done": "gate" in done, "late": False},
-        "groups": [{"name": g, "tasks": ts} for g, ts in groups.items()],
+        "groups": [{"name": g, "tasks": sorted(ts, key=lambda x: order.get(x["key"], 999))} for g, ts in groups.items()],
         "bonus": {"key": "bonus", "count": count, "dhikr": dhikr, "done": "bonus" in done, "honor": bonus_on,
                   "gems": BONUS_GEMS.get("legendary" if bonus_on else scoring.RANK_ORDER[rank_i] if rank_i < len(scoring.RANK_ORDER) else "legendary", 0)},
         "rank_tasks": scoring.RANK_ORDER[rank_i],

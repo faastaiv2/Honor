@@ -571,6 +571,7 @@ class PeriodIn(BaseModel):
     end: date
     off: list[str] = Field(default_factory=list, max_length=60)  # tasks paused during the period
     numbers: dict[str, int] = Field(default_factory=dict)  # task -> smaller fixed number during the period
+    labels: dict[str, str] = Field(default_factory=dict)  # task -> its name during the period ({n} for the number)
     members: list[str] = Field(default_factory=list, max_length=60)  # who it applies to; empty = everyone
 
     @field_validator("numbers")
@@ -580,10 +581,18 @@ class PeriodIn(BaseModel):
             raise ValueError("Numbers must be between 0 and 1,000,000")
         return v
 
+    @field_validator("labels")
+    @classmethod
+    def _labels_ok(cls, v: dict[str, str]) -> dict[str, str]:
+        v = {k: " ".join(t.split()) for k, t in v.items() if t and t.strip()}
+        if any(len(t) > 80 for t in v.values()):
+            raise ValueError("A task name can be at most 80 characters")
+        return v
+
 
 def _period_out(p: Period) -> dict:
     return {"id": p.id, "name": p.name, "start": p.start.isoformat(), "end": p.end.isoformat(),
-            "off": list(p.off or []), "numbers": dict(p.numbers or {}),
+            "off": list(p.off or []), "numbers": dict(p.numbers or {}), "labels": dict(p.labels or {}),
             "members": list(p.members or [])}
 
 
@@ -593,14 +602,14 @@ def _check_period(body: PeriodIn, db: Session) -> None:
     if (body.end - body.start).days > 120:
         raise HTTPException(400, "A period can be at most 120 days")
     keys = {r.key for r in _ensure_tasks(db)}
-    unknown = (set(body.off) | set(body.numbers)) - keys
+    unknown = (set(body.off) | set(body.numbers) | set(body.labels)) - keys
     if unknown:
         raise HTTPException(400, f"Unknown task: {', '.join(sorted(unknown))}")
     ids = set(db.scalars(select(Member.id)))
     if set(body.members) - ids:
         raise HTTPException(400, "Unknown member")
-    if not body.off and not body.numbers:
-        raise HTTPException(400, "Pause at least one task or give one a smaller number")
+    if not body.off and not body.numbers and not body.labels:
+        raise HTTPException(400, "Pause, lighten or rename at least one task")
 
 
 @router.get("/periods")
@@ -612,7 +621,8 @@ def list_periods(_: Viewer = Depends(require_admin), db: Session = Depends(get_d
 def add_period(body: PeriodIn, _: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
     _check_period(body, db)
     p = Period(name=body.name.strip(), start=body.start, end=body.end, off=sorted(set(body.off) - set(body.numbers)),
-               numbers=body.numbers, members=sorted(set(body.members)))
+               numbers=body.numbers, labels={k: t for k, t in body.labels.items() if k not in body.off},
+               members=sorted(set(body.members)))
     db.add(p)
     db.commit()
     return _period_out(p)
@@ -626,6 +636,7 @@ def edit_period(period_id: str, body: PeriodIn, _: Viewer = Depends(require_admi
     _check_period(body, db)
     p.name, p.start, p.end = body.name.strip(), body.start, body.end
     p.off, p.numbers = sorted(set(body.off) - set(body.numbers)), body.numbers
+    p.labels = {k: t for k, t in body.labels.items() if k not in body.off}
     p.members = sorted(set(body.members))
     db.commit()
     return _period_out(p)

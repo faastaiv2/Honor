@@ -22,7 +22,14 @@ export interface TodayInfo {
   tiers: Tier[]; avatars: string[]; viewer: Viewer; task_count: number;
   gems: { per_task: number; full_day: number; per_level: number; per_rank: Record<string, number> };
 }
-export interface TaskItem { key: string; label: string; done: boolean; fitness?: boolean; late?: boolean; next_day?: boolean; counted_today?: boolean; excused?: string | null; not_before?: string; link?: string; watched?: boolean; ask?: string; ask_alt?: string | null; note?: string }
+export interface ReportDay { date: string; state: "done" | "rest" | "freeze" | "missed" | "today" | "future" | "none"; notes: Record<string, string>; excuse: string; excused: Record<string, string> }
+export interface ReportMember {
+  member: { id: string; name: string; avatar: string; frame: string }; days: ReportDay[]; done: number; missed: number; honor: number;
+  level: number; label: string; tier: { key: string; name: string; color: string }; streak: number; best_streak: number;
+  gems_in: number; gems_out: number; bought: { item: string; price: number }[];
+}
+export interface WeeklyReport { week: { start: string; end: string; current: boolean; first: string }; members: ReportMember[] }
+export interface TaskItem { key: string; label: string; done: boolean; fitness?: boolean; late?: boolean; next_day?: boolean; counted_today?: boolean; excused?: string | null; not_before?: string; link?: string; watched?: boolean; ask?: string; ask_alt?: string | null; note?: string; paused?: string }
 export interface DayView {
   member: { id: string; name: string }; date: string; today: string; weekend: boolean;
   pledge: TaskItem | null; groups: { name: string; tasks: TaskItem[] }[];
@@ -95,7 +102,7 @@ export interface EventsInfo {
   today: string; clock: string; timezone: string; open: boolean; banners: string[]; event: ArtEvent | null; next: ArtEvent | null; upcoming: ArtEvent[];
   suggested_day: string; current: EventEntry[]; mine: EventEntry | null; past: (ArtEvent & { judged: boolean; entries: EventEntry[]; finalists?: string[]; vote_open?: boolean; votes?: number; my_vote?: string | null; tally?: Record<string, number> })[];
 }
-export interface PeriodIn { name: string; start: string; end: string; off: string[]; numbers: Record<string, number>; members: string[] }
+export interface PeriodIn { name: string; start: string; end: string; off: string[]; numbers: Record<string, number>; labels?: Record<string, string>; members: string[] }
 export interface Period extends PeriodIn { id: string }
 export interface News {
   id: string; kind: "post" | "picture" | "win" | "shaytan" | "achievement" | "kitten" | "streak" | "rankup" | "rankdown" | "choice"; title: string; body: string; emoji: string; pinned: boolean; author: string; created_at: string; new: boolean;
@@ -203,6 +210,14 @@ export const api = {
     const res = await fetch(`${BASE}/api/media/${key}${version ? `?v=${encodeURIComponent(version)}` : ""}`, { headers: t ? { Authorization: `Bearer ${t}` } : {} });
     if (!res.ok) throw new ApiError(res.status, "No music");
     return URL.createObjectURL(await res.blob());
+  },
+  report: (week?: string) => request<WeeklyReport>(`/admin/report${week ? `?week=${week}` : ""}`),
+  downloadBackup: async (): Promise<{ url: string; name: string }> => {
+    const t = token.get();
+    const res = await fetch(`${BASE}/api/admin/backup`, { headers: t ? { Authorization: `Bearer ${t}` } : {} });
+    if (!res.ok) throw new ApiError(res.status, "Could not make the backup");
+    const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? "honor-backup.json";
+    return { url: URL.createObjectURL(await res.blob()), name };
   },
   signInList: () => request<SignInMember[]>("/auth/members"),
   memberSetup: (member_id: string, pin: string) => request<{ token: string; viewer: Viewer }>("/auth/member/setup", send("POST", { member_id, pin })),

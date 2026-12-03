@@ -40,12 +40,13 @@ const Animations = lazyPage(() => import("./pages/Animations"));
 const ProfilePage = lazyPage(() => import("./pages/Profile"));
 const Benefits = lazyPage(() => import("./pages/Benefits"));
 const Tasks = lazyPage(() => import("./pages/Tasks"));
+const Report = lazyPage(() => import("./pages/Report"));
 const NewsPage = lazyPage(() => import("./pages/News"));
 const TestsPage = lazyPage(() => import("./pages/Tests"));
 
 
 const PAGE_NAMES: Record<string, string> = { "/": "Today", "/leaderboard": "Leaderboard", "/achievements": "Achievements", "/news": "Community",
-  "/events": "Events", "/friends": "Quests", "/profile": "Shop", "/ranks": "Ranks" };
+  "/events": "Events", "/friends": "Quests", "/report": "Weekly report", "/profile": "Shop", "/ranks": "Ranks" };
 
 export default function App() {
   const { viewer, loading, signOut } = useAuth();
@@ -193,6 +194,7 @@ export default function App() {
             {viewer.is_admin ? <NavLink to="/history">History</NavLink> : <NavLink to="/profile">Shop{shopNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>}
             <NavLink to="/ranks">Ranks</NavLink>
             {viewer.is_admin && <NavLink to="/tasks">Tasks</NavLink>}
+            {viewer.is_admin && <NavLink to="/report">Report</NavLink>}
             {viewer.is_admin && <NavLink to="/animations">Audio</NavLink>}
             {viewer.is_admin && <NavLink to="/tests">Animations</NavLink>}
             {viewer.is_admin && <NavLink to="/admin" end>Members</NavLink>}
@@ -282,6 +284,7 @@ export default function App() {
             <Route path="/inbox" element={viewer.is_admin ? <Inbox /> : <Navigate to="/" />} />
             <Route path="/tests" element={viewer.is_admin ? <TestsPage /> : <Navigate to="/" />} />
             <Route path="/tasks" element={viewer.is_admin ? <Tasks /> : <Navigate to="/" />} />
+            <Route path="/report" element={viewer.is_admin ? <Report /> : <Navigate to="/" />} />
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
           </OnlineContext.Provider>

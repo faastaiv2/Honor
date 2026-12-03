@@ -5305,3 +5305,55 @@ main.band { background: transparent; }
 .task-note-x { margin-left: 6px; width: 18px; height: 18px; min-height: 0; padding: 0; border-radius: 50%; border: 0; background: #1f6a3a22; color: #1f6a3a; font-weight: 900; line-height: 18px; cursor: pointer; vertical-align: middle; }
 .task-note-x:hover { background: #c0392b; color: #fff; }
 .task-ask-alt { justify-self: start; padding: 8px 14px; min-height: 0; border-radius: 12px; font-weight: 800; background: #fff; border: 1.5px dashed #2f9a5a; color: #1f6a3a; }
+/* A task paused by a special period: crossed out, not tickable */
+.task.paused { opacity: .7; cursor: not-allowed; background: repeating-linear-gradient(135deg, #00000008 0 8px, transparent 8px 16px); border-style: dashed; }
+.task-paused-ico { font-size: 20px; width: 28px; text-align: center; }
+.task-paused-label { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--mute); }
+.task.paused small { display: block; font-weight: 800; color: #8a6a20; font-size: 12px; }
+
+/* ===== Admin: weekly report (rp-) ===== */
+.rp { max-width: 860px; margin: 0 auto; display: grid; gap: 14px; }
+.rp-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rp-head h2 { margin: 0; }
+.rp-head .note { margin: 2px 0 0; }
+.rp-nav { display: flex; gap: 8px; }
+.rp-m { display: grid; gap: 12px; }
+.rp-m-top { display: flex; align-items: center; gap: 12px; }
+.rp-m-name { flex: 1; display: grid; }
+.rp-m-name b { font-size: 1.15rem; }
+.rp-m-name small { color: var(--mute); font-weight: 700; display: flex; align-items: center; gap: 4px; }
+.rp-honor { display: grid; justify-items: center; min-width: 64px; padding: 6px 10px; border-radius: 14px; background: #f1ece2; }
+.rp-honor b { font-size: 1.4rem; line-height: 1; } .rp-honor small { font-size: 11px; font-weight: 800; color: var(--mute); }
+.rp-honor.up { background: #e3f6ea; color: #1a7a42; } .rp-honor.down { background: #fde8e6; color: #b4322a; }
+.rp-days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.rp-d { display: grid; justify-items: center; gap: 3px; }
+.rp-dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; background: #f1ece2; color: #b8b0a0; box-shadow: inset 0 0 0 2px #e6dfd0; }
+.rp-d small { font-size: 11px; font-weight: 800; color: var(--mute); }
+.rp-d.s-done .rp-dot { background: #2f9a5a; color: #fff; box-shadow: none; }
+.rp-d.s-missed .rp-dot { background: #e0443a; color: #fff; box-shadow: none; }
+.rp-d.s-rest .rp-dot { background: #e9e4f6; color: #6a5aa8; }
+.rp-d.s-freeze .rp-dot { background: #d8efff; color: #2a7ac0; }
+.rp-d.s-today .rp-dot { box-shadow: inset 0 0 0 2px #e0a417; color: #b07800; }
+.rp-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+.rp-stats span { display: inline-flex; align-items: center; gap: 4px; }
+.rp-stats .bad { color: #b4322a; } .rp-stats small { color: var(--mute); }
+.rp-line { margin: 0; font-size: 14px; }
+.rp-list b { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); }
+.rp-list ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.rp-list li { padding: 6px 10px; border-radius: 10px; background: #f7f4ee; font-size: 14px; }
+.rp-list li small { color: var(--mute); font-weight: 800; margin-right: 6px; }
+.rp-backup { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rp-backup p { margin: 4px 0 0; max-width: 520px; }
+/* special periods: rename a task for the period */
+.pd-name { display: grid; justify-items: start; gap: 2px; }
+.pd-renamed { color: #8a5a14; }
+.pd-was { color: var(--mute); text-decoration: line-through; font-size: 12px; }
+.pd-rename { padding: 2px 8px; min-height: 0; border-radius: 99px; font-size: 12px; font-weight: 800; background: #fff6dc; border: 1px solid #f0dca0; color: #8a5a14; }
+.pd-rename-box { grid-column: 1 / -1; display: grid; gap: 6px; padding: 10px; border-radius: 12px; background: #fffaf0; box-shadow: inset 0 0 0 1px #f0dca0; }
+.pd-rename-box span { font-size: 13px; font-weight: 800; }
+.pd-rename-box button { justify-self: start; min-height: 0; padding: 5px 10px; font-size: 13px; }
+/* paused task layout */
+.task.paused { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.task.paused > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.task-paused-ico { flex: none; font-size: 18px; width: 26px; }
+.task.paused small { margin: 0; }

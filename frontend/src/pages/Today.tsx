@@ -156,6 +156,14 @@ export default function Today({ info, member }: { info: TodayInfo | null; member
   const row = (t: TaskItem, cls = "", label: React.ReactNode = t.label, extra?: React.ReactNode, isBonus = false) => {
     const saverHere = canSave && cls === "" && !t.done && !t.excused;
     const menu = cls === "" && (canExcuse || !!t.excused || saverHere);
+    if (t.paused) return (  // paused by a special period: crossed out, can't be ticked
+      <div key={t.key} className="task-line">
+        <div className="task paused" aria-disabled="true">
+          <span className="task-paused-ico" aria-hidden="true">⏸️</span>
+          <span><span className="task-paused-label">{label}</span><small>Paused for {t.paused}</small></span>
+        </div>
+      </div>
+    );
     if (t.excused) return (
       <div key={t.key} className="task-line">
         <div className="task excused">

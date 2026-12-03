@@ -177,13 +177,15 @@ type Mode = "normal" | "off" | "less";
 /** Set up a special period: name, dates, and what happens to each task. */
 function PeriodEditor({ tasks: allTasks, people, ranks, initial, onSave, onCancel, onDelete }: { tasks: TaskDef[]; people: AdminMember[]; ranks: Record<string, { rank: string; quest: boolean }>; initial?: Period; onSave: (p: PeriodIn) => Promise<void>; onCancel: () => void; onDelete?: () => void }) {
   const today = new Date().toISOString().slice(0, 10);
-  const [name, setName] = useState(initial?.name ?? "Ramadan");
+  const [name, setName] = useState(initial?.name ?? "");
   const [start, setStart] = useState(initial?.start ?? today);
   const [end, setEnd] = useState(initial?.end ?? today);
   const [modes, setModes] = useState<Record<string, Mode>>(() => Object.fromEntries(allTasks.map((t) => [t.key,
     initial?.off.includes(t.key) ? "off" : initial && t.key in initial.numbers ? "less" : "normal"])));
   const [nums, setNums] = useState<Record<string, string>>(() => Object.fromEntries(allTasks.map((t) => [t.key,
     String(initial?.numbers[t.key] ?? Math.max(1, Math.round((t.number_today ?? 2) / 2)))])));
+  const [names, setNames] = useState<Record<string, string>>(() => ({ ...(initial?.labels ?? {}) })); // renamed for the period
+  const [renaming, setRenaming] = useState<string | null>(null);
   const [sure, setSure] = useState(false);
   const [who, setWho] = useState<string[]>(initial?.members ?? []); // empty = everyone
   const everyone = who.length === 0;
@@ -195,7 +197,7 @@ function PeriodEditor({ tasks: allTasks, people, ranks, initial, onSave, onCance
   const RANKS = ["bronze", "silver", "gold", "platinum", "emerald", "sapphire", "ruby", "diamond", "obsidian", "legendary"];
   const pick = who.length ? who : people.map((m) => m.id);
   const has = (t: TaskDef) => {
-    if (initial && (initial.off.includes(t.key) || t.key in initial.numbers)) return true;
+    if (initial && (initial.off.includes(t.key) || t.key in initial.numbers || t.key in (initial.labels ?? {}))) return true;
     if (!t.min_rank) return true;
     return pick.some((id) => { const r = ranks[id]; if (!r) return true;
       if (t.min_rank === "legendary") return r.quest || r.rank === "legendary";
@@ -211,13 +213,14 @@ function PeriodEditor({ tasks: allTasks, people, ranks, initial, onSave, onCance
   async function submit(e: FormEvent) {
     e.preventDefault();
     await onSave({ name: name.trim(), start, end, off: tasks.filter((t) => modes[t.key] === "off").map((t) => t.key),
-      numbers: Object.fromEntries(tasks.filter((t) => modes[t.key] === "less").map((t) => [t.key, Number(nums[t.key]) || 0])), members: who });
+      numbers: Object.fromEntries(tasks.filter((t) => modes[t.key] === "less").map((t) => [t.key, Number(nums[t.key]) || 0])), members: who,
+      labels: Object.fromEntries(tasks.filter((t) => modes[t.key] !== "off" && (names[t.key] ?? "").trim()).map((t) => [t.key, names[t.key].trim()])) });
   }
 
   return (
     <form className="tk-editor pd-editor" onSubmit={submit}>
       <div className="pd-top">
-        <label className="field"><span className="field-label">Name</span><input required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ramadan" /></label>
+        <label className="field"><span className="field-label">Name (members see it on paused tasks)</span><input required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ramadan, Exams week, Travel" /></label>
         <label className="field"><span className="field-label">From</span><input type="date" required value={start} onChange={(e) => setStart(e.target.value)} /></label>
         <label className="field"><span className="field-label">To</span><input type="date" required min={start} value={end} onChange={(e) => setEnd(e.target.value)} /></label>
       </div>
@@ -233,25 +236,35 @@ function PeriodEditor({ tasks: allTasks, people, ranks, initial, onSave, onCance
         </div>
         <span className="field-hint">{everyone ? "Applies to all members" : `Only for ${people.filter((m) => who.includes(m.id)).map((m) => m.name).join(", ")}`}</span>
       </div>
-      <p className="note" style={{ margin: 0 }}>{days} day{days === 1 ? "" : "s"} · {off} paused · {less} lighter. Everything is back to normal the day after.</p>
+      <p className="note" style={{ margin: 0 }}>{days} day{days === 1 ? "" : "s"} · {off} paused · {less} lighter · {tasks.filter((t) => modes[t.key] !== "off" && names[t.key]?.trim()).length} renamed. Everything is back to normal the day after.</p>
       {hidden > 0 && <p className="note" style={{ margin: 0 }}>Showing the {tasks.length} tasks {everyone ? "the family has" : "they have"} right now. {hidden} more only start at a higher rank or on the Legendary quest.</p>}
       <div className="pd-quick">
         <span>Quick:</span>
         <button type="button" onClick={() => setAll(tasks.filter((t) => t.fitness).map((t) => t.key), "off")}>Pause all fitness</button>
         <button type="button" onClick={() => setAll(tasks.filter((t) => t.number_today !== null).map((t) => t.key), "less")}>Halve all numbers</button>
-        <button type="button" onClick={() => setAll(tasks.map((t) => t.key), "normal")}>Reset</button>
+        <button type="button" onClick={() => { setAll(tasks.map((t) => t.key), "normal"); setNames({}); }}>Reset</button>
       </div>
       {groups.map((g) => (
         <div key={g} className="pd-group">
           <h4>{g}</h4>
           {tasks.filter((t) => t.group === g).map((t) => (
             <div key={t.key} className={`pd-row ${modes[t.key]}`}>
-              <span className="pd-name">{t.shown_today}</span>
+              <span className="pd-name">
+                {names[t.key]?.trim() && modes[t.key] !== "off" ? <><b className="pd-renamed">{names[t.key].replace("{n}", modes[t.key] === "less" ? nums[t.key] : String(t.number_today ?? "")).trim()}</b><small className="pd-was">was: {t.shown_today}</small></> : t.shown_today}
+                {modes[t.key] !== "off" && <button type="button" className="pd-rename" onClick={() => setRenaming(renaming === t.key ? null : t.key)} aria-expanded={renaming === t.key}>✏️ {names[t.key]?.trim() ? "Edit name" : "Rename"}</button>}
+              </span>
               <div className="pd-seg" role="radiogroup" aria-label={`During ${name || "the period"}: ${t.shown_today}`}>
                 <button type="button" role="radio" aria-checked={modes[t.key] === "normal"} className={modes[t.key] === "normal" ? "on" : ""} onClick={() => setAll([t.key], "normal")}>Normal</button>
                 {t.number_today !== null && <button type="button" role="radio" aria-checked={modes[t.key] === "less"} className={modes[t.key] === "less" ? "on" : ""} onClick={() => setAll([t.key], "less")}>Lighter</button>}
                 <button type="button" role="radio" aria-checked={modes[t.key] === "off"} className={modes[t.key] === "off" ? "on" : ""} onClick={() => setAll([t.key], "off")}>Off</button>
               </div>
+              {renaming === t.key && modes[t.key] !== "off" && (
+                <label className="pd-rename-box">
+                  <span>Name during {name.trim() || "the period"}{t.number_today !== null ? " (write {n} where the number goes)" : ""}</span>
+                  <input autoFocus maxLength={80} value={names[t.key] ?? ""} placeholder={t.label} onChange={(e) => setNames({ ...names, [t.key]: e.target.value })} />
+                  {names[t.key]?.trim() && <button type="button" onClick={() => { setNames({ ...names, [t.key]: "" }); setRenaming(null); }}>Use the normal name</button>}
+                </label>
+              )}
               {modes[t.key] === "less" && (
                 <label className="pd-num">only <input type="number" min={0} value={nums[t.key]} onChange={(e) => setNums({ ...nums, [t.key]: e.target.value })} aria-label={`Number for ${t.shown_today}`} /></label>
               )}

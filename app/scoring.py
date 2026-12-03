@@ -247,11 +247,13 @@ def day_plan(specs: list, periods: list | None, d: date, rank: int | None = None
         return specs
     off: set[str] = set()
     numbers: dict[str, int] = {}
+    labels: dict[str, str] = {}
     for per in periods:
         if per.start <= d <= per.end:
             off |= set(per.off or [])
             numbers |= {k: int(v) for k, v in (per.numbers or {}).items()}
-    if not off and not numbers:
+            labels |= dict(getattr(per, "labels", None) or {})
+    if not off and not numbers and not labels:
         return specs
     out = []
     for t in specs:
@@ -259,6 +261,8 @@ def day_plan(specs: list, periods: list | None, d: date, rank: int | None = None
             continue
         if t.key in numbers and getattr(t, "number", None) is not None:
             t = replace(t, number=numbers[t.key], step=0, rank_step=0, start_day=d)
+        if t.key in labels:  # renamed for the period
+            t = replace(t, label=labels[t.key])
         out.append(t)
     return out
 
