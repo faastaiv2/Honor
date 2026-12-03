@@ -165,19 +165,25 @@ export default function Today({ info, member }: { info: TodayInfo | null; member
         {canExcuse && <button className="task-undo" aria-label={`Remove the excuse for ${t.label}`} onClick={() => setTaskExcuse(t.key, null)}>Undo</button>}
       </div>
     );
+    const answer = async (note: string) => {
+      if (!view) return;
+      try {
+        await api.taskNote(view.member.id, view.date, t.key, note);
+        setView((v) => v && { ...v, groups: v.groups.map((g) => ({ ...g, tasks: g.tasks.map((x) => x.key === t.key ? { ...x, note } : x) })) });
+        setAsking(null); toggle(t.key, true);
+      } catch (err) { setError(err instanceof ApiError ? err.message : "Could not save it"); }
+    };
     const askForm = asking?.key === t.key && t.ask && (
       <form className="task-ask" onSubmit={async (e) => {
         e.preventDefault(); const note = asking.text.trim(); if (note.length < 2 || !view) return;
-        try {
-          await api.taskNote(view.member.id, view.date, t.key, note);
-          setView((v) => v && { ...v, groups: v.groups.map((g) => ({ ...g, tasks: g.tasks.map((x) => x.key === t.key ? { ...x, note } : x) })) });
-          setAsking(null); toggle(t.key, true);
-        } catch (err) { setError(err instanceof ApiError ? err.message : "Could not save it"); }
+        await answer(note);
       }}>
-        <label htmlFor={`ask-${t.key}`}>🤝 {t.ask}</label>
-        <input id={`ask-${t.key}`} autoFocus maxLength={160} placeholder="e.g. I washed the dishes and tidied my room" value={asking.text}
+
+        <label htmlFor={`ask-${t.key}`}>{t.key === "zikr" ? "📿" : "🤝"} {t.ask}</label>
+        <input id={`ask-${t.key}`} autoFocus maxLength={160} placeholder={t.key === "zikr" ? "e.g. with Mum and Sara" : "e.g. I washed the dishes and tidied my room"} value={asking.text}
           onChange={(e) => setAsking({ key: t.key, text: e.target.value })} />
         <div><button className="primary" disabled={asking.text.trim().length < 2}>Tick it ✓</button><button type="button" onClick={() => setAsking(null)}>Cancel</button></div>
+        {t.ask_alt && <button type="button" className="task-ask-alt" onClick={() => void answer(t.ask_alt!)}>🧘 {t.ask_alt}</button>}
       </form>
     );
     const box = taskBox(t, cls, label, extra, isBonus);
@@ -214,7 +220,9 @@ export default function Today({ info, member }: { info: TodayInfo | null; member
         if (e.target.checked && t.ask && !t.note) { setAsking({ key: t.key, text: "" }); return; } // ask what they did first
         toggle(t.key, e.target.checked);
       }} />
-      <span className="task-name">{label}{t.note && <small className="task-note">🤝 {t.note}</small>}</span>
+      <span className="task-name">{label}{t.note && <small className="task-note">{t.key === "zikr" ? "📿" : "🤝"} {t.note}{viewer?.is_admin && view && <button type="button" className="task-note-x" title="Reset this answer (unticks the task)" aria-label="Reset this answer"
+        onClick={async (e) => { e.preventDefault(); e.stopPropagation(); if (!confirm(`Reset "${t.note}"? The task will be unticked so they answer again.`)) return;
+          try { await api.clearTaskNote(view.member.id, view.date, t.key); load(); setToast("Answer reset"); } catch { setError("Could not reset it"); } }}>×</button>}</small>}</span>
       {(t.late || t.link || t.next_day || extra) && (
         <span className="task-tags">
           {t.late && <i className="late">made up</i>}
@@ -277,7 +285,7 @@ export default function Today({ info, member }: { info: TodayInfo | null; member
         <div className={`goal${s.gain ? " won" : ""}`}>
           <span className="goal-title">{s.gain ? "Day complete! MashaAllah 🌟" : `Finish all ${s.of} to win:`}</span>
           <span className="goal-chip">🌙 +1 Honor at midnight</span>
-          {view.bonus && <span className="goal-chip">🔓 Quest bonus · +1 Honor</span>}
+          {view.bonus && <span className="goal-chip">⭐ Bonus · +{view.bonus.gems ?? 0} 💎{view.bonus.honor ? " · +1 Honor" : ""}</span>}
           <span className="goal-chip"><Brazier lit={s.gain > 0} /> +1 day streak</span>
         </div>
       )}
@@ -299,9 +307,9 @@ export default function Today({ info, member }: { info: TodayInfo | null; member
       ))}
       </div>
       {view.bonus && <>
-        <div className="grp">👑 Quest bonus{!s.gain && !view.bonus.done ? " · 🔒 finish every task first" : ""}</div>
+        <div className="grp">⭐ Bonus{!s.gain && !view.bonus.done ? " · 🔒 finish every task first" : ""}</div>
         {row({ key: "bonus", label: "", done: view.bonus.done }, "bonus",
-          <>{view.bonus.count} <span className="ar">{view.bonus.dhikr}</span></>, <em>+1 Honor</em>, true)}
+          <>{view.bonus.count} <span className="ar">{view.bonus.dhikr}</span></>, <em>+{view.bonus.gems ?? 0} gems{view.bonus.honor ? " · +1 Honor" : ""}</em>, true)}
       </>}
       <form className="row" style={{ marginTop: 14 }} onSubmit={(e) => { e.preventDefault(); save(view, excuse.trim()).then((ok) => ok && setToast(excuse.trim() ? "Excuse saved" : "Excuse cleared")); }}>
         <input className="grow" placeholder="Sick today? Reason excuses all fitness tasks" maxLength={120} value={excuse}

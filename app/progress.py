@@ -21,7 +21,7 @@ from app import scoring
 import app.tiers as _tiers
 from app.tiers import (FULL_DAY_PAID, FULL_DAY_UNTIL, CAP_WITHOUT_LEGENDARY, GEMS_FOR_FULL_DAY, GEMS_FOR_LEGENDARY, GEMS_NEW_RATES_FROM, GEMS_PER_LEVEL,
                        GEMS_PER_TASK, GEMS_PER_TASK_BEFORE, RANK_GEMS, LEGENDARY_LEVEL, LOW_FLOOR, OBSIDIAN_FLOOR, tier_for,
-                       RESCALE_DAY, OLD_LEGENDARY_LEVEL, OLD_OBSIDIAN_FLOOR, OLD_CAP, on_old_scale)
+                       RESCALE_DAY, BONUS_GEMS, BONUS_GEMS_FROM, OLD_LEGENDARY_LEVEL, OLD_OBSIDIAN_FLOOR, OLD_CAP, on_old_scale)
 
 
 _GEM_KEYS = set(scoring.REQUIRED) | {"bonus"}
@@ -65,7 +65,8 @@ class Progress:
     streak_start: date | None = None  # first day of the current streak
     freezes_left: int = 0  # streak freezes bought and not used yet
     freezes_used: int = 0
-    milestones: list = field(default_factory=list)  # (days, streak start, day reached) for 7, 30, 50, 100…
+    milestones: list = field(default_factory=list)
+    bonus_gem_days: int = 0  # days the ⭐ Bonus paid gems  # (days, streak start, day reached) for 7, 30, 50, 100…
 
 
 STREAK_MILESTONES = {7: 50, 30: 200, 50: 350, 100: 750}  # days in a row -> gems in the milestone chest
@@ -120,6 +121,9 @@ def simulate(base: int, logs: dict[date, tuple[list, str]], adjustments: dict[da
         else:  # a little for each task, the real prize for finishing the whole day
             full = FULL_DAY_PAID if d < FULL_DAY_UNTIL else GEMS_FOR_FULL_DAY
             ticked = n_ticked * GEMS_PER_TASK + (full if s.gain else 0)
+        if d >= BONUS_GEMS_FROM and s.gain and "bonus" in (ticks or []):  # ⭐ Bonus: gems by the day's rank
+            ticked += BONUS_GEMS.get(scoring.RANK_ORDER[r_i] if r_i < len(scoring.RANK_ORDER) else "legendary", 0)
+            p.bonus_gem_days += 1
         p.gems_tasks += ticked
         for k in set(ticks or []):
             p.ticks[k] = p.ticks.get(k, 0) + 1

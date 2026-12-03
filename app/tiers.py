@@ -134,6 +134,11 @@ GEMS_PER_LEVEL = 10        # the first time a member reaches each new level
 RANK_GEMS = {"low": 0, "member": 0, "bronze": 10, "silver": 50, "gold": 100, "platinum": 150, "emerald": 200, "sapphire": 300,
              "ruby": 400, "diamond": 500, "obsidian": 750, "legendary": 1000}
 GEMS_FOR_LEGENDARY = RANK_GEMS["legendary"]
+# ⭐ Bonus: the day's extra dhikr, open once every task is done. It pays gems every day, more the higher the rank
+# (on the Legendary quest it also gives +1 Honor). Paid from this day on (earlier quest bonuses gave Honor only).
+BONUS_GEMS = {"low": 0, "member": 3, "bronze": 5, "silver": 8, "gold": 10, "platinum": 12, "emerald": 15, "sapphire": 18,
+              "ruby": 22, "diamond": 26, "obsidian": 30, "legendary": 40}
+BONUS_GEMS_FROM = date(2026, 12, 3)
 # The daily streak chest: claim once a day while your streak is alive. Higher ranks get more.
 # The weekly treasure map: one chest a day (while the streak is alive); the Nth chest of the week holds 5 × N gems.
 # The map starts again every Sunday.

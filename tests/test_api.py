@@ -176,8 +176,8 @@ def test_makeup_depends_on_rank(client, family, db):
         assert put_day(client, hs, family["S"], mon, ["gate", "fajr", "yaseen", "dalail"]).status_code == 200
         # cannot untick what was ticked on the day, cannot make up the bonus, cannot add an excuse later
         assert put_day(client, hb, family["B"], mon, ["gate", "yaseen"]).status_code == 403
-        r = put_day(client, hs, family["S"], mon, ["gate", "fajr", "yaseen", "dalail", "bonus"])  # no bonus off the quest
-        assert r.status_code == 200 and r.json()["bonus"] is None
+        r = put_day(client, hs, family["S"], mon, ["gate", "fajr", "yaseen", "dalail", "bonus"])  # the bonus can't be made up
+        assert r.status_code == 403
         assert put_day(client, hb, family["B"], mon, ["gate", "fajr", "yaseen"], "sick").status_code == 403
         # a made-up task can be unticked again
         assert put_day(client, hb, family["B"], mon, ["gate", "fajr"]).status_code == 200
@@ -375,7 +375,7 @@ def test_shop_spends_gems(client, family, db):
         db.commit()
         prof = client.get("/api/board/profile", headers=h).json()
         earned = prof["gems"]["earned"]
-        assert prof["gems"]["today"] == 85 and prof["gems"]["balance"] == earned  # 17 tasks (no bonus off the quest)
+        assert prof["gems"]["today"] == 90 and prof["gems"]["balance"] == earned  # 18 ticks (the bonus is open to all now)
         too_dear = client.post("/api/board/shop/buy", headers=h, json={"kind": "frame", "key": "galaxy"})
         assert too_dear.status_code == 400 and "more gems" in too_dear.json()["detail"]
         assert client.post("/api/board/shop/buy", headers=h, json={"kind": "frame", "key": "gold"}).status_code == 400  # earned, not sold
@@ -471,7 +471,7 @@ def test_bonus_only_on_the_legendary_quest(client, family, db):
     with a, b:
         r = client.put("/api/board/day", headers=h, json={"member_id": family["A"].id, "date": TODAY.isoformat(),
                                                            "tasks": ALL + ["bonus"]})
-        assert r.status_code == 200 and r.json()["bonus"] is None and r.json()["score"]["delta"] == 1
+        assert r.status_code == 200 and r.json()["bonus"]["done"] and not r.json()["bonus"]["honor"] and r.json()["score"]["delta"] == 1
         assert client.get("/api/board/today", headers=h).json()["bonus"]["on"] is False
 
 
@@ -1815,3 +1815,56 @@ def test_admin_likes_every_post_at_once(client, family):
     items = client.get("/api/news", headers=ha).json()["items"]
     assert r["liked"] == len(items) - 1 and all(i["liked"] for i in items)
     assert client.post("/api/news/like-all", headers=ha).json()["liked"] == 0
+
+
+def test_same_level_tie_is_fair_across_time_zones(client, family, db):
+    """Finishing at 12:00 in London beats 14:00 in Dubai, even though Dubai's 14:00 came first in real time."""
+    from app.models import DayLog
+    ha = auth(client, admin=True)
+    a_, b_ = family["B"], family["S"]
+    a_.timezone, b_.timezone = "Asia/Dubai", "Europe/London"
+    a_.base_honor = b_.base_honor = family["A"].base_honor = 30
+    db.commit()
+    with patch("app.routers.board.today_for", return_value=TODAY), patch("app.services.today_for", return_value=TODAY):
+        for m, utc_hour in ((a_, 10), (b_, 12)):  # Dubai 14:00 = 10:00 UTC; London 12:00 = 12:00 UTC
+            db.add(DayLog(member_id=m.id, day=TODAY, tasks=list(ALL), excuse="", late={}, task_excuses={}, watched=[],
+                          completed_at=datetime(2026, 11, 24, utc_hour, tzinfo=timezone.utc)))
+        db.commit()
+        rows = client.get("/api/board/leaderboard", headers=ha).json()["rows"]
+    order = [r["member"]["name"] for r in rows if r["member"]["name"] in ("Bravo", "Sierra")]
+    assert order == ["Sierra", "Bravo"]
+
+
+def test_bonus_pays_gems_by_rank_and_needs_every_task(client, family, db):
+    from datetime import date as _d
+    from app.tiers import BONUS_GEMS
+    day = _d(2026, 12, 8)  # a Tuesday after the Bonus started paying
+    h, m = auth(client, family["A"]), family["A"]  # Alpha: Gold
+    mulk_last_night(db, m, day)
+    with patch("app.routers.board.today_for", return_value=day), patch("app.services.today_for", return_value=day):
+        start = client.get("/api/board/profile", headers=h).json()["gems"]["balance"]
+        v = client.get(f"/api/board/day?member_id={m.id}&date={day}", headers=h).json()
+        assert v["bonus"]["gems"] == BONUS_GEMS["gold"] and not v["bonus"]["honor"]
+        keys = [t["key"] for g in v["groups"] for t in g["tasks"]]
+        r = client.put("/api/board/day", headers=h, json={"member_id": m.id, "date": day.isoformat(), "tasks": ["gate", "bonus"]})
+        assert not r.json()["bonus"]["done"]  # locked until every task is done
+        r = client.put("/api/board/day", headers=h, json={"member_id": m.id, "date": day.isoformat(), "tasks": ["gate", "bonus", *keys]})
+        assert r.json()["bonus"]["done"] and r.json()["score"]["bonus"] == 0  # gems, not Honor, off the quest
+        after = client.get("/api/board/profile", headers=h).json()["gems"]["balance"]
+    assert after - start == BONUS_GEMS["gold"]
+
+
+def test_zikr_asks_who_or_alone_and_admin_can_reset_an_answer(client, family, db):
+    h, ha, m = auth(client, family["A"]), auth(client, admin=True), family["A"]
+    a, b = at_today()
+    with a, b:
+        v = client.get(f"/api/board/day?member_id={m.id}&date={TODAY}", headers=h).json()
+        zikr = next(t for g in v["groups"] for t in g["tasks"] if t["key"] == "zikr")
+        assert zikr["ask"] and "by myself" in zikr["ask_alt"]
+        client.post("/api/board/task-note", headers=h, json={"member_id": m.id, "date": TODAY.isoformat(), "task": "zikr", "note": zikr["ask_alt"]})
+        client.put("/api/board/day", headers=h, json={"member_id": m.id, "date": TODAY.isoformat(), "tasks": ["gate", "zikr"]})
+        assert client.post("/api/board/task-note/clear", headers=h, json={"member_id": m.id, "date": TODAY.isoformat(), "task": "zikr"}).status_code == 403
+        client.post("/api/board/task-note/clear", headers=ha, json={"member_id": m.id, "date": TODAY.isoformat(), "task": "zikr"})
+        v = client.get(f"/api/board/day?member_id={m.id}&date={TODAY}", headers=h).json()
+        zikr = next(t for g in v["groups"] for t in g["tasks"] if t["key"] == "zikr")
+        assert zikr["note"] == "" and not zikr["done"]

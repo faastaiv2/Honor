@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app import scoring
 from app.db import get_db
-from app.deps import Viewer, current_viewer
+from app.deps import Viewer, current_viewer, require_admin
 from app.makeup import check_week, remaining, week_start
 from app.models import Admin, Announcement, GemTake, PostLike, GobiLaunch, AchievementClaim, DailyClaim, DayLog, Member, Purchase
 from app.achievements import BY_KEY as ACHIEVEMENT_BY_KEY, Facts, evaluate as evaluate_achievements
@@ -16,9 +16,9 @@ from app.progress import Progress, gems_earned
 from app.routers.events import placings, unseen_win
 from app.routers.popups import popup_for
 from app.routers.sales import active_sales, apply_to_items, base_price, priced, sale_news
-from app.services import (achievement_gems, active_members, clock_for, chests_opened, load_periods, can_start_quest, gems_claimed, gems_granted, gems_spent, get_settings_row, load_tasks, logs_between,
+from app.services import (zone_for, achievement_gems, active_members, clock_for, chests_opened, load_periods, can_start_quest, gems_claimed, gems_granted, gems_spent, get_settings_row, load_tasks, logs_between,
                           gem_balance, member_start, owned_items, progress_for, tier_of_progress, today_for, week_info)
-from app.tiers import (LEGENDARY_LEVEL, THEME_UNLOCKS, WEEKLY_MAP, PICTURE_UNLOCKS, shown_look, CAP_WITHOUT_LEGENDARY, FRAME_KEYS, GEMS_FOR_FULL_DAY, GEMS_PER_LEVEL, GEMS_PER_TASK, RANK_GEMS, THEME_KEYS,
+from app.tiers import (BONUS_GEMS, LEGENDARY_LEVEL, THEME_UNLOCKS, WEEKLY_MAP, PICTURE_UNLOCKS, shown_look, CAP_WITHOUT_LEGENDARY, FRAME_KEYS, GEMS_FOR_FULL_DAY, GEMS_PER_LEVEL, GEMS_PER_TASK, RANK_GEMS, THEME_KEYS,
                        FREE_AVATARS, TIERS, catalogue, item_available, next_tier, price_of, roman, shop_key, tier_dict,
                        tier_for)
 
@@ -139,7 +139,9 @@ def _prev_ticks(db: Session, member_id: str, d: date) -> list:
     return list(prev.tasks) if prev else []
 
 
-ASK_TASKS = {"assist": "What did you do to help?"}  # tasks that ask what was done when ticked
+# Tasks that ask what was done when ticked: the question, and (optionally) a one-tap answer that also counts.
+ASK_TASKS = {"assist": {"q": "What did you do to help?"},
+             "zikr": {"q": "Who did you do zikr with?", "alt": "I did 10 minutes of zikr by myself"}}
 
 
 def _day_view(db: Session, member: Member, d: date, v: Viewer) -> dict:
@@ -168,7 +170,8 @@ def _day_view(db: Session, member: Member, d: date, v: Viewer) -> dict:
             item["link"] = t.link_on(d)
             item["watched"] = t.key in set(log.watched or []) if log else False
         if t.key in ASK_TASKS:  # ticking it asks what they did
-            item |= {"ask": ASK_TASKS[t.key], "note": (log.task_notes or {}).get(t.key, "") if log else ""}
+            item |= {"ask": ASK_TASKS[t.key]["q"], "ask_alt": ASK_TASKS[t.key].get("alt"),
+                     "note": (log.task_notes or {}).get(t.key, "") if log else ""}
         if t.next_day:  # ticked tonight for tomorrow; today got last night's
             item |= {"next_day": True, "counted_today": t.key in counted}
         groups.setdefault(t.group, []).append(item)
@@ -192,7 +195,8 @@ def _day_view(db: Session, member: Member, d: date, v: Viewer) -> dict:
         "pledge": None if scoring.is_weekend(d) else
         {"key": "gate", "label": scoring.task_label("gate", i), "done": "gate" in done, "late": False},
         "groups": [{"name": g, "tasks": ts} for g, ts in groups.items()],
-        "bonus": {"key": "bonus", "count": count, "dhikr": dhikr, "done": "bonus" in done} if bonus_on else None,
+        "bonus": {"key": "bonus", "count": count, "dhikr": dhikr, "done": "bonus" in done, "honor": bonus_on,
+                  "gems": BONUS_GEMS.get("legendary" if bonus_on else scoring.RANK_ORDER[rank_i] if rank_i < len(scoring.RANK_ORDER) else "legendary", 0)},
         "rank_tasks": scoring.RANK_ORDER[rank_i],
         "excuse": excuse,
         "task_excuses": skip,
@@ -234,7 +238,7 @@ def save_day(body: DayUpdate, v: Viewer = Depends(current_viewer), db: Session =
     prog = progress_for(db, cfg, [m], today)[m.id]
     rank_i, bonus_on = _rank_and_bonus(prog, body.date, today)
     specs = scoring.day_plan(load_tasks(db), scoring.for_member(load_periods(db), m.id), body.date, rank_i, quest=bonus_on)
-    tasks = {k for k in body.tasks if k in ({"gate", "bonus"} if bonus_on else {"gate"}) | {t.key for t in specs}}
+    tasks = {k for k in body.tasks if k in {"gate", "bonus"} | {t.key for t in specs}}  # ⭐ Bonus is open to everyone (gems)
     log = db.scalar(select(DayLog).where(DayLog.member_id == m.id, DayLog.day == body.date))
     before = set(log.tasks if log else [])
     old_skip = dict(log.task_excuses or {}) if log else {}
@@ -355,15 +359,23 @@ def leaderboard(v: Viewer = Depends(current_viewer), db: Session = Depends(get_d
         rows.append(row)
     # Same level? Quietly, whoever finished today's tasks earliest is higher; then more done today; then who
     # finished earliest yesterday. Every member gets their own place.
-    never = datetime.max.replace(tzinfo=timezone.utc)
+    # Fair across time zones: "earliest" is the time on each member's OWN clock (finishing at 12:00 in their day beats
+    # 14:00 in someone else's), and "today" is each member's own today.
+    never = 10**9
+    by_id = {m.id: m for m in members}
 
-    def done_at(mid: str, d: date) -> datetime:
+    def done_at(mid: str, days_back: int) -> float:
+        m = by_id[mid]
+        d = today_for(cfg, m) - timedelta(days=days_back)
         log = logs.get((mid, d))
         t = log.completed_at if log else None
-        return (t if t.tzinfo else t.replace(tzinfo=timezone.utc)) if t else never
+        if not t:
+            return never
+        local = (t if t.tzinfo else t.replace(tzinfo=timezone.utc)).astimezone(zone_for(cfg, m))
+        return (local.date() - d).days * 86400 + local.hour * 3600 + local.minute * 60 + local.second + local.microsecond / 1e6  # seconds into their day
 
-    rows.sort(key=lambda r: (-(10**6 if r["legendary"] else 0) - r["level"], done_at(r["member"]["id"], today),
-                             -r["today"]["done"], done_at(r["member"]["id"], yesterday), r["member"]["name"].lower()))
+    rows.sort(key=lambda r: (-(10**6 if r["legendary"] else 0) - r["level"], done_at(r["member"]["id"], 0),
+                             -r["today"]["done"], done_at(r["member"]["id"], 1), r["member"]["name"].lower()))
     for i, r in enumerate(rows):
         r["rank"] = i + 1
     weekly = sorted(rows, key=lambda r: (-r["week_delta"], -r["level"], r["member"]["name"].lower()))
@@ -846,6 +858,25 @@ def task_note(body: NoteIn, v: Viewer = Depends(current_viewer), db: Session = D
     log.task_notes = {**(log.task_notes or {}), body.task: body.note.strip()}
     db.commit()
     return {"note": body.note.strip()}
+
+
+class NoteClear(BaseModel):
+    member_id: str
+    date: date
+    task: str
+
+
+@router.post("/task-note/clear")
+def task_note_clear(body: NoteClear, _: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    """Admin: reset an answer (a made-up or mistyped one). The task is unticked too, so they answer again."""
+    log = db.scalar(select(DayLog).where(DayLog.member_id == body.member_id, DayLog.day == body.date))
+    if log:
+        log.task_notes = {k: v for k, v in (log.task_notes or {}).items() if k != body.task}
+        if body.task in (log.tasks or []):
+            log.tasks = [k for k in log.tasks if k != body.task]
+            log.completed_at = None
+        db.commit()
+    return {"ok": True}
 
 
 @router.post("/profile/raid-seen")

@@ -247,7 +247,7 @@ export default function Benefits({ info }: { info: TodayInfo | null }) {
           <div><b>⬆️ Move on: +1 Honor</b><p>Tick <b>“Did not betray Honor”</b> first (no screen time over the limit: TV, YouTube, phone, laptop, games), then finish <b>all</b> your daily tasks.</p></div>
           <div><b>🛡️ Hold your rank: 0</b><p>Finish at least <b>half</b> of your tasks on a weekday and your Honor stays where it is.</p></div>
           <div><b>📈 Harder by rank</b><p>Each new rank makes some tasks a little bigger (more push-ups, more Darood), and higher ranks unlock extra tasks. Your tasks never get easier after a fall.</p></div>
-          <div><b>👑 Quest bonus</b><p>Only on the Legendary quest: the day's 300× dhikr after all your tasks, +1 Honor. It cannot be made up later.</p></div>
+          <div><b>⭐ Bonus</b><p>Every day, once all your tasks are done: the day's extra dhikr pays gems, more the higher your rank (Bronze 5 up to Legendary 40). On the Legendary quest it also gives +1 Honor. It cannot be made up later.</p></div>
           <div><b>−1 Honor cut 👺</b><p>A weekday ends with <b>less than half</b> of your tasks done (and no excuse). Tasks made up in time count as done.</p></div>
           <div><b>Excused days</b><p>Write a reason on the day (sick, injury): exercise tasks are excused and nothing is cut.</p></div>
           <div><b>Weekends (Fri &amp; Sat)</b><p>Screen time allowed. Tasks are optional: earn, never lose.</p></div>

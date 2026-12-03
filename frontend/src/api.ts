@@ -22,11 +22,11 @@ export interface TodayInfo {
   tiers: Tier[]; avatars: string[]; viewer: Viewer; task_count: number;
   gems: { per_task: number; full_day: number; per_level: number; per_rank: Record<string, number> };
 }
-export interface TaskItem { key: string; label: string; done: boolean; fitness?: boolean; late?: boolean; next_day?: boolean; counted_today?: boolean; excused?: string | null; not_before?: string; link?: string; watched?: boolean; ask?: string; note?: string }
+export interface TaskItem { key: string; label: string; done: boolean; fitness?: boolean; late?: boolean; next_day?: boolean; counted_today?: boolean; excused?: string | null; not_before?: string; link?: string; watched?: boolean; ask?: string; ask_alt?: string | null; note?: string }
 export interface DayView {
   member: { id: string; name: string }; date: string; today: string; weekend: boolean;
   pledge: TaskItem | null; groups: { name: string; tasks: TaskItem[] }[];
-  bonus: { key: string; count: string; dhikr: string; done: boolean } | null;
+  bonus: { key: string; count: string; dhikr: string; done: boolean; honor?: boolean; gems?: number } | null;
   excuse: string; task_excuses: Record<string, string>; gems_today: number | null; periods: { name: string; end: string }[];
   score: Score; mode: "open" | "makeup" | "admin" | "locked" | "preview"; starts?: string; editable: boolean; excuse_editable: boolean;
   makeup_left: number; makeup_rule: string; before_scoring: boolean; status: Status; savers?: number; saver_ok?: boolean;
@@ -215,6 +215,7 @@ export const api = {
   day: (memberId: string, date?: string) => request<DayView>(`/board/day?member_id=${encodeURIComponent(memberId)}${date ? `&date=${date}` : ""}`),
   saveDay: (member_id: string, date: string, tasks: string[], excuse: string, task_excuses?: Record<string, string>) =>
     request<DayView>("/board/day", send("PUT", { member_id, date, tasks, excuse, task_excuses })),
+  clearTaskNote: (member_id: string, date: string, task: string) => request<{ ok: boolean }>("/board/task-note/clear", send("POST", { member_id, date, task })),
   taskNote: (member_id: string, date: string, task: string, note: string) => request<{ note: string }>("/board/task-note", send("POST", { member_id, date, task, note })),
   watched: (member_id: string, date: string, task: string) =>
     request<{ watched: string[] }>("/board/watched", send("POST", { member_id, date, task })),
