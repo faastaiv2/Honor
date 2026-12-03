@@ -488,6 +488,8 @@ def test_special_period_pauses_and_shrinks_tasks(client, family, db):
         paused = {t["key"]: t["paused"] for g in view["groups"] for t in g["tasks"] if t.get("paused")}
         assert "lap" not in keys and "jj" not in keys and view["score"]["of"] == 15
         assert set(paused) == {"lap", "jj"} and all(paused.values())  # shown crossed out, with the period's name
+        lighter = [t for g in view["groups"] for t in g["tasks"] if t.get("lighter")]
+        assert lighter and all(t["lighter"]["less"] > 0 and t["lighter"]["was"] != t["label"] for t in lighter)
         push = next(t for g in view["groups"] for t in g["tasks"] if t["key"] == "push")
         assert push["label"].startswith("5 ") and view["periods"][0]["name"] == "Ramadan"
         done = [k for k in ALL if k not in ("lap", "jj")]

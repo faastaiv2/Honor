@@ -228,7 +228,7 @@ export default function Today({ info, member }: { info: TodayInfo | null; member
         if (e.target.checked && t.ask && !t.note) { setAsking({ key: t.key, text: "" }); return; } // ask what they did first
         toggle(t.key, e.target.checked);
       }} />
-      <span className="task-name">{label}{t.note && <small className="task-note">{t.key === "zikr" ? "📿" : "🤝"} {t.note}{viewer?.is_admin && view && <button type="button" className="task-note-x" title="Reset this answer (unticks the task)" aria-label="Reset this answer"
+      <span className="task-name">{label}{t.lighter && <small className="task-lighter"><s>{t.lighter.was}</s> · −{t.lighter.less} for {t.lighter.why}</small>}{t.note && <small className="task-note">{t.key === "zikr" ? "📿" : "🤝"} {t.note}{viewer?.is_admin && view && <button type="button" className="task-note-x" title="Reset this answer (unticks the task)" aria-label="Reset this answer"
         onClick={async (e) => { e.preventDefault(); e.stopPropagation(); if (!confirm(`Reset "${t.note}"? The task will be unticked so they answer again.`)) return;
           try { await api.clearTaskNote(view.member.id, view.date, t.key); load(); setToast("Answer reset"); } catch { setError("Could not reset it"); } }}>×</button>}</small>}</span>
       {(t.late || t.link || t.next_day || extra) && (

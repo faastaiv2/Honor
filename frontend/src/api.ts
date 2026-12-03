@@ -29,7 +29,7 @@ export interface ReportMember {
   gems_in: number; gems_out: number; bought: { item: string; price: number }[];
 }
 export interface WeeklyReport { week: { start: string; end: string; current: boolean; first: string }; members: ReportMember[] }
-export interface TaskItem { key: string; label: string; done: boolean; fitness?: boolean; late?: boolean; next_day?: boolean; counted_today?: boolean; excused?: string | null; not_before?: string; link?: string; watched?: boolean; ask?: string; ask_alt?: string | null; note?: string; paused?: string }
+export interface TaskItem { key: string; label: string; done: boolean; fitness?: boolean; late?: boolean; next_day?: boolean; counted_today?: boolean; excused?: string | null; not_before?: string; link?: string; watched?: boolean; ask?: string; ask_alt?: string | null; note?: string; paused?: string; lighter?: { was: string; less: number; why: string } }
 export interface DayView {
   member: { id: string; name: string }; date: string; today: string; weekend: boolean;
   pledge: TaskItem | null; groups: { name: string; tasks: TaskItem[] }[];

@@ -5357,3 +5357,6 @@ main.band { background: transparent; }
 .task.paused > span:last-child { display: grid; gap: 2px; min-width: 0; }
 .task-paused-ico { flex: none; font-size: 18px; width: 26px; }
 .task.paused small { margin: 0; }
+.task-name .task-lighter { display: block; float: left; clear: left; margin-top: 3px; padding: 2px 8px; border-radius: 8px; background: #e8f3fb; color: #2a6a9a; font-size: 12px; font-weight: 800; text-decoration: none; }
+.task-lighter s { opacity: .75; font-weight: 700; }
+.task-name:has(.task-lighter)::after { content: ""; display: block; clear: both; }

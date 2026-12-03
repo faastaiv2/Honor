@@ -161,9 +161,16 @@ def _day_view(db: Session, member: Member, d: date, v: Viewer) -> dict:
     specs = scoring.day_plan(load_tasks(db), periods, d, rank_i, quest=bonus_on)
     first = member_start(cfg, member)
     counted = scoring.credited(done, _prev_ticks(db, member.id, d), specs, first_day=d == first)
+    normal = {t.key: t for t in scoring.day_plan(load_tasks(db), None, d, rank_i, quest=bonus_on)} if periods else {}
     for t in specs:
         item = {"key": t.key, "label": t.label_on(d), "done": t.key in done, "fitness": t.fitness, "late": t.key in late,
                 "excused": skip.get(t.key)}
+        n0 = normal.get(t.key)
+        if n0 is not None:  # a special period made it lighter: show how much less
+            was, now = n0.number_on(d), t.number_on(d)
+            if was is not None and now is not None and now < was:
+                why = next((x.name for x in periods if t.key in (x.numbers or {})), "a special period")
+                item["lighter"] = {"was": n0.label_on(d), "less": was - now, "why": why}
         if t.not_before:
             item["not_before"] = _ampm(t.not_before)
         if t.link_on(d):
