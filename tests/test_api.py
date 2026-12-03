@@ -1907,3 +1907,19 @@ def test_special_period_renames_a_task(client, family, db):
         assert labels["fajr"] == "Fajr + Taraweeh" and labels["jj"].endswith("gentle jumping jacks") and labels["jj"][0].isdigit()
         day_after = client.get(f"/api/board/day?member_id={family['A'].id}&date={TODAY - timedelta(days=1)}", headers=h).json()
         assert {t["key"]: t["label"] for g in day_after["groups"] for t in g["tasks"]}["fajr"] == "Fajr"
+
+
+def test_special_period_until_the_admin_ends_it(client, family, db):
+    ha, h = auth(client, admin=True), auth(client, family["B"])
+    with patch("app.routers.admin.today_for", return_value=TODAY), patch("app.routers.board.today_for", return_value=TODAY + timedelta(days=200)), \
+            patch("app.services.today_for", return_value=TODAY + timedelta(days=200)):
+        r = client.post("/api/admin/periods", headers=ha, json={"name": "Junior", "start": TODAY.isoformat(), "end": None,
+                                                               "numbers": {"jj": 20}, "members": [family["B"].id]})
+        assert r.status_code == 201 and r.json()["end"] is None
+        later = TODAY + timedelta(days=200)  # still on, months later
+        v = client.get(f"/api/board/day?member_id={family['B'].id}&date={later}", headers=h).json()
+        assert any(t["key"] == "jj" and t.get("lighter") for g in v["groups"] for t in g["tasks"])
+        ended = client.post(f"/api/admin/periods/{r.json()['id']}/end", headers=ha).json()
+        assert ended["end"] == TODAY.isoformat()
+        v = client.get(f"/api/board/day?member_id={family['B'].id}&date={later}", headers=h).json()
+        assert not any(t.get("lighter") for g in v["groups"] for t in g["tasks"])

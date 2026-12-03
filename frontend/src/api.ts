@@ -102,7 +102,7 @@ export interface EventsInfo {
   today: string; clock: string; timezone: string; open: boolean; banners: string[]; event: ArtEvent | null; next: ArtEvent | null; upcoming: ArtEvent[];
   suggested_day: string; current: EventEntry[]; mine: EventEntry | null; past: (ArtEvent & { judged: boolean; entries: EventEntry[]; finalists?: string[]; vote_open?: boolean; votes?: number; my_vote?: string | null; tally?: Record<string, number> })[];
 }
-export interface PeriodIn { name: string; start: string; end: string; off: string[]; numbers: Record<string, number>; labels?: Record<string, string>; members: string[] }
+export interface PeriodIn { name: string; start: string; end: string | null; off: string[]; numbers: Record<string, number>; labels?: Record<string, string>; members: string[] }
 export interface Period extends PeriodIn { id: string }
 export interface News {
   id: string; kind: "post" | "picture" | "win" | "shaytan" | "achievement" | "kitten" | "streak" | "rankup" | "rankdown" | "choice"; title: string; body: string; emoji: string; pinned: boolean; author: string; created_at: string; new: boolean;
@@ -394,6 +394,7 @@ export const api = {
   periods: () => request<Period[]>("/admin/periods"),
   addPeriod: (body: PeriodIn) => request<Period>("/admin/periods", send("POST", body)),
   editPeriod: (id: string, body: PeriodIn) => request<Period>(`/admin/periods/${encodeURIComponent(id)}`, send("PUT", body)),
+  endPeriod: (id: string) => request<Period>(`/admin/periods/${id}/end`, send("POST", {})),
   deletePeriod: (id: string) => request<void>(`/admin/periods/${encodeURIComponent(id)}`, send("DELETE")),
   addTask: (body: { label: string; group: string; fitness: boolean; next_day: boolean; not_before?: string | null; links?: string[]; number_today: number | null; step?: number; every?: number; rank_step?: number; min_rank?: string; rank_numbers?: Record<string, number> }) => request<TaskDef>("/admin/tasks", send("POST", body)),
   editTask: (key: string, body: Partial<{ label: string; group: string; fitness: boolean; next_day: boolean; not_before: string; links: string[]; number_today: number; clear_number: boolean; step: number; every: number; rank_step: number; min_rank: string; quest_number: number; rank_numbers: Record<string, number>; move: number }>) => request<TaskDef>(`/admin/tasks/${encodeURIComponent(key)}`, send("PATCH", body)),

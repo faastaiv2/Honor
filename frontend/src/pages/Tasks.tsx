@@ -180,6 +180,7 @@ function PeriodEditor({ tasks: allTasks, people, ranks, initial, onSave, onCance
   const [name, setName] = useState(initial?.name ?? "");
   const [start, setStart] = useState(initial?.start ?? today);
   const [end, setEnd] = useState(initial?.end ?? today);
+  const [open, setOpen] = useState(initial ? initial.end === null : false); // until the admin ends it
   const [modes, setModes] = useState<Record<string, Mode>>(() => Object.fromEntries(allTasks.map((t) => [t.key,
     initial?.off.includes(t.key) ? "off" : initial && t.key in initial.numbers ? "less" : "normal"])));
   const [nums, setNums] = useState<Record<string, string>>(() => Object.fromEntries(allTasks.map((t) => [t.key,
@@ -208,11 +209,11 @@ function PeriodEditor({ tasks: allTasks, people, ranks, initial, onSave, onCance
   const groups = [...new Set(tasks.map((t) => t.group))];
   const setAll = (keys: string[], m: Mode) => setModes((x) => ({ ...x, ...Object.fromEntries(keys.map((k) => [k, m])) }));
   const off = tasks.filter((t) => modes[t.key] === "off").length, less = tasks.filter((t) => modes[t.key] === "less").length;
-  const days = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1);
+  const days = open ? Infinity : Math.max(0, Math.round((Date.parse(end ?? today) - Date.parse(start)) / 86400000) + 1);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    await onSave({ name: name.trim(), start, end, off: tasks.filter((t) => modes[t.key] === "off").map((t) => t.key),
+    await onSave({ name: name.trim(), start, end: open ? null : end, off: tasks.filter((t) => modes[t.key] === "off").map((t) => t.key),
       numbers: Object.fromEntries(tasks.filter((t) => modes[t.key] === "less").map((t) => [t.key, Number(nums[t.key]) || 0])), members: who,
       labels: Object.fromEntries(tasks.filter((t) => modes[t.key] !== "off" && (names[t.key] ?? "").trim()).map((t) => [t.key, names[t.key].trim()])) });
   }
@@ -222,7 +223,8 @@ function PeriodEditor({ tasks: allTasks, people, ranks, initial, onSave, onCance
       <div className="pd-top">
         <label className="field"><span className="field-label">Name (members see it on paused tasks)</span><input required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ramadan, Exams week, Travel" /></label>
         <label className="field"><span className="field-label">From</span><input type="date" required value={start} onChange={(e) => setStart(e.target.value)} /></label>
-        <label className="field"><span className="field-label">To</span><input type="date" required min={start} value={end} onChange={(e) => setEnd(e.target.value)} /></label>
+        <label className="field"><span className="field-label">To</span>{open ? <input disabled value="Until I end it" /> : <input type="date" required min={start} value={end ?? today} onChange={(e) => setEnd(e.target.value)} />}</label>
+        <label className="pd-open"><input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} /> Until I end it</label>
       </div>
       <div className="pd-who">
         <span className="field-label">Who is it for?</span>
@@ -236,7 +238,7 @@ function PeriodEditor({ tasks: allTasks, people, ranks, initial, onSave, onCance
         </div>
         <span className="field-hint">{everyone ? "Applies to all members" : `Only for ${people.filter((m) => who.includes(m.id)).map((m) => m.name).join(", ")}`}</span>
       </div>
-      <p className="note" style={{ margin: 0 }}>{days} day{days === 1 ? "" : "s"} · {off} paused · {less} lighter · {tasks.filter((t) => modes[t.key] !== "off" && names[t.key]?.trim()).length} renamed. Everything is back to normal the day after.</p>
+      <p className="note" style={{ margin: 0 }}>{open ? "Until you end it" : `${days} day${days === 1 ? "" : "s"}`} · {off} paused · {less} lighter · {tasks.filter((t) => modes[t.key] !== "off" && names[t.key]?.trim()).length} renamed. {open ? "Press “End it now” on the period when you're done." : "Everything is back to normal the day after."}</p>
       {hidden > 0 && <p className="note" style={{ margin: 0 }}>Showing the {tasks.length} tasks {everyone ? "the family has" : "they have"} right now. {hidden} more only start at a higher rank or on the Legendary quest.</p>}
       <div className="pd-quick">
         <span>Quick:</span>
@@ -304,7 +306,7 @@ function Periods({ tasks, onError, onSaved }: { tasks: TaskDef[]; onError: (s: s
       {list?.length === 0 && editing !== "new" && <p className="note">No special periods. Every task runs as normal.</p>}
       <ul className="pd-list">
         {list?.map((p) => {
-          const state = today < p.start ? "coming" : today > p.end ? "over" : "now";
+          const state = today < p.start ? "coming" : p.end !== null && today > p.end ? "over" : "now";
           return editing === p.id ? (
             <li key={p.id}><PeriodEditor tasks={tasks} people={people} ranks={ranks} initial={p} onCancel={() => setEditing(null)}
               onSave={(b) => run(() => api.editPeriod(p.id, b), "Period saved")} onDelete={() => run(() => api.deletePeriod(p.id), "Period deleted")} /></li>
@@ -312,14 +314,18 @@ function Periods({ tasks, onError, onSaved }: { tasks: TaskDef[]; onError: (s: s
             <li key={p.id} className={`pd-item ${state}`}>
               <div>
                 <b>{p.name}</b> <span className={`pd-state ${state}`}>{state === "now" ? "On now" : state === "coming" ? "Coming" : "Over"}</span>
-                <p className="note" style={{ margin: "2px 0 0" }}>{fmt(p.start, { day: "numeric", month: "short" })} – {fmt(p.end, { day: "numeric", month: "short", year: "numeric" })}</p>
+                <p className="note" style={{ margin: "2px 0 0" }}>{fmt(p.start, { day: "numeric", month: "short" })} – {p.end === null ? "until you end it" : fmt(p.end, { day: "numeric", month: "short", year: "numeric" })}</p>
                 <div className="tk-tags" style={{ marginTop: 6 }}>
                   <span className="tk-tag who">{p.members.length ? `👤 ${people.filter((m) => p.members.includes(m.id)).map((m) => m.name).join(", ") || "Chosen members"}` : "👨‍👩‍👧‍👦 Everyone"}</span>
                   {p.off.map((k) => <span key={k} className="tk-tag sick">Off · {label(k)}</span>)}
                   {Object.entries(p.numbers).map(([k, n]) => <span key={k} className="tk-tag grow">{label(k)} → {n}</span>)}
+                  {Object.entries(p.labels ?? {}).map(([k, n]) => <span key={k} className="tk-tag">✏️ {label(k)} → “{n}”</span>)}
                 </div>
               </div>
-              <button className="tk-edit" onClick={() => setEditing(p.id)}>Edit</button>
+              <div className="pd-btns">
+                <button className="tk-edit" onClick={() => setEditing(p.id)}>Edit</button>
+                {state === "now" && (p.end === null || p.end > today) && <button className="tk-edit" onClick={() => { if (confirm(`End “${p.name}”? Tasks go back to normal from tomorrow.`)) void run(() => api.endPeriod(p.id), `${p.name} ends today`); }}>End it now</button>}
+              </div>
             </li>
           );
         })}

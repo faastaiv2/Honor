@@ -565,10 +565,13 @@ def reset_tasks(_: Viewer = Depends(require_admin), db: Session = Depends(get_db
 
 
 # ---------------------------------------------------------------- special periods (like Ramadan)
+OPEN_END = date(2999, 12, 31)  # a period that runs until the admin ends it
+
+
 class PeriodIn(BaseModel):
     name: str = Field(min_length=1, max_length=60)
     start: date
-    end: date
+    end: date | None = None  # None = until the admin ends it
     off: list[str] = Field(default_factory=list, max_length=60)  # tasks paused during the period
     numbers: dict[str, int] = Field(default_factory=dict)  # task -> smaller fixed number during the period
     labels: dict[str, str] = Field(default_factory=dict)  # task -> its name during the period ({n} for the number)
@@ -591,16 +594,18 @@ class PeriodIn(BaseModel):
 
 
 def _period_out(p: Period) -> dict:
-    return {"id": p.id, "name": p.name, "start": p.start.isoformat(), "end": p.end.isoformat(),
+    return {"id": p.id, "name": p.name, "start": p.start.isoformat(), "end": None if p.end >= OPEN_END else p.end.isoformat(),
             "off": list(p.off or []), "numbers": dict(p.numbers or {}), "labels": dict(p.labels or {}),
             "members": list(p.members or [])}
 
 
 def _check_period(body: PeriodIn, db: Session) -> None:
+    if body.end is None:
+        body.end = OPEN_END  # runs until the admin ends it
     if body.end < body.start:
         raise HTTPException(400, "The last day must be on or after the first day")
-    if (body.end - body.start).days > 120:
-        raise HTTPException(400, "A period can be at most 120 days")
+    if body.end != OPEN_END and (body.end - body.start).days > 366:
+        raise HTTPException(400, "A period with an end date can be at most a year (or choose “Until I end it”)")
     keys = {r.key for r in _ensure_tasks(db)}
     unknown = (set(body.off) | set(body.numbers) | set(body.labels)) - keys
     if unknown:
@@ -638,6 +643,18 @@ def edit_period(period_id: str, body: PeriodIn, _: Viewer = Depends(require_admi
     p.off, p.numbers = sorted(set(body.off) - set(body.numbers)), body.numbers
     p.labels = {k: t for k, t in body.labels.items() if k not in body.off}
     p.members = sorted(set(body.members))
+    db.commit()
+    return _period_out(p)
+
+
+@router.post("/periods/{period_id}/end")
+def end_period(period_id: str, _: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
+    """End a period: today is its last day (everything is back to normal tomorrow)."""
+    p = db.get(Period, period_id)
+    if not p:
+        raise HTTPException(404, "Period not found")
+    today = today_for(get_settings_row(db))
+    p.end = max(p.start, min(p.end, today))
     db.commit()
     return _period_out(p)
 
