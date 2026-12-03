@@ -38,8 +38,18 @@ export default function SignIn({ admin = false }: { admin?: boolean }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const [down, setDown] = useState(false); // the server can't reach its database (or isn't answering)
   useEffect(() => {
-    if (!admin) api.signInList().then(setMembers).catch(() => setMembers([]));
+    if (admin) return;
+    let stop = false, timer = 0;
+    const tryLoad = () => {
+      const slow = window.setTimeout(() => { if (!stop) setDown(true); }, 12000); // still nothing after 12 s
+      api.signInList().then((ms) => { if (!stop) { setMembers(ms); setDown(false); } })
+        .catch(() => { if (!stop) { setDown(true); timer = window.setTimeout(tryLoad, 30000); } })  // keeps trying
+        .finally(() => window.clearTimeout(slow));
+    };
+    tryLoad();
+    return () => { stop = true; window.clearTimeout(timer); };
   }, [admin]);
 
   const fail = (err: unknown) => setError(err instanceof ApiError ? err.message : "Could not reach the server. Try again.");
@@ -118,7 +128,14 @@ export default function SignIn({ admin = false }: { admin?: boolean }) {
           ) : !pick ? (
             <>
               <h2>Who are you?</h2>
-              {members === null && <p className="note">Loading…</p>}
+              {members === null && !down && <p className="note">Loading…</p>}
+              {members === null && down && (
+                <div className="si-down" role="status">
+                  <b>Honor is resting for a moment 🌙</b>
+                  <p>The app can't reach its records right now. Your tasks, Honor and gems are all safe. It will open again by itself: please try a little later.</p>
+                  <button onClick={() => window.location.reload()}>Try again</button>
+                </div>
+              )}
               {members?.length === 0 && <p className="note">No members yet. A parent signs in first and adds everyone.</p>}
               <div className="who-grid">
                 {members?.map((m) => (

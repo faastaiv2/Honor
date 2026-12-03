@@ -5363,3 +5363,5 @@ main.band { background: transparent; }
 .pd-open { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14px; align-self: end; padding-bottom: 10px; white-space: nowrap; }
 .pd-btns { display: grid; gap: 6px; justify-items: end; }
 .pd-btns .tk-edit { white-space: nowrap; }
+.si-down { display: grid; gap: 8px; justify-items: center; padding: 14px; border-radius: 16px; background: #fff7e6; box-shadow: inset 0 0 0 1px #f0dca0; text-align: center; }
+.si-down b { color: #8a5a14; } .si-down p { margin: 0; color: #5a4a30; font-size: 14px; line-height: 1.4; }

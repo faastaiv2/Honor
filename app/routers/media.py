@@ -106,11 +106,13 @@ def info(key: str, _: Viewer = Depends(current_viewer), db: Session = Depends(ge
 
 
 @router.get("/{key}")
-def file(key: str, _: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> Response:
+def file(key: str, v: str | None = None, _: Viewer = Depends(current_viewer), db: Session = Depends(get_db)) -> Response:
     m = db.get(Media, _key(key))
     if not m:
         raise HTTPException(404, "No file yet")
-    return Response(m.data, media_type=m.mime, headers={"Cache-Control": "private, max-age=86400"})
+    # With ?v= (the upload's version) the file never changes at that address: keep it for a year. Without, a day.
+    cache = "private, max-age=31536000, immutable" if v else "private, max-age=86400"
+    return Response(m.data, media_type=m.mime, headers={"Cache-Control": cache})
 
 
 @router.put("/{key}")

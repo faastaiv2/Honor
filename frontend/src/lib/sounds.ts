@@ -57,12 +57,32 @@ function allInfo() {
   return infos;
 }
 
+/** Each sound is downloaded once per version and kept on the phone (the browser's Cache Storage), so opening the
+ *  app doesn't download every sound again. A new upload has a new version, so it is fetched fresh. */
+const SOUND_CACHE = "honor-sounds-v1";
+async function soundBytes(key: SoundKey, version: string | undefined): Promise<ArrayBuffer> {
+  const id = `/sound-cache/${key}?v=${encodeURIComponent(version ?? "0")}`;
+  let box: Cache | null = null;
+  try { box = typeof caches !== "undefined" ? await caches.open(SOUND_CACHE) : null; } catch { box = null; }
+  if (box) {
+    try { const hit = await box.match(id); if (hit) return await hit.arrayBuffer(); } catch { /* fall through */ }
+  }
+  const url = await api.musicUrl(key, version);
+  const blob = await (await fetch(url)).blob();
+  URL.revokeObjectURL(url);
+  if (box) {
+    try {
+      for (const old of await box.keys()) if (new URL(old.url).pathname === `/sound-cache/${key}` && !old.url.endsWith(id.split("?")[1])) await box.delete(old);
+      await box.put(id, new Response(blob, { headers: { "Content-Type": blob.type || "audio/mpeg" } }));
+    } catch { /* storage full or not allowed: fine, it just downloads next time */ }
+  }
+  return await blob.arrayBuffer();
+}
+
 async function load(key: SoundKey): Promise<AudioBuffer | null> {
   const c = audio();
   if (!c) return null;
-  const url = await api.musicUrl(key, (await allInfo())[key]?.updated ?? undefined);
-  const bytes = await (await fetch(url)).arrayBuffer();
-  URL.revokeObjectURL(url);
+  const bytes = await soundBytes(key, (await allInfo())[key]?.updated ?? undefined);
   return withLead(await new Promise<AudioBuffer>((ok, bad) => { c.decodeAudioData(bytes, ok, bad); }));
 }
 
