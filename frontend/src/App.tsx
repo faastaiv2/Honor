@@ -35,7 +35,6 @@ const AdminHome = lazyPage(() => import("./pages/AdminHome"));
 const Achievements = lazyPage(() => import("./pages/Achievements"));
 const Admin = lazyPage(() => import("./pages/Admin"));
 const Inbox = lazyPage(() => import("./pages/Inbox"));
-const HistoryPage = lazyPage(() => import("./pages/History"));
 const Animations = lazyPage(() => import("./pages/Animations"));
 const ProfilePage = lazyPage(() => import("./pages/Profile"));
 const Benefits = lazyPage(() => import("./pages/Benefits"));
@@ -191,7 +190,7 @@ export default function App() {
             <NavLink to="/news">Community{unread > 0 && <span className="nbadge" aria-label={`${unread} new`}>{unread}</span>}</NavLink>
             <NavLink to="/events">Events</NavLink>
             <NavLink to="/friends">Quests</NavLink>
-            {viewer.is_admin ? <NavLink to="/history">History</NavLink> : <NavLink to="/profile">Shop{shopNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>}
+            {!viewer.is_admin && <NavLink to="/profile">Shop{shopNew > 0 && <i className="red-dot" aria-label="Something new" />}</NavLink>}
             <NavLink to="/ranks">Ranks</NavLink>
             {viewer.is_admin && <NavLink to="/tasks">Tasks</NavLink>}
             {viewer.is_admin && <NavLink to="/report">Report</NavLink>}
@@ -267,7 +266,7 @@ export default function App() {
               ? <div className="main"><AdminHome info={info} /><Leaderboard info={info} /></div>
               : <div className="home"><Welcome info={info} /><Today info={info} /></div>} />
             <Route path="/leaderboard" element={<Leaderboard info={info} full />} />
-            <Route path="/history" element={viewer.is_admin ? <HistoryPage /> : <Navigate to="/profile" />} />
+            <Route path="/history" element={<Navigate to={viewer.is_admin ? "/report" : "/profile"} replace />} />
             <Route path="/profile" element={viewer.is_admin ? <Navigate to="/admin" /> : <ProfilePage info={info} />} />
             <Route path="/animations" element={viewer.is_admin ? <Animations info={info} /> : <Navigate to="/" />} />
             <Route path="/ranks" element={<Benefits info={info} />} />
