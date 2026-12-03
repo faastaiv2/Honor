@@ -119,7 +119,6 @@ export default function Benefits({ info }: { info: TodayInfo | null }) {
   const stateOf = (i: number): "done" | "here" | "ahead" | "" => (curIdx < 0 ? "" : i < curIdx ? "done" : i === curIdx ? "here" : "ahead");
   const level = p?.level ?? 0;
   const next = curIdx >= 0 ? tiers[curIdx + 1] : undefined;
-  const gems = info?.gems;
   const avatar = p?.member.avatar || "lion";
   const strip = useRef<HTMLDivElement>(null);
   const [rankTasks, setRankTasks] = useState<Record<string, { key: string; label: string; group: string }[]> | null>(null);
