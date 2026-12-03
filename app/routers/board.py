@@ -704,9 +704,10 @@ def _profile_inner(db: Session, m: Member) -> dict:
     from_achievements, _ = achievement_gems(db, m.id)
     today = today_for(cfg, m)
     daily = _weekly_map(db, m, tier, p, today)
-    nxt = p.best_level + 1
-    reward = 0 if p.legendary or nxt > CAP_WITHOUT_LEGENDARY else GEMS_PER_LEVEL + (
-        RANK_GEMS[tier_for(nxt, False).key] if tier_for(nxt, False).min == nxt else 0)
+    # the next reward: the first level of the next rank not reached yet (levels on their own pay nothing now)
+    nt = None if p.legendary else next(((t.min, t.key) for t in TIERS if t.key not in ("low", "member", "legendary")
+                                        and t.min > p.best_level and t.key not in p.ranks_reached), None)
+    nxt, reward = (nt[0], RANK_GEMS[nt[1]]) if nt else (p.best_level + 1, 0)
     achs = _achievements(db, m, p)
     earned = {a["key"] for a in achs if a["unlocked"]}
     sales = active_sales(db)

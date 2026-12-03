@@ -224,3 +224,13 @@ def test_switch_to_the_new_scale_keeps_everyone_at_their_rank(monkeypatch):
     assert before.history[MON + timedelta(days=2)] == 1  # the doubling isn't counted as a gain
     # gems: XI and XII paid on the old scale (10 each), then only XXV (+ Platinum) after the switch: no gems for the jump
     assert before.gems_levels == 10 + 10 + 10 + 150
+
+
+def test_from_december_only_a_new_rank_pays_and_the_bonus_is_10():
+    """Levels stopped paying 10 gems each on 3 Dec 2026: only reaching a new rank pays. The ⭐ Bonus pays a flat 10."""
+    start = date(2026, 12, 7)  # a Monday
+    p = run(13, [FULL], start=start, today=start + timedelta(days=1))  # Silver XIII -> XIV: no gems for the level
+    assert p.gems_levels == 0
+    p = run(14, [FULL], start=start, today=start + timedelta(days=1))  # XIV -> XV: a new rank (Gold), 100 gems
+    assert p.gems_levels == 100
+    assert p.gems_tasks == 10  # the ticked ⭐ Bonus (FULL includes it)

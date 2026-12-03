@@ -21,7 +21,7 @@ from app import scoring
 import app.tiers as _tiers
 from app.tiers import (FULL_DAY_PAID, FULL_DAY_UNTIL, CAP_WITHOUT_LEGENDARY, GEMS_FOR_FULL_DAY, GEMS_FOR_LEGENDARY, GEMS_NEW_RATES_FROM, GEMS_PER_LEVEL,
                        GEMS_PER_TASK, GEMS_PER_TASK_BEFORE, RANK_GEMS, LEGENDARY_LEVEL, LOW_FLOOR, OBSIDIAN_FLOOR, tier_for,
-                       RESCALE_DAY, BONUS_GEMS, BONUS_GEMS_FROM, OLD_LEGENDARY_LEVEL, OLD_OBSIDIAN_FLOOR, OLD_CAP, on_old_scale)
+                       RESCALE_DAY, LEVEL_GEMS_UNTIL, BONUS_GEMS, BONUS_GEMS_FROM, OLD_LEGENDARY_LEVEL, OLD_OBSIDIAN_FLOOR, OLD_CAP, on_old_scale)
 
 
 _GEM_KEYS = set(scoring.REQUIRED) | {"bonus"}
@@ -167,7 +167,8 @@ def simulate(base: int, logs: dict[date, tuple[list, str]], adjustments: dict[da
             p.level = min(p.level, cap)
         if p.level > best:  # rewards for new levels and ranks, once each
             for lvl in range(best + 1, p.level + 1):
-                p.gems_levels += GEMS_PER_LEVEL
+                if d < LEVEL_GEMS_UNTIL:  # levels paid 10 gems each before; now only a new rank pays
+                    p.gems_levels += GEMS_PER_LEVEL
                 rank = tier_for(on_old_scale(min(lvl, cap), d), False).key
                 if rank not in reached:
                     reached.add(rank)

@@ -134,7 +134,7 @@ export default function Welcome({ info }: { info: TodayInfo | null }) {
       let seen = NaN;
       try { seen = Number(localStorage.getItem(key)); } catch { /* private mode */ }
       if (!climbedRank && old && np.level > old.level && !(np.level <= seen)) {
-        setLevelUp({ label: np.label, gems: old.next_level_reward?.gems ?? 0 });
+        setLevelUp({ label: np.label, gems: 0 }); // a new level pays nothing now: only a new rank does (its own show)
         confetti([np.tier.color, "#ffffff", "#f1d48a"]);
       }
       try { localStorage.setItem(key, String(np.level)); } catch { /* private mode */ }

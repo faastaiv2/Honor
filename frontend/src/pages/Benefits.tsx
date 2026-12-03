@@ -233,11 +233,12 @@ export default function Benefits({ info }: { info: TodayInfo | null }) {
       <section className="card bx-earn">
         <h2>Ways to earn gems</h2>
         <div className="bx-earn-grid">
-          <div><span>⬆️</span><b>+{gems?.per_level ?? 10}</b><p>Each new level, the first time</p></div>
+          <div><span>⭐</span><b>+10</b><p>The Bonus: every day, once all your tasks are done</p></div>
           <div><span><RankIcon rank="gold" size={30} /></span><b>+10 to +1000</b><p>Each new rank, the first time</p></div>
           <div><span>🔥</span><b>Streak chests</b><p>Every task done, days in a row: a chest at 7 days (+50), 30 (+200), 50 (+350) and 100 (+750). Weekends and excused days don't break it; a streak freeze saves one missed weekday</p></div>
-          <div><span>🏅</span><b>Up to +500</b><p>Achievements</p></div>
-          <div><span>🎨</span><b>Prizes</b><p>Win art tournaments in Events</p></div>
+          <div><span>🏅</span><b>Up to +1000</b><p>Achievements</p></div>
+          <div><span>🎨</span><b>Prizes</b><p>Win art tournaments in Events (+15 for real effort)</p></div>
+          <div><span>🤝</span><b>Quests</b><p>Finish a quest with your partner</p></div>
         </div>
       </section>
 
@@ -247,7 +248,7 @@ export default function Benefits({ info }: { info: TodayInfo | null }) {
           <div><b>⬆️ Move on: +1 Honor</b><p>Tick <b>“Did not betray Honor”</b> first (no screen time over the limit: TV, YouTube, phone, laptop, games), then finish <b>all</b> your daily tasks.</p></div>
           <div><b>🛡️ Hold your rank: 0</b><p>Finish at least <b>half</b> of your tasks on a weekday and your Honor stays where it is.</p></div>
           <div><b>📈 Harder by rank</b><p>Each new rank makes some tasks a little bigger (more push-ups, more Darood), and higher ranks unlock extra tasks. Your tasks never get easier after a fall.</p></div>
-          <div><b>⭐ Bonus</b><p>Every day, once all your tasks are done: the day's extra dhikr pays gems, more the higher your rank (Bronze 5 up to Legendary 40). On the Legendary quest it also gives +1 Honor. It cannot be made up later.</p></div>
+          <div><b>⭐ Bonus</b><p>Every day, once all your tasks are done: the day's extra dhikr pays 10 gems. On the Legendary quest it also gives +1 Honor. It cannot be made up later.</p></div>
           <div><b>−1 Honor cut 👺</b><p>A weekday ends with <b>less than half</b> of your tasks done (and no excuse). Tasks made up in time count as done.</p></div>
           <div><b>Excused days</b><p>Write a reason on the day (sick, injury): exercise tasks are excused and nothing is cut.</p></div>
           <div><b>Weekends (Fri &amp; Sat)</b><p>Screen time allowed. Tasks are optional: earn, never lose.</p></div>
