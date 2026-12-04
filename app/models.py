@@ -549,3 +549,16 @@ class Celebration(Base):
     to: Mapped[list] = mapped_column(JSON, default=list)  # member ids; empty = everyone
     seen: Mapped[list] = mapped_column(JSON, default=list)  # members who watched it (and got the gift)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class Report(Base):
+    """A member reports another for breaking the oath (games, YouTube, TV…). Only the admin sees it, and who sent it."""
+    __tablename__ = "reports"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    reporter_id: Mapped[str | None] = mapped_column(ForeignKey("members.id", ondelete="SET NULL"), nullable=True, index=True)
+    member_id: Mapped[str] = mapped_column(ForeignKey("members.id", ondelete="CASCADE"), index=True)
+    what: Mapped[str] = mapped_column(String(20))  # game, youtube, tv, phone, other
+    note: Mapped[str] = mapped_column(String(300), default="")
+    day: Mapped[date] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(12), default="new")  # new, handled, dismissed, oath_broken
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))

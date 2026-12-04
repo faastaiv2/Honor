@@ -66,7 +66,7 @@ TIERS: list[Tier] = [
     Tier("obsidian", 93, 99, "🔮", "Obsidian", "#3a2c52", "60 mins / Sunday + Monday + Tuesday (after finishing tasks)",
          "Can miss up to 3 tasks and make up next day + miss up to 2 tasks on Wed and Thu and make up on Fri and Sat",
          next_day=3, mid_days=(WED, THU), mid_cap=2, mid_each=True),
-    Tier("legendary", 100, None, "👑", "Legendary", "#b8860b", "Unlimited / day (before finishing tasks, anytime)",
+    Tier("legendary", 100, None, "👑", "Legendary", "#16120a", "Unlimited / day (before finishing tasks, anytime)",
          "Can miss up to 15 tasks a week and make up on the weekend or any day", weekly_any=15),
 ]
 BY_KEY = {t.key: t for t in TIERS}

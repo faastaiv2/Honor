@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, ApiError, type FeedbackItem } from "../api";
+import { api, ApiError, type FeedbackItem, type ReportItem } from "../api";
 import { notifyChanged } from "../lib/events";
 
 /** Pages a resolved message can take the member to ("See what's added" → there). */
@@ -32,6 +32,7 @@ export default function Inbox() {
   return (
     <section className="inbox">
       <h2>📬 Inbox</h2>
+      <ReportsBox />
       <p className="note">Feature requests and bug reports from the Help button.</p>
       <div className="ax-filters" role="tablist">
         {([["open", "All open", n((f) => !f.done)], ["feature", "💡 Features", n((f) => !f.done && f.kind === "feature")],
@@ -78,5 +79,42 @@ export default function Inbox() {
         </ul>
       )}
     </section>
+  );
+}
+
+/** 🚩 Reports from members: someone was seen breaking the oath. Only the admin sees them (and who sent them). */
+function ReportsBox() {
+  const [rs, setRs] = useState<ReportItem[] | null>(null);
+  const [showOld, setShowOld] = useState(false);
+  const load = () => api.reports().then(setRs).catch(() => setRs([]));
+  useEffect(() => { void load(); }, []);
+  if (!rs || rs.length === 0) return null;
+  const open = rs.filter((r) => r.status === "new"), old = rs.filter((r) => r.status !== "new");
+  const act = async (r: ReportItem, a: "break_oath" | "handled" | "dismiss") => {
+    if (a === "break_oath" && !confirm(`Break ${r.member.name}'s oath for ${r.day}? Their “Did not betray Honor” tick is removed, so that day earns no Honor.`)) return;
+    await api.actOnReport(r.id, a).catch(() => undefined); notifyChanged(); void load();
+  };
+  const STATUS: Record<string, string> = { handled: "✓ Handled", dismissed: "Dismissed", oath_broken: "⚖️ Oath broken" };
+  const card = (r: ReportItem) => (
+    <li key={r.id} className={`rpt rpt-${r.status}`}>
+      <div className="rpt-top"><b>{r.member.name}</b><span>{r.what_label}</span></div>
+      {r.note && <p className="rpt-note">“{r.note}”</p>}
+      <small className="rpt-meta">Reported by {r.reporter} · {new Date(r.created_at).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}</small>
+      {r.status === "new" ? (
+        <div className="rpt-acts">
+          <button className="danger" onClick={() => void act(r, "break_oath")}>⚖️ Break their oath today</button>
+          <button onClick={() => void act(r, "handled")}>✓ Talked to them</button>
+          <button onClick={() => void act(r, "dismiss")}>Dismiss</button>
+        </div>
+      ) : <span className="rpt-status">{STATUS[r.status]}</span>}
+    </li>
+  );
+  return (
+    <div className="card rpt-box">
+      <h3>🚩 Reports {open.length > 0 && <small className="nbadge">{open.length}</small>}</h3>
+      {open.length === 0 ? <p className="note">No new reports.</p> : <ul className="rpt-list">{open.map(card)}</ul>}
+      {old.length > 0 && <button className="linkish" onClick={() => setShowOld((x) => !x)}>{showOld ? "Hide" : "Show"} earlier reports ({old.length})</button>}
+      {showOld && <ul className="rpt-list">{old.map(card)}</ul>}
+    </div>
   );
 }

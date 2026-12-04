@@ -39,7 +39,8 @@ def inbox(_: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> 
 
 @router.get("/unread")
 def unread(_: Viewer = Depends(require_admin), db: Session = Depends(get_db)) -> dict:
-    return {"unread": db.scalar(select(func.count()).select_from(Feedback).where(Feedback.read.is_(False))) or 0}
+    from app.routers.reports import new_reports
+    return {"unread": (db.scalar(select(func.count()).select_from(Feedback).where(Feedback.read.is_(False))) or 0) + new_reports(db)}
 
 
 @router.post("/read")

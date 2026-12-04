@@ -3,6 +3,7 @@ import Items from "./pages/Items";
 import FirstRun from "./pages/FirstRun";
 import HelpButton, { HelpDialog } from "./lib/Help";
 import Avatar from "./lib/Avatar";
+import ReportDialog from "./lib/ReportDialog";
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { api, type Profile, type TodayInfo } from "./api";
@@ -67,6 +68,7 @@ export default function App() {
   const [more, setMore] = useState(false); // member: the "More" sheet over the bottom tab bar
   const [help, setHelp] = useState(false);
   const [meOpen, setMeOpen] = useState(false);
+  const [reporting, setReporting] = useState(false); // member: the 🚩 Report form
   const [mePos, setMePos] = useState<{ top: number; right: number }>({ top: 72, right: 12 }); // member: the menu under their picture (Help, Sign out)
   useEffect(() => { setMore(false); setMeOpen(false); }, [pathname]);
   useEffect(() => {
@@ -159,6 +161,7 @@ export default function App() {
                     <b className="me-name">{viewer.name}</b>
                     <NavLink to="/profile" role="menuitem"><i aria-hidden="true">🛍️</i>My picture &amp; Shop</NavLink>
                     <button role="menuitem" onClick={() => { setMeOpen(false); setHelp(true); }}><i aria-hidden="true">❓</i>Help</button>
+                    <button role="menuitem" onClick={() => { setMeOpen(false); setReporting(true); }}><i aria-hidden="true">🚩</i>Report someone</button>
                     <button role="menuitem" className="bt-out" onClick={signOut}><i aria-hidden="true">🚪</i>Sign out</button>
                   </div>
                 </>, document.body)}
@@ -255,6 +258,7 @@ export default function App() {
           </button>
         </nav>
         {help && <HelpDialog onClose={() => setHelp(false)} />}
+        {reporting && <ReportDialog meId={viewer.id} onClose={() => setReporting(false)} />}
       </>}
       <main className={`band${viewer.is_admin ? "" : " with-btabs"}`}>
         <div className="wrap">

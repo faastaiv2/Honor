@@ -59,7 +59,7 @@ function RankDetail({ t, state, needed, avatar }: { t: Tier; state: "done" | "he
   const [games, gamesNote] = gameText(t);
   const [mu, muNote] = makeUpText(t);
   return (
-    <article className={`bx-detail ${state}`} style={{ ["--tc" as string]: t.color }} key={t.key}>
+    <article className={`bx-detail ${state} r-${t.key}`} style={{ ["--tc" as string]: t.color }} key={t.key}>
       <div className="bx-detail-head">
         <span className="bx-detail-icon"><RankIcon rank={t.key} size={96} /></span>
         <div>

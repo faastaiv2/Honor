@@ -1923,3 +1923,21 @@ def test_special_period_until_the_admin_ends_it(client, family, db):
         assert ended["end"] == TODAY.isoformat()
         v = client.get(f"/api/board/day?member_id={family['B'].id}&date={later}", headers=h).json()
         assert not any(t.get("lighter") for g in v["groups"] for t in g["tasks"])
+
+
+def test_report_someone_breaking_the_oath(client, family, db):
+    ha, ha_ = auth(client, admin=True), None
+    h = auth(client, family["A"])
+    a, b = at_today()
+    with a, b, patch("app.routers.reports.today_for", return_value=TODAY):
+        put_day(client, auth(client, family["B"]), family["B"], TODAY, ["gate", "fajr"])
+        assert client.post("/api/board/report", headers=h, json={"member_id": family["A"].id, "what": "game"}).status_code == 400
+        assert client.post("/api/board/report", headers=h, json={"member_id": family["B"].id, "what": "other"}).status_code == 400
+        assert client.post("/api/board/report", headers=h, json={"member_id": family["B"].id, "what": "youtube", "note": "in the lounge"}).status_code == 201
+        assert client.get("/api/admin/reports", headers=h).status_code == 403
+        assert client.get("/api/feedback/unread", headers=ha).json()["unread"] >= 1
+        r = client.get("/api/admin/reports", headers=ha).json()[0]
+        assert r["reporter"] == "Alpha" and r["member"]["name"] == "Bravo" and r["status"] == "new"
+        assert client.post(f"/api/admin/reports/{r['id']}", headers=ha, json={"action": "break_oath"}).json()["status"] == "oath_broken"
+        v = client.get(f"/api/board/day?member_id={family['B'].id}&date={TODAY}", headers=ha).json()
+        assert not v["pledge"]["done"]

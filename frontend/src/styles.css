@@ -5375,3 +5375,36 @@ main.band { background: transparent; }
 .floor.f-legendary .floor-name b { color: #ffe9a0; }
 .floor.f-legendary .floor-name small { color: #d8b860; }
 .floor.f-legendary .floor-count { background: #ffd24a22; color: #ffe9a0; box-shadow: inset 0 0 0 1px #ffd24a55; }
+/* Ranks page: the Legendary card is dark with gold, like Obsidian's dark crest */
+.bx-detail.r-legendary { background: radial-gradient(120% 80% at 50% 0%, #ffd24a26, transparent 60%), linear-gradient(180deg, #1c1810, #070605) !important;
+  color: #f4e6b8; border-color: #e0a417 !important; box-shadow: 0 0 0 1px #ffd24a55, 0 12px 30px #0006; }
+.bx-detail.r-legendary .bx-detail-head { background: transparent !important; }
+.bx-detail.r-legendary :is(h2, h3, .bx-kicker, .bx-levels, b) { color: #ffe9a0 !important; }
+.bx-detail.r-legendary :is(p, li, small, span) { color: #e8dcb8; }
+.bx-detail.r-legendary :is(.bx-stats > *, .bx-unlock, .bx-perk, .bx-card) { background: #ffffff0f !important; border-color: #ffd24a33 !important; color: #f4e6b8 !important; }
+.bx-detail.r-legendary .bx-need { background: #ffd24a22 !important; color: #ffe9a0 !important; box-shadow: inset 0 0 0 1px #ffd24a55; }
+
+/* 🚩 Reports: the member's form and the admin's list */
+.rpd form { display: grid; gap: 10px; text-align: left; }
+.rpd h3 { margin: 0; }
+.rpd .note { margin: 0; }
+.rpd-what { display: flex; flex-wrap: wrap; gap: 6px; }
+.rpd-what button { min-height: 0; padding: 8px 12px; border-radius: 99px; font-weight: 800; font-size: 14px; }
+.rpd-what button.on { background: #e0443a; color: #fff; border-color: #e0443a; }
+.rpd-btns { display: flex; justify-content: flex-end; gap: 8px; }
+.rpd-done { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 10px 0; }
+.rpd-done span { font-size: 48px; } .rpd-done h3 { margin: 0; } .rpd-done p { margin: 0 0 8px; }
+.rpt-box { margin-bottom: 14px; border: 2px solid #f3b4ae; }
+.rpt-box h3 { margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.rpt-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.rpt { padding: 10px 12px; border-radius: 14px; background: #fff4f2; box-shadow: inset 0 0 0 1px #f6cdc8; display: grid; gap: 4px; }
+.rpt:not(.rpt-new) { background: #f7f4ee; box-shadow: inset 0 0 0 1px #ebe5d8; opacity: .85; }
+.rpt-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.rpt-top span { font-weight: 800; }
+.rpt-note { margin: 0; font-style: italic; }
+.rpt-meta { color: var(--mute); font-weight: 700; }
+.rpt-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.rpt-acts button { min-height: 0; padding: 7px 12px; font-size: 13px; }
+.rpt-acts .danger { background: #e0443a; color: #fff; border-color: #e0443a; }
+.rpt-status { font-weight: 800; font-size: 13px; color: var(--mute); }
+.linkish { background: none; border: 0; padding: 0; min-height: 0; color: #8a5a14; font-weight: 800; text-decoration: underline; cursor: pointer; }

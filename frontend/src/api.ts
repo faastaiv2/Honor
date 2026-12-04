@@ -29,6 +29,7 @@ export interface ReportMember {
   gems_in: number; gems_out: number; bought: { item: string; price: number }[];
 }
 export interface WeeklyReport { week: { start: string; end: string; current: boolean; first: string }; members: ReportMember[] }
+export interface ReportItem { id: string; member: { id: string; name: string }; reporter: string; what: string; what_label: string; note: string; day: string; status: "new" | "handled" | "dismissed" | "oath_broken"; created_at: string }
 export interface TaskItem { key: string; label: string; done: boolean; fitness?: boolean; late?: boolean; next_day?: boolean; counted_today?: boolean; excused?: string | null; not_before?: string; link?: string; watched?: boolean; ask?: string; ask_alt?: string | null; note?: string; paused?: string; lighter?: { was: string; less: number; why: string } }
 export interface DayView {
   member: { id: string; name: string }; date: string; today: string; weekend: boolean;
@@ -227,6 +228,9 @@ export const api = {
     if (!res.ok) throw new ApiError(res.status, j.detail ?? "Could not restore it");
     return j;
   },
+  sendReport: (member_id: string, what: string, note: string) => request<{ ok: boolean }>("/board/report", send("POST", { member_id, what, note })),
+  reports: () => request<ReportItem[]>("/admin/reports"),
+  actOnReport: (id: string, action: "break_oath" | "handled" | "dismiss") => request<ReportItem>(`/admin/reports/${id}`, send("POST", { action })),
   signInList: () => request<SignInMember[]>("/auth/members"),
   memberSetup: (member_id: string, pin: string) => request<{ token: string; viewer: Viewer }>("/auth/member/setup", send("POST", { member_id, pin })),
   memberLogin: (member_id: string, pin: string) => request<{ token: string; viewer: Viewer }>("/auth/member", send("POST", { member_id, pin })),
