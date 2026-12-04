@@ -113,7 +113,10 @@ def run_migrations() -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    ensure_ready(force=True)
+    # On Vercel the set-up runs on the first request instead: a slow or sleeping database must never stop the
+    # server from starting (it would then answer every request with a bare "Internal Server Error").
+    if not _on_vercel:
+        ensure_ready(force=True)
     yield
 
 
