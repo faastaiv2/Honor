@@ -279,6 +279,7 @@ def credited(done, prev_done, tasks: list | None = None, first_day: bool = False
 
 # From this day the Honor pledge is ticked first, on days that have one; then the other tasks can be ticked.
 PLEDGE_FIRST_FROM = date(2026, 11, 30)
+WEEKEND_PLEDGE_FROM = date(2026, 12, 4)  # from this Friday, weekends ask for the pledge too (to earn their +1)
 
 # From this day: all tasks done → +1 (move on); at least half → 0 (hold your rank); less than half → −1 (cut).
 # Days before it keep the old rule (cut when `cut_misses` or more tasks were missed), so past Honor doesn't change.
@@ -292,7 +293,8 @@ def score_day(d: date, done: set[str] | list[str] | None, excuse: str | None, to
     cut when `cut_misses` or more were missed.)
 
     An excused day (a reason was written) excuses the fitness tasks and is never cut.
-    Weekends: no pledge needed, nothing is cut. Today is never cut while it is still open.
+    Weekends: nothing is cut. From WEEKEND_PLEDGE_FROM the pledge (no screen time over the limit) is needed for the
+    weekend's +1 too; before it, weekends needed no pledge. Today is never cut while it is still open.
     """
     done = set(done or [])
     excused = bool(excuse and excuse.strip())
@@ -300,7 +302,7 @@ def score_day(d: date, done: set[str] | list[str] | None, excuse: str | None, to
     skip = set(skip or [])  # single tasks excused that day, with a reason
     req = [t.key for t in (tasks if tasks is not None else TASKS) if not (excused and t.fitness) and t.key not in skip]
     missed = sum(1 for k in req if k not in done)
-    pledge = weekend or "gate" in done
+    pledge = (weekend and d < WEEKEND_PLEDGE_FROM) or "gate" in done  # weekends need the oath too from 4 Dec 2026
     gain = 1 if pledge and missed == 0 else 0
     bonus = 1 if bonus_on and gain and "bonus" in done else 0  # only on the Legendary quest, once every task is done
     if d >= HALF_RULE_FROM:

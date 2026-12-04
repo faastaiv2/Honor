@@ -209,7 +209,7 @@ def _day_view(db: Session, member: Member, d: date, v: Viewer) -> dict:
     return {
         "member": {"id": member.id, "name": member.name},
         "date": d.isoformat(), "today": today.isoformat(), "weekend": scoring.is_weekend(d),
-        "pledge": None if scoring.is_weekend(d) else
+        "pledge": None if scoring.is_weekend(d) and d < scoring.WEEKEND_PLEDGE_FROM else
         {"key": "gate", "label": scoring.task_label("gate", i), "done": "gate" in done, "late": False},
         "groups": [{"name": g, "tasks": sorted(ts, key=lambda x: order.get(x["key"], 999))} for g, ts in groups.items()],
         "bonus": {"key": "bonus", "count": count, "dhikr": dhikr, "done": "bonus" in done, "honor": bonus_on,
@@ -267,7 +267,8 @@ def save_day(body: DayUpdate, v: Viewer = Depends(current_viewer), db: Session =
             raise HTTPException(403, "A task can only be excused on the day. Ask a parent")
     tasks -= set(skip)  # an excused task is not ticked
     # The pledge comes first: on a day with a pledge, nothing else can be ticked until "Did not betray Honor" is.
-    if (not v.is_admin and body.date >= scoring.PLEDGE_FIRST_FROM and not scoring.is_weekend(body.date)
+    if (not v.is_admin and body.date >= scoring.PLEDGE_FIRST_FROM
+            and not (scoring.is_weekend(body.date) and body.date < scoring.WEEKEND_PLEDGE_FROM)
             and "gate" not in tasks and (tasks - before - {"gate"})):
         raise HTTPException(403, "Tick “Did not betray Honor” first, then the other tasks open")
     if not v.is_admin and body.date == today:

@@ -303,6 +303,7 @@ export default function Today({ info, member }: { info: TodayInfo | null; member
       {makeup && (
         <p className="banner">🔁 <b>Make-up:</b> {view.makeup_left > 0 ? `you can still tick ${view.makeup_left} missed task${view.makeup_left === 1 ? "" : "s"} for this day.` : "no make-ups left for this day."} The bonus cannot be made up.</p>
       )}
+      {view.weekend && view.pledge && <p className="note" style={{ margin: "0 0 6px" }}>🌴 Weekend: nothing is cut. To earn Honor today, keep the oath and finish your tasks.</p>}
       {view.pledge ? row(view.pledge, "gate") : <p className="note" style={{ margin: "0 0 6px" }}>🎮 Weekend: screen time allowed.</p>}
       {canSave && !view.score.gain && <p className="saver-hint">⏰ You have {view.savers} Task Saver{view.savers === 1 ? "" : "s"}: tap ⋯ next to a missed task to count it as done.</p>}
       {pledgeFirst && (view.mode === "open" || makeup) && <p className="pledge-first">🔒 Tick <b>“Did not betray Honor”</b> first. Then your other tasks open.</p>}

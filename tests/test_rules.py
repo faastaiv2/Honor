@@ -234,3 +234,15 @@ def test_from_december_only_a_new_rank_pays_and_the_bonus_is_10():
     p = run(14, [FULL], start=start, today=start + timedelta(days=1))  # XIV -> XV: a new rank (Gold), 100 gems
     assert p.gems_levels == 100
     assert p.gems_tasks == 10  # the ticked ⭐ Bonus (FULL includes it)
+
+
+def test_weekends_need_the_oath_from_4_december():
+    from app.scoring import score_day
+    tasks = [k for k in FULL if k not in ("gate", "bonus")]
+    fri_before, fri_after = date(2026, 11, 27), date(2026, 12, 4)
+    today = date(2026, 12, 20)
+    sd = lambda d, done: score_day(d, done, "", today, 3)
+    assert sd(fri_before, tasks).gain == 1  # old weekends: no oath needed
+    assert sd(fri_after, tasks).gain == 0  # now: tasks without the oath earn nothing...
+    assert sd(fri_after, tasks).cut == 0  # ...and still cost nothing
+    assert sd(fri_after, ["gate", *tasks]).gain == 1
