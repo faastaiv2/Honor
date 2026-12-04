@@ -41,7 +41,13 @@ RETRY_SECONDS = 5
 
 
 def _short(e: Exception) -> str:
-    msg = str(getattr(e, "orig", None) or e).strip().splitlines()[0] if str(e).strip() else ""
+    try:  # never fail while describing a failure
+        lines = (str(getattr(e, "orig", None) or "").strip() or str(e).strip()).splitlines()
+        msg = lines[0] if lines else ""
+        if getattr(e, "orig", None) is not None and not msg:
+            msg = type(e.orig).__name__
+    except Exception:  # noqa: BLE001
+        msg = ""
     msg = re.sub(r'"[^"]*\.(neon\.tech|amazonaws\.com|vercel-storage\.com)[^"]*"', '"<database host>"', msg)
     return f"{type(e).__name__}: {msg[:160]}" if msg else type(e).__name__
 

@@ -12,7 +12,10 @@ def health() -> dict:
     """Is the server set up? Never shows secret values."""
     from app.main import STARTUP_PROBLEMS, _state, ensure_ready
 
-    ensure_ready()  # retries a failed set-up (at most every few seconds)
+    try:
+        ensure_ready()  # retries a failed set-up (at most every few seconds)
+    except Exception as e:  # noqa: BLE001 — health must always answer
+        STARTUP_PROBLEMS[:] = [f"Set-up error ({type(e).__name__})"]
 
     s = get_settings()
     out: dict = {"status": "ok", "env": s.env,
