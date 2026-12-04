@@ -219,6 +219,14 @@ export const api = {
     const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? "honor-backup.json";
     return { url: URL.createObjectURL(await res.blob()), name };
   },
+  restoreBackup: async (file: File): Promise<{ restored: Record<string, number>; made: string }> => {
+    const t = token.get();
+    const res = await fetch(`${BASE}/api/admin/restore`, { method: "POST", body: await file.text(),
+      headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) } });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new ApiError(res.status, j.detail ?? "Could not restore it");
+    return j;
+  },
   signInList: () => request<SignInMember[]>("/auth/members"),
   memberSetup: (member_id: string, pin: string) => request<{ token: string; viewer: Viewer }>("/auth/member/setup", send("POST", { member_id, pin })),
   memberLogin: (member_id: string, pin: string) => request<{ token: string; viewer: Viewer }>("/auth/member", send("POST", { member_id, pin })),

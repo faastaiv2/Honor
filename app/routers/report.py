@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import base64
+import json
 from datetime import date, datetime, time, timedelta, timezone
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
-from sqlalchemy import LargeBinary, select
+from sqlalchemy import Integer, LargeBinary, func, select, text
 from sqlalchemy.orm import Session
 
 from app.db import Base, get_db
@@ -98,3 +99,66 @@ def backup(_: Viewer = Depends(require_admin), db: Session = Depends(get_db)) ->
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     return JSONResponse({"app": "honor", "made": datetime.now(timezone.utc).isoformat(), "tables": data},
                         headers={"Content-Disposition": f'attachment; filename="honor-backup-{stamp}.json"'})
+
+
+SKIP_ON_RESTORE = {"admins", "alembic_version", "media"}  # keep the signed-in admin; sounds aren't in the file
+
+
+def _value(col, v):
+    """A value from the backup file back into its column's type."""
+    from sqlalchemy import Date as SDate, DateTime as SDateTime
+    if v is None:
+        return None
+    if isinstance(col.type, SDateTime) and isinstance(v, str):
+        d = datetime.fromisoformat(v)
+        return d
+    if isinstance(col.type, SDate) and isinstance(v, str):
+        return date.fromisoformat(v[:10])
+    if isinstance(col.type, LargeBinary) and isinstance(v, str):
+        return base64.b64decode(v)
+    return v
+
+
+@router.post("/restore")
+async def restore(request: Request, force: bool = False, _: Viewer = Depends(require_admin),
+                  db: Session = Depends(get_db)) -> dict:
+    """Put a backup file back: every table is replaced by the file's rows (the admin account and uploaded sounds
+    are kept as they are). Only into a fresh app (no days ticked yet) unless force=true."""
+    try:
+        data = json.loads(await request.body())
+        tables = data["tables"]
+        assert data.get("app") == "honor" and isinstance(tables, dict)
+    except Exception:  # noqa: BLE001
+        raise HTTPException(400, "That isn't an Honor backup file")
+    if not force and db.scalar(select(func.count()).select_from(DayLog)):
+        raise HTTPException(409, "This app already has days in it. Restoring would replace everything.")
+    order = [t for t in Base.metadata.sorted_tables if t.name not in SKIP_ON_RESTORE]
+    counts: dict[str, int] = {}
+    try:
+        for t in reversed(order):
+            db.execute(t.delete())
+        for t in order:
+            rows = tables.get(t.name) or []
+            cols = {c.name: c for c in t.columns}
+            clean = []
+            for r in rows:
+                row = {k: _value(cols[k], v) for k, v in r.items() if k in cols}
+                missing = [c for c in t.columns if c.name not in row and not c.nullable and c.default is None
+                           and c.server_default is None and not c.primary_key]
+                if missing:
+                    continue  # a row the file can't fill (e.g. a picture left out of the backup)
+                clean.append(row)
+            if clean:
+                db.execute(t.insert(), clean)
+            counts[t.name] = len(clean)
+        if db.bind.dialect.name == "postgresql":  # numbered ids carry on after the restored rows
+            for t in order:
+                for c in t.columns:
+                    if c.primary_key and isinstance(c.type, Integer) and counts.get(t.name):
+                        db.execute(text(f"SELECT setval(pg_get_serial_sequence('{t.name}', '{c.name}'), "
+                                        f"COALESCE((SELECT MAX({c.name}) FROM {t.name}), 1))"))
+        db.commit()
+    except Exception as e:  # noqa: BLE001
+        db.rollback()
+        raise HTTPException(400, f"Could not restore it ({type(e).__name__}). Nothing was changed.")
+    return {"restored": counts, "made": data.get("made")}

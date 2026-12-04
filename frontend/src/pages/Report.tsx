@@ -19,14 +19,25 @@ export default function Report() {
   const [r, setR] = useState<WeeklyReport | null>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const [restored, setRestored] = useState("");
   useEffect(() => { setR(null); api.report(week).then(setR).catch((e) => setError(e instanceof Error ? e.message : "Could not load the report")); }, [week]);
 
   async function backup() {
     setSaving(true);
     try {
       const { url, name } = await api.downloadBackup();
-      const a = document.createElement("a"); a.href = url; a.download = name; a.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      const blob = await (await fetch(url)).blob();
+      const file = new File([blob], name, { type: "application/json" });
+      // Phones: the share sheet ("Save to Files", Drive, email…), since a plain download often does nothing there.
+      const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
+      if (nav.share && nav.canShare?.({ files: [file] })) {
+        try { await nav.share({ files: [file], title: name }); URL.revokeObjectURL(url); return; }
+        catch (e) { if (e instanceof DOMException && e.name === "AbortError") { URL.revokeObjectURL(url); return; } }
+      }
+      const a = document.createElement("a"); a.href = url; a.download = name; a.rel = "noopener";
+      document.body.appendChild(a); a.click(); a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not make the backup"); } finally { setSaving(false); }
   }
 
@@ -45,8 +56,25 @@ export default function Report() {
       {error && <p className="err">{error}</p>}
       {!r ? <p className="note">Loading…</p> : r.members.map((m) => <MemberWeek key={m.member.id} m={m} />)}
       <div className="card rp-backup">
-        <div><b>💾 Backup</b><p className="note">Download everything (members, days, gems, purchases, posts…) as one file to keep safe. A full backup, sounds and pictures included, is also made automatically every week.</p></div>
+        <div><b>💾 Backup</b><p className="note">Save everything (members, days, gems, purchases, posts…) as one file to keep safe. On a phone, choose “Save to Files”. A full backup, sounds and pictures included, is also made automatically every week.</p></div>
         <button className="primary" disabled={saving} onClick={backup}>{saving ? "Making it…" : "Download backup"}</button>
+      </div>
+      <div className="card rp-backup">
+        <div><b>♻️ Restore from a backup</b><p className="note">For a fresh, empty app (for example after moving to a new database): pick a backup file and everything in it comes back. Uploaded sounds aren't in the file, so upload those again on the Audio page.</p>
+          {restored && <p className="ok">{restored}</p>}</div>
+        <label className={`primary rp-file${restoring ? " busy" : ""}`}>
+          {restoring ? "Restoring…" : "Choose backup file"}
+          <input type="file" accept=".json,application/json" hidden disabled={restoring} onChange={async (e) => {
+            const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
+            if (!confirm(`Restore “${f.name}”? Everything in this app is replaced by the backup.`)) return;
+            setRestoring(true); setError(""); setRestored("");
+            try {
+              const r = await api.restoreBackup(f);
+              setRestored(`✅ Restored: ${r.restored.members ?? 0} members, ${r.restored.day_logs ?? 0} days, ${r.restored.purchases ?? 0} purchases, ${r.restored.announcements ?? 0} posts. Reloading…`);
+              window.setTimeout(() => window.location.reload(), 2500);
+            } catch (err) { setError(err instanceof Error ? err.message : "Could not restore it"); } finally { setRestoring(false); }
+          }} />
+        </label>
       </div>
     </section>
   );
