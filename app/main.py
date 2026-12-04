@@ -23,6 +23,9 @@ settings = get_settings()
 # Settings problems (fixed only by changing Vercel's environment variables and redeploying).
 CONFIG_PROBLEMS: list[str] = []
 _on_vercel = bool(os.environ.get("VERCEL"))
+from app.db import DB_URL_PROBLEM  # noqa: E402
+if DB_URL_PROBLEM:
+    CONFIG_PROBLEMS.append(DB_URL_PROBLEM + " in this Vercel project's Environment Variables")
 if _on_vercel and not settings.is_production:
     CONFIG_PROBLEMS.append("ENV is not set to production in this Vercel project's Environment Variables")
 if _on_vercel and settings.database_url.startswith("sqlite"):
